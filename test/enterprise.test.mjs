@@ -239,3 +239,78 @@ test('a 401 for a creator key surfaces the API message', async () => {
     (err) => err instanceof PocketsflowError && err.status === 401 && err.code === 'unauthorized'
   );
 });
+
+test('subaccounts.setWithdrawalApproval -> PUT /v1/enterprise/subaccounts/{userId}/withdrawal-approval with the mode', async () => {
+  nextBody = { ...row, withdrawalApproval: 'required', approvalRequired: true, partnerAccountId: 'biz_A', partnerSandboxAccountId: null };
+  const res = await pf().enterprise.subaccounts.setWithdrawalApproval('auth0|u1', 'required');
+  const call = only();
+  assert.equal(call.method, 'PUT');
+  assert.equal(call.url.pathname, '/v1/enterprise/subaccounts/auth0%7Cu1/withdrawal-approval');
+  assert.deepEqual(JSON.parse(call.body), { mode: 'required' });
+  assert.equal(res.withdrawalApproval, 'required');
+  assert.equal(res.approvalRequired, true);
+});
+
+test('settings.getPayouts / setPayouts -> /v1/enterprise/settings/payouts', async () => {
+  nextBody = { approvalRequired: false };
+  const got = await pf().enterprise.settings.getPayouts();
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[0].url.pathname, '/v1/enterprise/settings/payouts');
+  assert.equal(got.approvalRequired, false);
+  await pf().enterprise.settings.setPayouts({ approvalRequired: true });
+  assert.equal(calls[1].method, 'PUT');
+  assert.equal(calls[1].url.pathname, '/v1/enterprise/settings/payouts');
+  assert.deepEqual(JSON.parse(calls[1].body), { approvalRequired: true });
+});
+
+test('settings.getDesign / setDesign -> /v1/enterprise/settings/design', async () => {
+  nextBody = { layout: 'bank_first' };
+  const got = await pf().enterprise.settings.getDesign();
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[0].url.pathname, '/v1/enterprise/settings/design');
+  assert.equal(got.layout, 'bank_first');
+  await pf().enterprise.settings.setDesign({ layout: 'checkout_first' });
+  assert.equal(calls[1].method, 'PUT');
+  assert.equal(calls[1].url.pathname, '/v1/enterprise/settings/design');
+  assert.deepEqual(JSON.parse(calls[1].body), { layout: 'checkout_first' });
+});
+
+test('partner.get -> GET /v1/enterprise/partner/live/{path} with the query (arrays repeat)', async () => {
+  nextBody = { data: [{ id: 'pay_1' }], page_info: {} };
+  const res = await pf().enterprise.partner.get('payments', { company_id: 'biz_A', 'statuses[]': ['paid', 'refunded'], first: 10, after: undefined });
+  const call = only();
+  assert.equal(call.method, 'GET');
+  assert.equal(call.url.pathname, '/v1/enterprise/partner/live/payments');
+  assert.deepEqual(call.url.searchParams.getAll('statuses[]'), ['paid', 'refunded']);
+  assert.equal(call.url.searchParams.get('company_id'), 'biz_A');
+  assert.equal(call.url.searchParams.get('first'), '10');
+  assert.equal(call.url.searchParams.has('after'), false);
+  assert.equal(call.body, undefined);
+  assert.equal(call.headers.Authorization, `Bearer ${KEY}`);
+  assert.equal(res.data[0].id, 'pay_1');
+});
+
+test('partner.request POST in sandbox sends the body and encodes each segment', async () => {
+  await pf().enterprise.partner.request('POST', '/payments/pay x/refund/', { mode: 'sandbox', body: { partial_amount: 5 } });
+  const call = only();
+  assert.equal(call.method, 'POST');
+  assert.equal(call.url.pathname, '/v1/enterprise/partner/sandbox/payments/pay%20x/refund');
+  assert.deepEqual(JSON.parse(call.body), { partial_amount: 5 });
+});
+
+test('partner.request refuses empty or dot segments without calling the API', async () => {
+  for (const bad of ['', '/', 'payments//x', 'payments/../companies', './payments']) {
+    await assert.rejects(pf().enterprise.partner.request('GET', bad), /Invalid partner path/);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('partner 404 (not yours) surfaces as a PocketsflowError', async () => {
+  nextStatus = 404;
+  nextBody = { error: 'Not found.', code: 'not_found' };
+  await assert.rejects(pf().enterprise.partner.get('payments/pay_other'), (err) => {
+    assert.ok(err instanceof PocketsflowError);
+    assert.equal(err.status, 404);
+    return true;
+  });
+});

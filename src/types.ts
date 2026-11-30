@@ -7034,6 +7034,52 @@ export interface EnterpriseSubAccount {
   transactions: number;
   /** Not loaded in lists (always `null`); read `subaccounts.getBalance()`. */
   balanceUsd: number | null;
+  /**
+   * This seller's own withdrawal setting: `default` follows your workspace
+   * (`enterprise.settings.getPayouts()`), `required` always waits for your
+   * approval, `auto` always sends straight away.
+   */
+  withdrawalApproval: EnterpriseWithdrawalApprovalMode;
+  /** Whether this seller's next withdrawal waits for your approval. */
+  approvalRequired: boolean;
+  /** The seller's live payments-partner account id (for `enterprise.partner`). */
+  partnerAccountId: string | null;
+  /** The seller's sandbox payments-partner account id, when they have one. */
+  partnerSandboxAccountId: string | null;
+}
+
+/** A seller's withdrawal setting (`enterprise.subaccounts.setWithdrawalApproval()`). */
+export type EnterpriseWithdrawalApprovalMode = 'default' | 'required' | 'auto';
+
+/** Your workspace's withdrawal default (`enterprise.settings.getPayouts()`). */
+export interface EnterprisePayoutSettings {
+  /** True: every withdrawal waits for your approval unless the seller's own setting says otherwise. */
+  approvalRequired: boolean;
+}
+
+/** Which app your sellers land in after they sign in. */
+export type EnterpriseLayout = 'checkout_first' | 'bank_first';
+
+/** The seller app's design (`enterprise.settings.getDesign()`). */
+export interface EnterpriseDesign {
+  /** `checkout_first` lands sellers in Payments, `bank_first` in Banking (Banking must be on). */
+  layout: EnterpriseLayout;
+}
+
+/** `live` uses the payments partner's live API, `sandbox` its test API. */
+export type EnterprisePartnerMode = 'live' | 'sandbox';
+
+/** Options of `enterprise.partner.request()`. */
+export interface EnterprisePartnerRequestOptions {
+  /** `live` (default) or `sandbox`. */
+  mode?: EnterprisePartnerMode;
+  /**
+   * Query parameters, sent as is. Lists need `company_id` set to one of your
+   * sub-account ids (`partnerAccountId`). An array is sent as repeated keys.
+   */
+  query?: Record<string, string | number | boolean | Array<string | number> | undefined | null>;
+  /** JSON body for POST / PATCH. It may only name your accounts, products and plans. */
+  body?: Record<string, unknown>;
 }
 
 /** Whether a seller can be paid out right now, and if not why. */

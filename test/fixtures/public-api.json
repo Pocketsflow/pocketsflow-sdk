@@ -1823,6 +1823,36 @@
       "operationId": "releaseEnterpriseSubaccountPayouts"
     },
     {
+      "method": "PUT",
+      "path": "/v1/enterprise/subaccounts/{userId}/withdrawal-approval",
+      "operationId": "setEnterpriseSubaccountWithdrawalApproval"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/payouts",
+      "operationId": "getEnterprisePayoutSettings"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/enterprise/settings/payouts",
+      "operationId": "setEnterprisePayoutSettings"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/design",
+      "operationId": "getEnterpriseDesign"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/enterprise/settings/design",
+      "operationId": "setEnterpriseDesign"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/partner/{mode}/{path}",
+      "operationId": "enterprisePartnerProxy"
+    },
+    {
       "method": "GET",
       "path": "/v1/enterprise/transactions",
       "operationId": "listEnterpriseTransactions"
