@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.12.0
+
+### Added
+
+- `enterprise.subaccounts.setWithdrawalApproval(userId, mode)` (`PUT
+  /v1/enterprise/subaccounts/{userId}/withdrawal-approval`): `default`
+  follows your workspace setting, `required` makes every withdrawal of this
+  seller wait for your approval, `auto` sends them straight away.
+- `EnterpriseSubAccount.withdrawalApproval`, `approvalRequired`,
+  `partnerAccountId` and `partnerSandboxAccountId`.
+- `enterprise.settings`: `getPayouts()` / `setPayouts({ approvalRequired })`
+  (`/v1/enterprise/settings/payouts`, the default for every seller) and
+  `getDesign()` / `setDesign({ layout })` (`/v1/enterprise/settings/design`:
+  `checkout_first` lands sellers in Payments, `bank_first` in Banking).
+- `enterprise.partner.request(method, path, { mode, query, body })` and
+  `enterprise.partner.get(path, query)` (`/v1/enterprise/partner/{mode}/{path}`):
+  the payments partner's API for your own sub-accounts. Pocketsflow adds its
+  credentials; only listed routes exist, lists need `company_id` set to one of
+  your sub-account ids (payouts: `account_id`), and anything that isn't
+  yours answers `404`.
+
 ## 3.11.0
 
 ### Added

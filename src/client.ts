@@ -395,6 +395,10 @@ import {
   EnterpriseWithdrawal,
   EnterpriseEarnings,
   EnterpriseActionParams,
+  EnterpriseWithdrawalApprovalMode,
+  EnterprisePayoutSettings,
+  EnterpriseDesign,
+  EnterprisePartnerRequestOptions,
   ListEnterpriseSubAccountsParams,
   ListEnterpriseTransactionsParams,
   ListEnterpriseWithdrawalsParams,
@@ -3750,6 +3754,20 @@ class EnterpriseSubAccountsResource {
     return this.action(userId, 'release-payouts', params);
   }
 
+  /**
+   * Set whether this seller's withdrawals wait for your approval: `default`
+   * follows your workspace setting, `required` always waits, `auto` always
+   * goes straight out. Applies to their next withdrawal. Returns the updated
+   * sub-account (`withdrawalApproval`, `approvalRequired`).
+   */
+  async setWithdrawalApproval(userId: string, mode: EnterpriseWithdrawalApprovalMode): Promise<EnterpriseSubAccount> {
+    return this.client.request<EnterpriseSubAccount>(
+      'PUT',
+      `/v1/enterprise/subaccounts/${seg(userId)}/withdrawal-approval`,
+      { body: { mode } }
+    );
+  }
+
   private action(
     userId: string,
     action: 'pause' | 'unpause' | 'hold-payouts' | 'release-payouts',
@@ -3826,6 +3844,93 @@ class EnterpriseEarningsResource {
   }
 }
 
+/** Pocketsflow Enterprise, settings: the withdrawal default and the seller app layout. */
+class EnterpriseSettingsResource {
+  constructor(private client: Pocketsflow) {}
+
+  /** Whether your sellers' withdrawals wait for your approval by default. */
+  async getPayouts(): Promise<EnterprisePayoutSettings> {
+    return this.client.request<EnterprisePayoutSettings>('GET', '/v1/enterprise/settings/payouts');
+  }
+
+  /**
+   * Turn approving every withdrawal on or off, for every seller without their
+   * own setting (`subaccounts.setWithdrawalApproval()`).
+   */
+  async setPayouts(params: EnterprisePayoutSettings): Promise<EnterprisePayoutSettings> {
+    return this.client.request<EnterprisePayoutSettings>('PUT', '/v1/enterprise/settings/payouts', {
+      body: params,
+    });
+  }
+
+  /** Which app your sellers land in after they sign in. */
+  async getDesign(): Promise<EnterpriseDesign> {
+    return this.client.request<EnterpriseDesign>('GET', '/v1/enterprise/settings/design');
+  }
+
+  /**
+   * `checkout_first` lands sellers in Payments, `bank_first` in Banking
+   * (and puts Banking first in the app switcher). Applies the next time a
+   * seller opens the app.
+   */
+  async setDesign(params: EnterpriseDesign): Promise<EnterpriseDesign> {
+    return this.client.request<EnterpriseDesign>('PUT', '/v1/enterprise/settings/design', { body: params });
+  }
+}
+
+/**
+ * Pocketsflow Enterprise, the payments partner's API for your own
+ * sub-accounts (`/v1/enterprise/partner/{mode}/{path}`). Pocketsflow adds its
+ * credentials; you never hold a partner key. Only listed routes exist
+ * (payments, refunds, disputes, products, promo codes, checkout
+ * configurations, invoices, memberships, members, read-only payouts and
+ * payout methods, account links, the account and its ledger). Lists need
+ * `company_id` set to one of your sub-account ids (`partnerAccountId`;
+ * payouts take `account_id`); a resource that isn't yours answers `404`.
+ * 120 calls a minute per key.
+ */
+class EnterprisePartnerResource {
+  constructor(private client: Pocketsflow) {}
+
+  /**
+   * Call the partner API. `path` is the part after `/api/v1/`, e.g.
+   * `payments` or `payments/pay_x/refund`. Answers the partner's JSON as is
+   * (lists keep only your accounts' rows).
+   */
+  async request<T = any>(
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    path: string,
+    options: EnterprisePartnerRequestOptions = {}
+  ): Promise<T> {
+    const mode = options.mode ?? 'live';
+    const segments = path.replace(/^\/+|\/+$/g, '').split('/');
+    if (!segments[0] || segments.some((s) => !s || s === '.' || s === '..')) {
+      throw new Error(`Invalid partner path: ${path}`);
+    }
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(options.query ?? {})) {
+      if (value === undefined || value === null) continue;
+      if (Array.isArray(value)) value.forEach((v) => qs.append(key, String(v)));
+      else qs.append(key, String(value));
+    }
+    const query = qs.toString();
+    return this.client.request<T>(
+      method,
+      `/v1/enterprise/partner/${seg(mode)}/${segments.map(seg).join('/')}${query ? `?${query}` : ''}`,
+      options.body !== undefined ? { body: options.body } : {}
+    );
+  }
+
+  /** `request('GET', path, { query, mode })`. */
+  async get<T = any>(
+    path: string,
+    query?: EnterprisePartnerRequestOptions['query'],
+    options: Pick<EnterprisePartnerRequestOptions, 'mode'> = {}
+  ): Promise<T> {
+    return this.request<T>('GET', path, { ...options, query });
+  }
+}
+
 /**
  * Pocketsflow Enterprise: read and control the sub-accounts of your
  * white-label workspace. Use an enterprise API key (`ek_live_...`, created by
@@ -3842,11 +3947,17 @@ class EnterpriseResource {
   public withdrawals: EnterpriseWithdrawalsResource;
   /** Your earnings and settlements. */
   public earnings: EnterpriseEarningsResource;
+  /** The withdrawal default and the seller app layout. */
+  public settings: EnterpriseSettingsResource;
+  /** The payments partner's API, for your own sub-accounts only. */
+  public partner: EnterprisePartnerResource;
 
   constructor(client: Pocketsflow) {
     this.subaccounts = new EnterpriseSubAccountsResource(client);
     this.transactions = new EnterpriseTransactionsResource(client);
     this.withdrawals = new EnterpriseWithdrawalsResource(client);
     this.earnings = new EnterpriseEarningsResource(client);
+    this.settings = new EnterpriseSettingsResource(client);
+    this.partner = new EnterprisePartnerResource(client);
   }
 }
