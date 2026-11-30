@@ -3882,11 +3882,12 @@ class EnterpriseSettingsResource {
  * Pocketsflow Enterprise, the payments partner's API for your own
  * sub-accounts (`/v1/enterprise/partner/{mode}/{path}`). Pocketsflow adds its
  * credentials; you never hold a partner key. Only listed routes exist
- * (payments, refunds, disputes, products, plans, promo codes, checkout
- * configurations, invoices, memberships, members, read-only withdrawals and
+ * (payments, refunds, disputes, products, promo codes, checkout
+ * configurations, invoices, memberships, members, read-only payouts and
  * payout methods, account links, the account and its ledger). Lists need
- * `company_id` set to one of your sub-account ids (`partnerAccountId`); a
- * resource that isn't yours answers `404`. 120 calls a minute per key.
+ * `company_id` set to one of your sub-account ids (`partnerAccountId`;
+ * payouts take `account_id`); a resource that isn't yours answers `404`.
+ * 120 calls a minute per key.
  */
 class EnterprisePartnerResource {
   constructor(private client: Pocketsflow) {}

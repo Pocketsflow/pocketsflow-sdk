@@ -18,7 +18,8 @@
   `enterprise.partner.get(path, query)` (`/v1/enterprise/partner/{mode}/{path}`):
   the payments partner's API for your own sub-accounts. Pocketsflow adds its
   credentials; only listed routes exist, lists need `company_id` set to one of
-  your sub-account ids, and anything that isn't yours answers `404`.
+  your sub-account ids (payouts: `account_id`), and anything that isn't
+  yours answers `404`.
 
 ## 3.11.0
 
