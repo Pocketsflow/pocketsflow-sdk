@@ -710,7 +710,7 @@ await pocketsflow.weeklyReport.updateSettings({ enabled: false });
 
 ### Tracked links
 
-Short links on your store (`https://<you>.pocketsflow.com/go/<slug>`) that
+short links on your pages (`https://<you>.pocketsflow.com/go/<slug>`) that
 count clicks, visitors and sales. Creating and editing need the Starter plan;
 reads work on every plan but carry no stats (`statsLocked: true`) below it.
 
@@ -738,10 +738,10 @@ const { stats, countries } = await pocketsflow.trackedLinks.get(link._id);
 await pocketsflow.trackedLinks.update(link._id, { label: 'IG bio', archived: true });
 ```
 
-### Store badge
+### Pocketsflow badge
 
-The "Powered by Pocketsflow" badge on your store, and the free months you
-earn when stores sign up through it:
+The "Powered by Pocketsflow" badge on your business, and the free months you
+earn when businesses sign up through it:
 
 ```typescript
 const badge = await pocketsflow.storeBadge.get(); // alias: pocketsflow.badge
@@ -756,8 +756,8 @@ const { code, link, clicks, signups, freeMonths } = await pocketsflow.storeBadge
 
 ### Team
 
-Invite people to your store and group them into teams (Growth plan). An API
-key acts as the store owner.
+Invite people to your business and group them into teams (Growth plan). An API
+key acts as the business owner.
 
 ```typescript
 const team = await pocketsflow.team.get(); // seats, members, invites, teams
@@ -1123,7 +1123,7 @@ await pocketsflow.agency.create({ name: 'Studio' });
 await pocketsflow.agency.clients();
 await pocketsflow.agency.statement('2026-09');
 
-// Client side: let an agency manage your store
+// Client side: let an agency manage your business
 await pocketsflow.agencyAccess.preview('AGENCY_CODE');
 await pocketsflow.agencyAccess.invite('AGENCY_CODE');
 ```

@@ -475,7 +475,7 @@ export class Pocketsflow {
   public storeBadge: StoreBadgeResource;
   /** Alias of `storeBadge`. */
   public badge: StoreBadgeResource;
-  /** Team members, invites, teams and the activity log (Growth plan). An API key acts as the store owner. */
+  /** Team members, invites, teams and the activity log (Growth plan). An API key acts as the business owner. */
   public team: TeamResource;
   /** The one-click offer after a product's checkout (Growth plan). */
   public postPurchaseOffers: PostPurchaseOffersResource;
@@ -521,7 +521,7 @@ export class Pocketsflow {
   public testimonials: TestimonialsResource;
   /** The "How did you hear about us?" survey (Growth plan). */
   public attributionSurvey: AttributionSurveyResource;
-  /** How your store compares with similar stores (Pro plan). */
+  /** How your business compares with similar businesses (Pro plan). */
   public benchmarks: BenchmarksResource;
   /** Memberships: members-only posts and a community (Pro plan). */
   public memberships: MembershipsResource;
@@ -529,13 +529,13 @@ export class Pocketsflow {
   public creatorServices: CreatorServicesResource;
   /** Google Sheets sync (Pro plan). */
   public sheetsSync: SheetsSyncResource;
-  /** Your referral link and the stores it brought. */
+  /** Your referral link and the businesses it brought. */
   public referrals: ReferralsResource;
   /** Newsletter recommendations. */
   public recommendations: RecommendationsResource;
   /** The agency program (agency side). */
   public agency: AgencyResource;
-  /** The agency that manages your store (client side). */
+  /** The agency that manages your business (client side). */
   public agencyAccess: AgencyAccessResource;
   /** A/B tests (Pro plan). */
   public abTests: AbTestsResource;
@@ -1912,7 +1912,7 @@ class WeeklyReportResource {
 }
 
 /**
- * Tracked links: short links on your store that count clicks, visitors and
+ * Tracked links: short links on your pages that count clicks, visitors and
  * sales. Creating and editing need the Starter plan; reads work on every
  * plan but carry no stats (`statsLocked: true`) below it.
  */
@@ -1962,7 +1962,7 @@ class TrackedLinksResource {
   }
 }
 
-/** The "Powered by Pocketsflow" badge on your store, and its referral rewards. */
+/** The "Powered by Pocketsflow" badge on your business, and its referral rewards. */
 class StoreBadgeResource {
   constructor(private client: Pocketsflow) {}
 
@@ -1989,7 +1989,7 @@ class StoreBadgeResource {
   }
 }
 
-/** Pending invitations to your store. */
+/** Pending invitations to your business. */
 class TeamInvitesResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2012,7 +2012,7 @@ class TeamInvitesResource {
   }
 }
 
-/** People with access to your store. */
+/** People with access to your business. */
 class TeamMembersResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2023,7 +2023,7 @@ class TeamMembersResource {
     });
   }
 
-  /** Remove a member from your store. */
+  /** Remove a member from your business. */
   async remove(id: string): Promise<TeamOk> {
     return this.client.request<TeamOk>('DELETE', `/team/members/${seg(id)}`);
   }
@@ -2043,13 +2043,13 @@ class TeamTeamsResource {
     return this.client.request<TeamRecord>('PATCH', `/team/teams/${seg(id)}`, { body: params });
   }
 
-  /** Delete a team (its members stay on the store). */
+  /** Delete a team (its members stay on the business). */
   async delete(id: string): Promise<TeamOk> {
     return this.client.request<TeamOk>('DELETE', `/team/teams/${seg(id)}`);
   }
 }
 
-/** Your store's team (Growth plan). An API key acts as the store owner. */
+/** Your business's team (Growth plan). An API key acts as the business owner. */
 class TeamResource {
   public invites: TeamInvitesResource;
   public members: TeamMembersResource;
@@ -2388,7 +2388,7 @@ class CheckoutOffersResource {
   }
 }
 
-/** Flash sales: store-wide or per-product discounts for a time window (Growth plan). */
+/** Flash sales: catalog-wide or per-product discounts for a time window (Growth plan). */
 class FlashSalesResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2937,7 +2937,7 @@ class AttributionSurveyResource {
   }
 }
 
-/** How your store compares with similar stores (Pro plan). */
+/** How your business compares with similar businesses (Pro plan). */
 class BenchmarksResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3245,7 +3245,7 @@ class SheetsSyncResource {
   }
 }
 
-/** Your referral link: free months for stores that sign up through it. */
+/** Your referral link: free months for businesses that sign up through it. */
 class ReferralsResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3254,7 +3254,7 @@ class ReferralsResource {
     return this.client.request<ReferralStats>('GET', '/referrals/me');
   }
 
-  /** The stores you referred, newest first. Page with `before: nextCursor`. */
+  /** The businesses you referred, newest first. Page with `before: nextCursor`. */
   async list(params: ListReferredStoresParams = {}): Promise<ReferredStoresPage> {
     return this.client.request<ReferredStoresPage>('GET', '/referrals/referred', { params });
   }
@@ -3281,7 +3281,7 @@ class RecommendationsResource {
   }
 }
 
-/** The agency program: manage client stores and earn a revenue share. */
+/** The agency program: manage client businesses and earn a revenue share. */
 class AgencyResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3300,12 +3300,12 @@ class AgencyResource {
     return this.client.request<Agency>('PATCH', '/agency', { body: params });
   }
 
-  /** Your client stores and totals. */
+  /** Your client businesses and totals. */
   async clients(): Promise<AgencyOverview> {
     return this.client.request<AgencyOverview>('GET', '/agency/clients');
   }
 
-  /** Stop managing a client store. */
+  /** Stop managing a client business. */
   async removeClient(storeUserId: string): Promise<OkResult> {
     return this.client.request<OkResult>('DELETE', `/agency/clients/${seg(storeUserId)}`);
   }
@@ -3322,11 +3322,11 @@ class AgencyResource {
   }
 }
 
-/** The agency that manages your store. */
+/** The agency that manages your business. */
 class AgencyAccessResource {
   constructor(private client: Pocketsflow) {}
 
-  /** Your store's agency, or null. */
+  /** Your business's agency, or null. */
   async get(): Promise<StoreAgency | null> {
     const res = await this.client.request<unknown>('GET', '/agency-access');
     return unwrap<StoreAgency | null>(res, 'agency');
@@ -3337,13 +3337,13 @@ class AgencyAccessResource {
     return this.client.request<AgencyPreview>('GET', `/agency-access/preview/${seg(code)}`);
   }
 
-  /** Give an agency admin access to your store. */
+  /** Give an agency admin access to your business. */
   async invite(code: string): Promise<StoreAgency | null> {
     const res = await this.client.request<unknown>('POST', '/agency-access', { body: { code } });
     return unwrap<StoreAgency | null>(res, 'agency');
   }
 
-  /** Remove your store's agency. */
+  /** Remove your business's agency. */
   async remove(): Promise<OkResult> {
     return this.client.request<OkResult>('DELETE', '/agency-access');
   }
@@ -3461,7 +3461,7 @@ class AffiliateTiersResource {
     return this.client.request<AffiliateBonusesResponse>('GET', '/affiliate-program/bonuses', { params });
   }
 
-  /** Your own progress as an affiliate of other stores. */
+  /** Your own progress as an affiliate of other businesses. */
   async mine(): Promise<MyAffiliateTierProgress> {
     return this.client.request<MyAffiliateTierProgress>('GET', '/affiliate-program/mine');
   }
@@ -3586,7 +3586,7 @@ class MigrationsResource {
   }
 }
 
-/** Global search (⌘K): one query across the store, grouped by record type. */
+/** Global search (⌘K): one query across your business, grouped by record type. */
 class SearchResource {
   constructor(private client: Pocketsflow) {}
 
