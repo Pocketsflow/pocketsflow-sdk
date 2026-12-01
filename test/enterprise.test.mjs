@@ -314,3 +314,99 @@ test('partner 404 (not yours) surfaces as a PocketsflowError', async () => {
     return true;
   });
 });
+
+test('3.13.0 reads: workspace, overview, audit, transaction, customers, withdrawal, payouts', async () => {
+  const client = pf();
+  await client.enterprise.workspace.get();
+  await client.enterprise.workspace.overview({ range: '90d' });
+  await client.enterprise.audit.list({ page: 2 });
+  await client.enterprise.transactions.get('s/1');
+  await client.enterprise.customers.list({ userId: 'auth0|u1', search: 'b@', from: '2026-11-01' });
+  await client.enterprise.customers.get('c1');
+  await client.enterprise.withdrawals.get('w1');
+  await client.enterprise.subaccounts.listPayouts('auth0|u1', { limit: 25 });
+  assert.deepEqual(
+    calls.map((c) => `${c.method} ${c.url.pathname}${c.url.search}`),
+    [
+      'GET /v1/enterprise/workspace',
+      'GET /v1/enterprise/overview?range=90d',
+      'GET /v1/enterprise/audit?page=2',
+      'GET /v1/enterprise/transactions/s%2F1',
+      'GET /v1/enterprise/customers?userId=auth0%7Cu1&search=b%40&from=2026-11-01',
+      'GET /v1/enterprise/customers/c1',
+      'GET /v1/enterprise/withdrawals/w1',
+      'GET /v1/enterprise/subaccounts/auth0%7Cu1/payouts?limit=25',
+    ]
+  );
+});
+
+test('CSV exports resolve with the raw text', async () => {
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: new URL(url), method: init.method });
+    return new Response('date,amount\n2026-11-01,49.00\n', { status: 200, headers: { 'content-type': 'text/csv' } });
+  };
+  const csv = await pf().enterprise.transactions.exportCsv({ status: 'refunded', from: '2026-11-01' });
+  assert.equal(csv, 'date,amount\n2026-11-01,49.00\n');
+  assert.equal(calls[0].url.pathname, '/v1/enterprise/transactions/export.csv');
+  assert.deepEqual(query(calls[0]), { status: 'refunded', from: '2026-11-01' });
+  await pf().enterprise.earnings.exportCsv({ to: '2026-11-30' });
+  assert.equal(calls[1].url.pathname, '/v1/enterprise/earnings/export.csv');
+});
+
+test('settings: brand, SEO, features and your withdrawal fee send their bodies', async () => {
+  const client = pf();
+  await client.enterprise.settings.setBrand({ name: 'Acme Pay', brand: { primaryColor: '#112233' } });
+  await client.enterprise.settings.setSeo({ title: 'Acme Pay', description: 'Sell online' });
+  await client.enterprise.settings.setFeatures({ cards: false });
+  await client.enterprise.settings.setWithdrawalFee({ tenantWithdrawalRate: 0.005, tenantWithdrawalFixedUsd: 1 });
+  assert.deepEqual(calls.map((c) => [c.method, c.url.pathname, JSON.parse(c.body)]), [
+    ['PUT', '/v1/enterprise/settings/brand', { name: 'Acme Pay', brand: { primaryColor: '#112233' } }],
+    ['PUT', '/v1/enterprise/settings/seo', { title: 'Acme Pay', description: 'Sell online' }],
+    ['PUT', '/v1/enterprise/settings/features', { features: { cards: false } }],
+    ['PUT', '/v1/enterprise/settings/fees', { tenantWithdrawalRate: 0.005, tenantWithdrawalFixedUsd: 1 }],
+  ]);
+});
+
+test('webhooks: create, update, delete (204), test, rotate, deliveries, redeliver', async () => {
+  const client = pf();
+  await client.enterprise.webhooks.create({ url: 'https://example.com/h', events: ['sale.paid'] });
+  await client.enterprise.webhooks.update('w1', { active: false });
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: new URL(url), method: init.method, body: init.body });
+    return new Response(null, { status: 204 });
+  };
+  assert.equal(await client.enterprise.webhooks.delete('w1'), undefined);
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: new URL(url), method: init.method, body: init.body });
+    return new Response('{}', { status: 200 });
+  };
+  await client.enterprise.webhooks.test('w1');
+  await client.enterprise.webhooks.rotateSecret('w1');
+  await client.enterprise.webhooks.listDeliveries('w1', { status: 'failed', pageSize: 10 });
+  await client.enterprise.webhooks.redeliver('w1', 'd/1');
+  assert.deepEqual(
+    calls.map((c) => `${c.method} ${c.url.pathname}${c.url.search}`),
+    [
+      'POST /v1/enterprise/webhooks',
+      'PATCH /v1/enterprise/webhooks/w1',
+      'DELETE /v1/enterprise/webhooks/w1',
+      'POST /v1/enterprise/webhooks/w1/test',
+      'POST /v1/enterprise/webhooks/w1/rotate-secret',
+      'GET /v1/enterprise/webhooks/w1/deliveries?status=failed&pageSize=10',
+      'POST /v1/enterprise/webhooks/w1/deliveries/d%2F1/redeliver',
+    ]
+  );
+  assert.deepEqual(JSON.parse(calls[0].body), { url: 'https://example.com/h', events: ['sale.paid'] });
+  assert.deepEqual(JSON.parse(calls[1].body), { active: false });
+});
+
+test('mcp.send posts the JSON-RPC message with the enterprise key', async () => {
+  nextBody = { jsonrpc: '2.0', id: 1, result: { tools: [] } };
+  const out = await pf().enterprise.mcp.send({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  const call = only();
+  assert.equal(call.method, 'POST');
+  assert.equal(call.url.pathname, '/v1/enterprise/mcp');
+  assert.equal(call.headers.Authorization, `Bearer ${KEY}`);
+  assert.deepEqual(JSON.parse(call.body), { jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  assert.deepEqual(out.result, { tools: [] });
+});
