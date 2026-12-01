@@ -412,7 +412,7 @@ import {
   EnterpriseSeo,
   EnterpriseFeatureKey,
   EnterpriseFees,
-  EnterpriseWithdrawalFeeParams,
+  EnterpriseFeesParams,
   EnterpriseDomains,
   EnterpriseSignIn,
   EnterpriseTransactionDetail,
@@ -3989,12 +3989,18 @@ class EnterpriseSettingsResource {
   }
 
   /**
-   * Your own fee on each seller withdrawal, on top of Pocketsflow's: a rate
-   * (0 to 0.1) and a fixed USD amount (0 to 100). It applies to the next
-   * withdrawal request. Answers your fees.
+   * Your own fees, on top of Pocketsflow's (which are fixed): per card sale
+   * (`tenantMarkupRate`, 0 to 0.2, from the next checkout) and per withdrawal
+   * (`tenantWithdrawalRate` 0 to 0.1 + `tenantWithdrawalFixedUsd` 0 to 100,
+   * from the next request). Send only what changes. Answers your fees.
    */
-  async setWithdrawalFee(params: EnterpriseWithdrawalFeeParams): Promise<EnterpriseFees> {
+  async setFees(params: EnterpriseFeesParams): Promise<EnterpriseFees> {
     return this.client.request<EnterpriseFees>('PUT', '/v1/enterprise/settings/fees', { body: params });
+  }
+
+  /** @deprecated Use `setFees()`, which also sets your fee per sale. */
+  async setWithdrawalFee(params: EnterpriseFeesParams): Promise<EnterpriseFees> {
+    return this.setFees(params);
   }
 
   /** Your app, admin and store domains and the email sending domain, with DNS status. */
