@@ -355,13 +355,13 @@ test('CSV exports resolve with the raw text', async () => {
 
 test('settings: brand, SEO, features and your withdrawal fee send their bodies', async () => {
   const client = pf();
-  await client.enterprise.settings.setBrand({ name: 'Payway', brand: { primaryColor: '#112233' } });
-  await client.enterprise.settings.setSeo({ title: 'Payway', description: 'Sell online' });
+  await client.enterprise.settings.setBrand({ name: 'Acme Pay', brand: { primaryColor: '#112233' } });
+  await client.enterprise.settings.setSeo({ title: 'Acme Pay', description: 'Sell online' });
   await client.enterprise.settings.setFeatures({ cards: false });
   await client.enterprise.settings.setWithdrawalFee({ tenantWithdrawalRate: 0.005, tenantWithdrawalFixedUsd: 1 });
   assert.deepEqual(calls.map((c) => [c.method, c.url.pathname, JSON.parse(c.body)]), [
-    ['PUT', '/v1/enterprise/settings/brand', { name: 'Payway', brand: { primaryColor: '#112233' } }],
-    ['PUT', '/v1/enterprise/settings/seo', { title: 'Payway', description: 'Sell online' }],
+    ['PUT', '/v1/enterprise/settings/brand', { name: 'Acme Pay', brand: { primaryColor: '#112233' } }],
+    ['PUT', '/v1/enterprise/settings/seo', { title: 'Acme Pay', description: 'Sell online' }],
     ['PUT', '/v1/enterprise/settings/features', { features: { cards: false } }],
     ['PUT', '/v1/enterprise/settings/fees', { tenantWithdrawalRate: 0.005, tenantWithdrawalFixedUsd: 1 }],
   ]);
