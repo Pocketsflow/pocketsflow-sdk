@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.12.1
+
+### Changed
+
+- Docs only: the README and the type and method comments say "business",
+  not "store", as the dashboard and API now do. No field, method or value
+  changed.
+
 ## 3.12.0
 
 ### Added

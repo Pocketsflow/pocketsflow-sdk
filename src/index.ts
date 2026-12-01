@@ -235,7 +235,7 @@ export type {
   UpdateTrackedLinkParams,
   TrackedLinkSlugCheck,
 
-  // Store badge
+  // Pocketsflow badge
   StoreBadge,
   StoreBadgeFreeMonths,
   StoreBadgeReferralStats,
