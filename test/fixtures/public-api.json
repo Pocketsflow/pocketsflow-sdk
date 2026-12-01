@@ -1876,6 +1876,156 @@
       "method": "GET",
       "path": "/v1/enterprise/earnings",
       "operationId": "listEnterpriseEarnings"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/workspace",
+      "operationId": "getEnterpriseWorkspace"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/overview",
+      "operationId": "getEnterpriseOverview"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/audit",
+      "operationId": "listEnterpriseAudit"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/subaccounts/{userId}/payouts",
+      "operationId": "listEnterpriseSubaccountPayouts"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/transactions/{id}",
+      "operationId": "getEnterpriseTransaction"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/transactions/export.csv",
+      "operationId": "exportEnterpriseTransactions"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/customers",
+      "operationId": "listEnterpriseCustomers"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/customers/{id}",
+      "operationId": "getEnterpriseCustomer"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/withdrawals/{id}",
+      "operationId": "getEnterpriseWithdrawal"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/earnings/export.csv",
+      "operationId": "exportEnterpriseEarnings"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/brand",
+      "operationId": "getEnterpriseBrand"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/enterprise/settings/brand",
+      "operationId": "setEnterpriseBrand"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/seo",
+      "operationId": "getEnterpriseSeo"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/enterprise/settings/seo",
+      "operationId": "setEnterpriseSeo"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/features",
+      "operationId": "getEnterpriseFeatures"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/enterprise/settings/features",
+      "operationId": "setEnterpriseFeatures"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/fees",
+      "operationId": "getEnterpriseFees"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/enterprise/settings/fees",
+      "operationId": "setEnterpriseWithdrawalFee"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/domains",
+      "operationId": "getEnterpriseDomains"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/settings/sign-in",
+      "operationId": "getEnterpriseSignIn"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/webhooks",
+      "operationId": "listEnterpriseWebhooks"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/enterprise/webhooks",
+      "operationId": "createEnterpriseWebhook"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/webhooks/{id}",
+      "operationId": "getEnterpriseWebhook"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/enterprise/webhooks/{id}",
+      "operationId": "updateEnterpriseWebhook"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/enterprise/webhooks/{id}",
+      "operationId": "deleteEnterpriseWebhook"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/enterprise/webhooks/{id}/test",
+      "operationId": "testEnterpriseWebhook"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/enterprise/webhooks/{id}/rotate-secret",
+      "operationId": "rotateEnterpriseWebhookSecret"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/enterprise/webhooks/{id}/deliveries",
+      "operationId": "listEnterpriseWebhookDeliveries"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/enterprise/webhooks/{id}/deliveries/{deliveryId}/redeliver",
+      "operationId": "redeliverEnterpriseWebhook"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/enterprise/mcp",
+      "operationId": "enterpriseMcp"
     }
   ],
   "webhookEvents": [

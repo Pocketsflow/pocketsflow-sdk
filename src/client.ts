@@ -404,6 +404,30 @@ import {
   ListEnterpriseWithdrawalsParams,
   ListEnterpriseEarningsParams,
   RejectEnterpriseWithdrawalParams,
+  EnterpriseOverview,
+  EnterpriseOverviewRange,
+  EnterpriseWorkspace,
+  EnterpriseAuditRow,
+  EnterpriseBrand,
+  EnterpriseSeo,
+  EnterpriseFeatureKey,
+  EnterpriseFees,
+  EnterpriseWithdrawalFeeParams,
+  EnterpriseDomains,
+  EnterpriseSignIn,
+  EnterpriseTransactionDetail,
+  EnterpriseCustomer,
+  EnterpriseCustomerDetail,
+  ListEnterpriseCustomersParams,
+  EnterpriseWithdrawalDetail,
+  EnterpriseSellerPayouts,
+  EnterpriseWebhookEndpoint,
+  EnterpriseWebhookList,
+  EnterpriseWebhookDelivery,
+  CreateEnterpriseWebhookParams,
+  UpdateEnterpriseWebhookParams,
+  ListEnterpriseWebhookDeliveriesParams,
+  EnterpriseMcpMessage,
 } from './types';
 
 const DEFAULT_BASE_URL = 'https://api.pocketsflow.com';
@@ -3755,6 +3779,17 @@ class EnterpriseSubAccountsResource {
   }
 
   /**
+   * The seller's payout methods and latest payouts, read live from the payouts
+   * provider (at most 25). Includes payouts that didn't need your approval.
+   * `{ userId, error }` when payouts aren't set up or the provider is slow.
+   */
+  async listPayouts(userId: string, params: { limit?: number } = {}): Promise<EnterpriseSellerPayouts> {
+    return this.client.request<EnterpriseSellerPayouts>('GET', `/v1/enterprise/subaccounts/${seg(userId)}/payouts`, {
+      params,
+    });
+  }
+
+  /**
    * Set whether this seller's withdrawals wait for your approval: `default`
    * follows your workspace setting, `required` always waits, `auto` always
    * goes straight out. Applies to their next withdrawal. Returns the updated
@@ -3795,6 +3830,34 @@ class EnterpriseTransactionsResource {
       params,
     });
   }
+
+  /** One sale, with tax, buyer country, subscription and the partner payment id. */
+  async get(id: string): Promise<EnterpriseTransactionDetail> {
+    return this.client.request<EnterpriseTransactionDetail>('GET', `/v1/enterprise/transactions/${seg(id)}`);
+  }
+
+  /** The same filters as `list()`, as a CSV file (resolves with its text). */
+  async exportCsv(params: Omit<ListEnterpriseTransactionsParams, 'page' | 'pageSize'> = {}): Promise<string> {
+    return this.client.request<string>('GET', '/v1/enterprise/transactions/export.csv', {
+      params,
+      responseType: 'text',
+    });
+  }
+}
+
+/** Pocketsflow Enterprise, customers: your sellers' buyers. */
+class EnterpriseCustomersResource {
+  constructor(private client: Pocketsflow) {}
+
+  /** Buyers, newest first. A buyer of two sellers is two customers. */
+  async list(params: ListEnterpriseCustomersParams = {}): Promise<EnterprisePage<EnterpriseCustomer>> {
+    return this.client.request<EnterprisePage<EnterpriseCustomer>>('GET', '/v1/enterprise/customers', { params });
+  }
+
+  /** One buyer, with totals and their purchases from that seller. */
+  async get(id: string): Promise<EnterpriseCustomerDetail> {
+    return this.client.request<EnterpriseCustomerDetail>('GET', `/v1/enterprise/customers/${seg(id)}`);
+  }
 }
 
 /** Pocketsflow Enterprise, withdrawals: your sellers' requests waiting for approval. */
@@ -3806,6 +3869,11 @@ class EnterpriseWithdrawalsResource {
     return this.client.request<EnterprisePage<EnterpriseWithdrawal>>('GET', '/v1/enterprise/withdrawals', {
       params,
     });
+  }
+
+  /** One withdrawal, with the seller's bank and the payout id once paid. */
+  async get(id: string): Promise<EnterpriseWithdrawalDetail> {
+    return this.client.request<EnterpriseWithdrawalDetail>('GET', `/v1/enterprise/withdrawals/${seg(id)}`);
   }
 
   /**
@@ -3842,9 +3910,14 @@ class EnterpriseEarningsResource {
   async list(params: ListEnterpriseEarningsParams = {}): Promise<EnterpriseEarnings> {
     return this.client.request<EnterpriseEarnings>('GET', '/v1/enterprise/earnings', { params });
   }
+
+  /** Your earning lines in the range, as a CSV file (resolves with its text). */
+  async exportCsv(params: Omit<ListEnterpriseEarningsParams, 'page' | 'pageSize'> = {}): Promise<string> {
+    return this.client.request<string>('GET', '/v1/enterprise/earnings/export.csv', { params, responseType: 'text' });
+  }
 }
 
-/** Pocketsflow Enterprise, settings: the withdrawal default and the seller app layout. */
+/** Pocketsflow Enterprise, settings: brand, SEO, features, fees, domains, sign-in, withdrawal default, layout. */
 class EnterpriseSettingsResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3875,6 +3948,163 @@ class EnterpriseSettingsResource {
    */
   async setDesign(params: EnterpriseDesign): Promise<EnterpriseDesign> {
     return this.client.request<EnterpriseDesign>('PUT', '/v1/enterprise/settings/design', { body: params });
+  }
+
+  /** Your workspace with its name and brand. */
+  async getBrand(): Promise<EnterpriseWorkspace> {
+    return this.client.request<EnterpriseWorkspace>('GET', '/v1/enterprise/settings/brand');
+  }
+
+  /**
+   * Change your name and brand (support email, links, colours; logos and
+   * favicon as https URLs). Only the fields you send change. Answers the workspace.
+   */
+  async setBrand(params: { name?: string; brand?: EnterpriseBrand }): Promise<EnterpriseWorkspace> {
+    return this.client.request<EnterpriseWorkspace>('PUT', '/v1/enterprise/settings/brand', { body: params });
+  }
+
+  async getSeo(): Promise<EnterpriseWorkspace> {
+    return this.client.request<EnterpriseWorkspace>('GET', '/v1/enterprise/settings/seo');
+  }
+
+  /** The seller app's title (70 characters) and description (160). */
+  async setSeo(params: EnterpriseSeo): Promise<EnterpriseWorkspace> {
+    return this.client.request<EnterpriseWorkspace>('PUT', '/v1/enterprise/settings/seo', { body: params });
+  }
+
+  async getFeatures(): Promise<EnterpriseWorkspace> {
+    return this.client.request<EnterpriseWorkspace>('GET', '/v1/enterprise/settings/features');
+  }
+
+  /** Turn seller-app features on or off, e.g. `{ affiliates: false }`. */
+  async setFeatures(features: Partial<Record<EnterpriseFeatureKey, boolean>>): Promise<EnterpriseWorkspace> {
+    return this.client.request<EnterpriseWorkspace>('PUT', '/v1/enterprise/settings/features', {
+      body: { features },
+    });
+  }
+
+  /** Pocketsflow's fees, your markup and your own withdrawal fee. */
+  async getFees(): Promise<EnterpriseFees> {
+    return this.client.request<EnterpriseFees>('GET', '/v1/enterprise/settings/fees');
+  }
+
+  /**
+   * Your own fee on each seller withdrawal, on top of Pocketsflow's: a rate
+   * (0 to 0.1) and a fixed USD amount (0 to 100). It applies to the next
+   * withdrawal request. Answers your fees.
+   */
+  async setWithdrawalFee(params: EnterpriseWithdrawalFeeParams): Promise<EnterpriseFees> {
+    return this.client.request<EnterpriseFees>('PUT', '/v1/enterprise/settings/fees', { body: params });
+  }
+
+  /** Your app, admin and store domains and the email sending domain, with DNS status. */
+  async getDomains(): Promise<EnterpriseDomains> {
+    return this.client.request<EnterpriseDomains>('GET', '/v1/enterprise/settings/domains');
+  }
+
+  /** Where sellers sign in, and how many accounts (and confirmed emails) you have. */
+  async getSignIn(): Promise<EnterpriseSignIn> {
+    return this.client.request<EnterpriseSignIn>('GET', '/v1/enterprise/settings/sign-in');
+  }
+}
+
+/** Pocketsflow Enterprise, your workspace and its overview. */
+class EnterpriseWorkspaceResource {
+  constructor(private client: Pocketsflow) {}
+
+  /** Your workspace: name, hosts, brand, SEO, features, layout, fees and payout default. */
+  async get(): Promise<EnterpriseWorkspace> {
+    return this.client.request<EnterpriseWorkspace>('GET', '/v1/enterprise/workspace');
+  }
+
+  /** KPIs for the range (default `30d`) with the previous period, a daily series and top sellers. */
+  async overview(params: { range?: EnterpriseOverviewRange } = {}): Promise<EnterpriseOverview> {
+    return this.client.request<EnterpriseOverview>('GET', '/v1/enterprise/overview', { params });
+  }
+}
+
+/** Pocketsflow Enterprise, the audit log: every change, newest first. */
+class EnterpriseAuditResource {
+  constructor(private client: Pocketsflow) {}
+
+  async list(params: { page?: number; pageSize?: number } = {}): Promise<EnterprisePage<EnterpriseAuditRow>> {
+    return this.client.request<EnterprisePage<EnterpriseAuditRow>>('GET', '/v1/enterprise/audit', { params });
+  }
+}
+
+/**
+ * Pocketsflow Enterprise, webhooks: signed events to your servers
+ * (`subaccount.created`, `sale.paid`, `sale.refunded`, `withdrawal.requested`,
+ * `withdrawal.paid`, `withdrawal.failed`, `withdrawal.rejected`). Verify each
+ * delivery's `X-Pocketsflow-Signature-V2` with `verifyWebhookSignature`.
+ */
+class EnterpriseWebhooksResource {
+  constructor(private client: Pocketsflow) {}
+
+  async list(): Promise<EnterpriseWebhookList> {
+    return this.client.request<EnterpriseWebhookList>('GET', '/v1/enterprise/webhooks');
+  }
+
+  /** Adds an endpoint (at most 10). The answer holds the full secret, once. */
+  async create(params: CreateEnterpriseWebhookParams): Promise<EnterpriseWebhookEndpoint> {
+    return this.client.request<EnterpriseWebhookEndpoint>('POST', '/v1/enterprise/webhooks', { body: params });
+  }
+
+  async get(id: string): Promise<EnterpriseWebhookEndpoint> {
+    return this.client.request<EnterpriseWebhookEndpoint>('GET', `/v1/enterprise/webhooks/${seg(id)}`);
+  }
+
+  async update(id: string, params: UpdateEnterpriseWebhookParams): Promise<EnterpriseWebhookEndpoint> {
+    return this.client.request<EnterpriseWebhookEndpoint>('PATCH', `/v1/enterprise/webhooks/${seg(id)}`, {
+      body: params,
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.client.request<unknown>('DELETE', `/v1/enterprise/webhooks/${seg(id)}`, { responseType: 'text' });
+  }
+
+  /** Sends a `ping` event now and answers the delivery. */
+  async test(id: string): Promise<EnterpriseWebhookDelivery> {
+    return this.client.request<EnterpriseWebhookDelivery>('POST', `/v1/enterprise/webhooks/${seg(id)}/test`);
+  }
+
+  /** A new secret, effective at once. The answer holds it, once. */
+  async rotateSecret(id: string): Promise<EnterpriseWebhookEndpoint> {
+    return this.client.request<EnterpriseWebhookEndpoint>('POST', `/v1/enterprise/webhooks/${seg(id)}/rotate-secret`);
+  }
+
+  /** Deliveries of the last 30 days, newest first, with their payloads. */
+  async listDeliveries(
+    id: string,
+    params: ListEnterpriseWebhookDeliveriesParams = {}
+  ): Promise<EnterprisePage<EnterpriseWebhookDelivery>> {
+    return this.client.request<EnterprisePage<EnterpriseWebhookDelivery>>(
+      'GET',
+      `/v1/enterprise/webhooks/${seg(id)}/deliveries`,
+      { params }
+    );
+  }
+
+  /** Sends a past delivery again: same event id and body, new signature. */
+  async redeliver(id: string, deliveryId: string): Promise<EnterpriseWebhookDelivery> {
+    return this.client.request<EnterpriseWebhookDelivery>(
+      'POST',
+      `/v1/enterprise/webhooks/${seg(id)}/deliveries/${seg(deliveryId)}/redeliver`
+    );
+  }
+}
+
+/**
+ * Pocketsflow Enterprise, MCP: the Enterprise API as Model Context Protocol
+ * tools (`https://api.pocketsflow.com/v1/enterprise/mcp`). AI clients connect
+ * to the URL directly; `send()` posts one JSON-RPC message (or a batch).
+ */
+class EnterpriseMcpResource {
+  constructor(private client: Pocketsflow) {}
+
+  async send<T = any>(message: EnterpriseMcpMessage | EnterpriseMcpMessage[]): Promise<T> {
+    return this.client.request<T>('POST', '/v1/enterprise/mcp', { body: message });
   }
 }
 
@@ -3947,10 +4177,20 @@ class EnterpriseResource {
   public withdrawals: EnterpriseWithdrawalsResource;
   /** Your earnings and settlements. */
   public earnings: EnterpriseEarningsResource;
-  /** The withdrawal default and the seller app layout. */
+  /** Brand, SEO, features, fees, domains, sign-in, withdrawal default and layout. */
   public settings: EnterpriseSettingsResource;
   /** The payments partner's API, for your own sub-accounts only. */
   public partner: EnterprisePartnerResource;
+  /** Your workspace and its overview. */
+  public workspace: EnterpriseWorkspaceResource;
+  /** Your sellers' buyers. */
+  public customers: EnterpriseCustomersResource;
+  /** Every change, newest first. */
+  public audit: EnterpriseAuditResource;
+  /** Signed events to your servers. */
+  public webhooks: EnterpriseWebhooksResource;
+  /** The Enterprise API as MCP tools for AI agents. */
+  public mcp: EnterpriseMcpResource;
 
   constructor(client: Pocketsflow) {
     this.subaccounts = new EnterpriseSubAccountsResource(client);
@@ -3959,5 +4199,10 @@ class EnterpriseResource {
     this.earnings = new EnterpriseEarningsResource(client);
     this.settings = new EnterpriseSettingsResource(client);
     this.partner = new EnterprisePartnerResource(client);
+    this.workspace = new EnterpriseWorkspaceResource(client);
+    this.customers = new EnterpriseCustomersResource(client);
+    this.audit = new EnterpriseAuditResource(client);
+    this.webhooks = new EnterpriseWebhooksResource(client);
+    this.mcp = new EnterpriseMcpResource(client);
   }
 }

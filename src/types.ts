@@ -7194,8 +7194,14 @@ export interface EnterpriseWithdrawal {
   currency: string;
   /** What `amount` was worth in USD when asked. */
   usd: number;
-  /** The withdrawal fee in USD, decimal string. */
+  /** The whole withdrawal fee the seller pays in USD (Pocketsflow's + yours), decimal string. */
   feeUsd: string;
+  /** Pocketsflow's part of the fee, decimal string (3.13.0). */
+  pocketsflowFeeUsd?: string;
+  /** Your own withdrawal fee (Settings > Fees), decimal string (3.13.0). */
+  tenantFeeUsd?: string;
+  /** The fee was taken from the seller's balance (3.13.0). */
+  feeCollected?: boolean;
   status: EnterpriseWithdrawalStatus;
   /** Why it was rejected or failed. */
   reason: string | null;
@@ -7269,7 +7275,8 @@ export interface EnterpriseEarning {
   createdAt: string;
   saleId: string;
   sellerName: string;
-  kind: 'sale' | 'refund';
+  /** `withdrawal_fee`: your part of a paid withdrawal's fee (`saleId` is `wd_<withdrawalId>`). */
+  kind: 'sale' | 'refund' | 'withdrawal_fee';
   /** USD, negative for refunds. */
   amountUsd: number;
   /** Your markup rate on the sale, e.g. `0.015`. */
@@ -7307,6 +7314,293 @@ export interface ListEnterpriseEarningsParams extends EnterprisePageParams {
   from?: string;
   /** Last day, `YYYY-MM-DD` (UTC), inclusive. */
   to?: string;
+}
+
+/** `range` of `enterprise.workspace.overview()`. */
+export type EnterpriseOverviewRange = '7d' | '30d' | '90d' | '12m';
+
+/** The overview numbers for a period. */
+export interface EnterpriseKpis {
+  subAccounts: number;
+  newSubAccounts: number;
+  activeSellers: number;
+  volumeUsd: number;
+  transactions: number;
+  refundsUsd: number;
+  pendingWithdrawals: number;
+  pendingWithdrawalsUsd: number;
+  tenantEarningsUsd: number;
+  pocketsflowFeesUsd: number;
+}
+
+/** `enterprise.workspace.overview()`. */
+export interface EnterpriseOverview {
+  range: EnterpriseOverviewRange;
+  kpis: EnterpriseKpis;
+  previous: EnterpriseKpis;
+  /** Percent change per KPI; `null` when the previous value was 0. */
+  change: Partial<Record<keyof EnterpriseKpis, number | null>>;
+  series: Array<{ date: string; volumeUsd: number; transactions: number; signups: number }>;
+  topSellers: Array<{ userId: string; name: string; email: string; volumeUsd: number }>;
+}
+
+/** Your brand: what sellers and buyers see. Colours are `#RRGGBB`. */
+export interface EnterpriseBrand {
+  logoLightUrl?: string | null;
+  logoDarkUrl?: string | null;
+  faviconUrl?: string | null;
+  primaryColor?: string | null;
+  primaryTextColor?: string | null;
+  supportEmail?: string | null;
+  supportUrl?: string | null;
+  termsUrl?: string | null;
+  privacyUrl?: string | null;
+}
+
+/** Search and link-preview text of your seller app. */
+export interface EnterpriseSeo {
+  /** At most 70 characters. */
+  title?: string | null;
+  /** At most 160 characters. */
+  description?: string | null;
+}
+
+/** A seller-app feature you can turn on or off. */
+export type EnterpriseFeatureKey =
+  | 'products' | 'checkout' | 'subscriptions' | 'memberships' | 'courses'
+  | 'email_marketing' | 'automations' | 'storefront' | 'websites' | 'affiliates'
+  | 'discounts' | 'upsells' | 'analytics' | 'customers' | 'banking' | 'cards'
+  | 'developers' | 'ai' | 'team';
+
+/** Your fees. Rates are fractions (`0.01` is 1%). */
+export interface EnterpriseFees {
+  cardCheckoutRate: number;
+  tenantMarkupRate: number;
+  /** Pocketsflow's withdrawal rate. */
+  withdrawalRate: number;
+  /** Pocketsflow's flat withdrawal amount: a cap (`lower`) or a minimum (`higher`). */
+  withdrawalMinUsd: number;
+  /** `lower`: min(rate × amount, flat). `higher`: max(rate × amount, flat). */
+  withdrawalFeeRule: 'lower' | 'higher';
+  /** Your own withdrawal fee rate, 0 to 0.1. */
+  tenantWithdrawalRate: number;
+  /** Your own fixed withdrawal fee in USD, 0 to 100. */
+  tenantWithdrawalFixedUsd: number;
+}
+
+/** Body of `enterprise.settings.setWithdrawalFee()`. */
+export interface EnterpriseWithdrawalFeeParams {
+  /** Fraction of the amount, 0 to 0.1 (`0.005` is 0.5%). */
+  tenantWithdrawalRate?: number;
+  /** USD per withdrawal, 0 to 100. */
+  tenantWithdrawalFixedUsd?: number;
+}
+
+/** `enterprise.workspace.get()` and what the settings setters answer. */
+export interface EnterpriseWorkspace {
+  id: string;
+  slug: string;
+  name: string;
+  /** Account prefix shown to sellers. */
+  prefix: string;
+  status: 'active' | 'suspended';
+  hosts: { app?: string | null; admin?: string | null; storeBase?: string | null };
+  brand: EnterpriseBrand;
+  seo: EnterpriseSeo;
+  features: Partial<Record<EnterpriseFeatureKey, boolean>>;
+  design: EnterpriseDesign;
+  fees: EnterpriseFees;
+  payouts: EnterprisePayoutSettings;
+  createdAt?: string;
+  updatedAt?: string;
+  [key: string]: unknown;
+}
+
+/** One line of your audit log. */
+export interface EnterpriseAuditRow {
+  id: string;
+  createdAt: string;
+  actor: { type: 'admin' | 'api_key' | 'pocketsflow'; id: string; label?: string };
+  /** e.g. `withdrawal.approve`, `fees.update`, `webhook.create`. */
+  action: string;
+  target: string | null;
+  details: Record<string, unknown> | null;
+}
+
+/** `enterprise.transactions.get()`: a sale with everything the list leaves out. */
+export interface EnterpriseTransactionDetail extends Omit<EnterpriseTransaction, 'status'> {
+  status: 'paid' | 'refunded' | 'disputed';
+  productId: string | null;
+  subscription: boolean;
+  subscriptionId: string | null;
+  billingReason: string | null;
+  /** The payment at the payments partner (use it with `enterprise.partner`). */
+  partnerPaymentId: string | null;
+  taxUsd: number | null;
+  buyerCountry: string | null;
+  refundedAt: string | null;
+  disputed: boolean;
+}
+
+/** A buyer of one of your sellers (a buyer of two sellers is two customers). */
+export interface EnterpriseCustomer {
+  id: string;
+  userId: string;
+  sellerName: string;
+  email: string;
+  name: string;
+  country: string | null;
+  createdAt: string | null;
+}
+
+export interface ListEnterpriseCustomersParams extends EnterprisePageParams {
+  /** Email or name, partial, case-insensitive. */
+  search?: string;
+  /** One sub-account's buyers only. */
+  userId?: string;
+  /** First day, `YYYY-MM-DD` (UTC), inclusive. */
+  from?: string;
+  /** Last day, `YYYY-MM-DD` (UTC), inclusive. */
+  to?: string;
+}
+
+/** `enterprise.customers.get()`: the buyer, totals and purchases from that seller. */
+export interface EnterpriseCustomerDetail extends EnterpriseCustomer {
+  stats: {
+    purchases: number;
+    refunds: number;
+    spentUsd: number;
+    firstPurchaseAt: string | null;
+    lastPurchaseAt: string | null;
+  };
+  /** Newest first, up to 100. */
+  purchases: EnterpriseTransaction[];
+}
+
+/** `enterprise.withdrawals.get()`. */
+export interface EnterpriseWithdrawalDetail extends EnterpriseWithdrawal {
+  /** The seller's bank, e.g. `Chase •• 6789`. */
+  destination: string | null;
+  /** The payout at the payouts provider, once paid. */
+  payoutId: string | null;
+}
+
+/** `enterprise.subaccounts.listPayouts()`: live from the payouts provider. */
+export interface EnterpriseSellerPayouts {
+  userId: string;
+  accountId?: string;
+  payoutMethods?: Array<{ id: string; label: string; currency: string }>;
+  payouts?: Array<{
+    id: string;
+    status: string;
+    amount: string;
+    currency: string;
+    destination: string | null;
+    createdAt: string;
+    arrival: string | null;
+  }>;
+  /** Set (with a `200`) when payouts aren't set up or the provider can't be reached. */
+  error?: string;
+}
+
+/** `enterprise.settings.getDomains()`: your app, admin, store and email domains. */
+export interface EnterpriseDomains {
+  app: Record<string, unknown>;
+  admin: Record<string, unknown>;
+  store: Record<string, unknown>;
+  email: Record<string, unknown>;
+}
+
+/** `enterprise.settings.getSignIn()`. */
+export interface EnterpriseSignIn {
+  method: 'password';
+  host: string | null;
+  sellers: number;
+  verified: number;
+}
+
+/** An event Enterprise webhooks send. `*` subscribes to all. */
+export type EnterpriseWebhookEvent =
+  | 'subaccount.created'
+  | 'sale.paid'
+  | 'sale.refunded'
+  | 'withdrawal.requested'
+  | 'withdrawal.paid'
+  | 'withdrawal.failed'
+  | 'withdrawal.rejected';
+
+/** A webhook endpoint of your workspace. */
+export interface EnterpriseWebhookEndpoint {
+  id: string;
+  url: string;
+  /** Empty when none. */
+  description: string;
+  events: Array<EnterpriseWebhookEvent | '*'>;
+  active: boolean;
+  /** The full `whsec_...` secret on create and rotate only; masked elsewhere. */
+  secret: string;
+  lastDeliveryAt: string | null;
+  lastStatus: 'succeeded' | 'failed' | null;
+  createdAt: string;
+}
+
+export interface CreateEnterpriseWebhookParams {
+  /** `https://` only, public hosts only. */
+  url: string;
+  /** Defaults to every event. */
+  events?: Array<EnterpriseWebhookEvent | '*'>;
+  description?: string;
+}
+
+export interface UpdateEnterpriseWebhookParams {
+  url?: string;
+  events?: Array<EnterpriseWebhookEvent | '*'>;
+  active?: boolean;
+  description?: string;
+}
+
+/** What each delivery POSTs to your endpoint. */
+export interface EnterpriseWebhookPayload {
+  /** `evt_...`: dedupe on it. */
+  id: string;
+  type: EnterpriseWebhookEvent | 'ping';
+  /** Unix seconds. */
+  created: number;
+  workspaceId: string;
+  data: Record<string, unknown>;
+}
+
+/** One delivery of an event to an endpoint (kept 30 days). */
+export interface EnterpriseWebhookDelivery {
+  id: string;
+  webhookId: string;
+  eventId: string;
+  event: string;
+  status: 'pending' | 'succeeded' | 'failed';
+  attempts: number;
+  responseStatus: number | null;
+  error: string | null;
+  createdAt: string;
+  deliveredAt: string | null;
+  payload?: EnterpriseWebhookPayload;
+}
+
+export interface ListEnterpriseWebhookDeliveriesParams extends EnterprisePageParams {
+  status?: 'pending' | 'succeeded' | 'failed';
+}
+
+/** `enterprise.webhooks.list()`: your endpoints and the events you can pick. */
+export interface EnterpriseWebhookList {
+  items: EnterpriseWebhookEndpoint[];
+  events: EnterpriseWebhookEvent[];
+}
+
+/** A JSON-RPC 2.0 message for `enterprise.mcp.send()`. */
+export interface EnterpriseMcpMessage {
+  jsonrpc: '2.0';
+  id?: string | number | null;
+  method: string;
+  params?: Record<string, unknown>;
 }
 
 // ----------------------------------------------------------------------------

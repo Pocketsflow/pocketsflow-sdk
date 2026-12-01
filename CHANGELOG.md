@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.13.0
+
+### Added
+
+- `enterprise.workspace`: `get()` (`GET /v1/enterprise/workspace`) and
+  `overview({ range })` (`GET /v1/enterprise/overview`: KPIs, the previous
+  period, a daily series and top sellers).
+- `enterprise.customers`: `list({ search, userId, from, to })` and `get(id)`
+  (your sellers' buyers, with totals and purchases).
+- `enterprise.transactions.get(id)` (tax, buyer country, subscription,
+  dispute, the partner payment id) and `exportCsv(params)`.
+- `enterprise.withdrawals.get(id)` (the seller's bank and the payout id).
+- `enterprise.subaccounts.listPayouts(userId, { limit })`: payout methods and
+  recent payouts, live from the payouts provider.
+- `enterprise.earnings.exportCsv(params)`.
+- `enterprise.settings`: `getBrand()` / `setBrand()`, `getSeo()` /
+  `setSeo()`, `getFeatures()` / `setFeatures()`, `getFees()`,
+  `setWithdrawalFee({ tenantWithdrawalRate, tenantWithdrawalFixedUsd })`
+  (your own fee on each withdrawal, on top of Pocketsflow's), `getDomains()`
+  and `getSignIn()`.
+- `enterprise.webhooks`: `list()`, `create()`, `get()`, `update()`,
+  `delete()`, `test()`, `rotateSecret()`, `listDeliveries()` and
+  `redeliver()`. Events: `subaccount.created`, `sale.paid`, `sale.refunded`,
+  `withdrawal.requested`, `withdrawal.paid`, `withdrawal.failed`,
+  `withdrawal.rejected`. Verify deliveries with `verifyWebhookSignature`.
+- `enterprise.audit.list()`: your audit log.
+- `enterprise.mcp.send(message)`: one JSON-RPC message to the Enterprise MCP
+  server (`/v1/enterprise/mcp`).
+- `EnterpriseWithdrawal.pocketsflowFeeUsd`, `tenantFeeUsd` and
+  `feeCollected`; `EnterpriseEarning.kind` can be `withdrawal_fee`.
+
 ## 3.12.0
 
 ### Added
