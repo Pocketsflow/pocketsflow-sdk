@@ -192,7 +192,7 @@ export interface ProductFields {
   compareAtPrice?: number;
   /**
    * Price this product in another currency than your account's (uppercase
-   * ISO, e.g. `EUR` on a USD store). It is charged and paid out in it, with
+   * ISO, e.g. `EUR` on a USD account). It is charged and paid out in it, with
    * no conversion to the buyer's local currency, and its checkout shows no
    * order bumps. `null`, `''` or your account currency: follow your account
    * currency. An unsupported code is a `400`.
@@ -477,7 +477,7 @@ export interface OrderPaymentDetails {
   currency?: string;
   total?: number;
   subtotal?: number;
-  /** What the store keeps after processor fees. */
+  /** What the business keeps after processor fees. */
   netAmount?: number;
   taxAmount?: number | null;
   /** Percent. */
@@ -580,7 +580,7 @@ export interface PayoutStatus {
   message: string;
   /** Dashboard page where the creator acts (null when nothing is needed). */
   actionUrl: string | null;
-  /** Whether checkout is open for the store. */
+  /** Whether checkout is open for the business. */
   canSell: boolean;
   payoutAccountStatus: string | null;
   identityVerificationStatus: string | null;
@@ -2080,7 +2080,7 @@ export interface User extends TrackingPixels {
   name?: string;
   firstName?: string;
   lastName?: string;
-  /** Public creator / store name. */
+  /** Public creator / business name. */
   creatorName?: string;
   subdomain?: string;
   currency: string;
@@ -2771,13 +2771,13 @@ export interface TrackedLinkUtm {
   campaign: string;
 }
 
-/** A short link on your store that counts clicks, visitors and sales. */
+/** A short link on your pages that counts clicks, visitors and sales. */
 export interface TrackedLink {
   _id: string;
   slug: string;
   label: string;
   channel: TrackedLinkChannel;
-  /** Absolute https URL on your own store. */
+  /** Absolute https URL on your own pages. */
   destination: string;
   utm: TrackedLinkUtm;
   archived: boolean;
@@ -2860,7 +2860,7 @@ export interface TrackedLinkStatsResponse {
 }
 
 export interface CreateTrackedLinkParams {
-  /** Absolute URL on your own store (required). */
+  /** Absolute URL on your own pages (required). */
   destination: string;
   /** Letters, numbers and hyphens (up to 48). Generated when omitted. */
   slug?: string;
@@ -2896,10 +2896,10 @@ export interface TrackedLinkSlugCheck {
 }
 
 // ----------------------------------------------------------------------------
-// Store badge ("Powered by Pocketsflow")
+// Pocketsflow badge ("Powered by Pocketsflow")
 // ----------------------------------------------------------------------------
 
-/** Badge referral rewards: free months earned by stores you referred. */
+/** Badge referral rewards: free months earned by businesses you referred. */
 export interface StoreBadgeFreeMonths {
   earned: number;
   applied: number;
@@ -2916,9 +2916,9 @@ export interface StoreBadgeReferralStats {
   /** `https://www.pocketsflow.com/?ref=<code>`. */
   link: string;
   clicks: number;
-  /** Stores that signed up through the badge. */
+  /** Businesses that signed up through the badge. */
   signups: number;
-  /** Referred stores whose first payment is inside the 14-day clearance. */
+  /** Referred businesses whose first payment is inside the 14-day clearance. */
   clearing: number;
   freeMonths: StoreBadgeFreeMonths;
 }
@@ -3967,7 +3967,7 @@ export interface CreateFlashSaleParams {
   /** Default `percentage`. */
   valueType?: 'percentage' | 'fixed';
   value: number;
-  /** Empty or omitted = the whole store. */
+  /** Empty or omitted = everything you sell. */
   productIds?: string[];
   allProducts?: boolean;
 }
@@ -3975,7 +3975,7 @@ export interface CreateFlashSaleParams {
 export type UpdateFlashSaleParams = Partial<CreateFlashSaleParams>;
 
 export interface CreateFlashSaleAnnouncementParams {
-  /** The link the email points to (defaults to your store). */
+  /** The link the email points to (defaults to your creator page). */
   url?: string;
 }
 
@@ -5000,7 +5000,7 @@ export interface RevenueSplit {
   id: string;
   productId: string;
   product: RevenueSplitProductSummary | null;
-  /** In a co-creator's view: the store that owns the product. */
+  /** In a co-creator's view: the business that owns the product. */
   owner: { name: string; subdomain: string | null } | null;
   collaboratorEmail: string;
   collaborator: { name: string | null } | null;
@@ -5584,7 +5584,7 @@ export interface Membership {
   communityEnabled: boolean;
   notifyByEmail: boolean;
   archived: boolean;
-  /** The members area on your store. */
+  /** The members area of your business. */
   membersUrl: string;
   offers: MembershipOfferSummary[];
   products: Array<{ id: string; name: string; thumbnail: string | null; productType: ProductType }>;
@@ -6086,7 +6086,7 @@ export interface AgencyStatement {
   lines: AgencyStatementLine[];
 }
 
-/** The agency that manages your store. */
+/** The agency that manages your business. */
 export interface StoreAgency {
   name: string;
   website: string | null;
