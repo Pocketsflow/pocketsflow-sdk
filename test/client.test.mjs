@@ -421,6 +421,24 @@ test('credits.listAccounts / getAccount send filters and unwrap { accounts } / {
   );
 });
 
+test('credits.findAccount looks a balance up by your user id or email, null when none', async () => {
+  const client = pf();
+  nextBody = { accounts: [{ id: 'ca_1', balanceCents: 500, clientReferenceId: 'user_42' }] };
+  const byRef = await client.credits.findAccount({ clientReferenceId: 'user_42', productId: 'prod_1' });
+  assert.equal(byRef.id, 'ca_1');
+  assert.equal(byRef.clientReferenceId, 'user_42');
+  nextBody = { accounts: [] };
+  const none = await client.credits.findAccount({ buyerEmail: 'Jane@Example.com' });
+  assert.equal(none, null);
+  assert.deepEqual(
+    calls.map((c) => `${c.method} ${c.url.pathname}${c.url.search}`),
+    [
+      'GET /credits/accounts?clientReferenceId=user_42&productId=prod_1',
+      'GET /credits/accounts?buyerEmail=Jane%40Example.com',
+    ]
+  );
+});
+
 test('credits.deduct -> POST /credits/deduct with the usage as the body', async () => {
   nextBody = { account: { id: 'ca_1', balanceCents: 0 }, refill: { attempted: true, success: true, balanceCents: 2000 } };
   const res = await pf().credits.deduct({ accountId: 'ca_1', amountCents: 250, reason: 'Image generation' });

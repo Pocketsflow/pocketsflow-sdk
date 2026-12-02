@@ -703,6 +703,7 @@ export type {
   CreditAccountStatus,
   CreditAccount,
   ListCreditAccountsParams,
+  FindCreditAccountParams,
   DeductCreditsParams,
   CreditRefillAttempt,
   DeductCreditsResult,
