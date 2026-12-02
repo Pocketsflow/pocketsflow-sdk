@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.14.1
+
+### Fixed
+
+- `MigrationKind` now includes `'licenses'` (license keys) and
+  `'subscriptions'` (paying subscriptions moved from Lemon Squeezy at their
+  price and renewal date), matching what the API accepts.
+
 ## 3.14.0
 
 ### Added
