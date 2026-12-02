@@ -6490,7 +6490,18 @@ export interface MyAffiliateTierProgress {
 // ----------------------------------------------------------------------------
 
 export type MigrationSource = 'gumroad' | 'lemonsqueezy' | 'stan' | 'csv';
-export type MigrationKind = 'products' | 'customers' | 'orders' | 'subscribers';
+/**
+ * `licenses`: license keys (after `products`). `subscriptions`: paying
+ * subscriptions moved from Lemon Squeezy at their price and renewal date
+ * (while moving subscriptions is enabled for your business).
+ */
+export type MigrationKind =
+  | 'products'
+  | 'customers'
+  | 'orders'
+  | 'subscribers'
+  | 'licenses'
+  | 'subscriptions';
 export type MigrationStatus = 'draft' | 'queued' | 'running' | 'completed' | 'failed' | 'canceled';
 export type MigrationRowStatus = 'invalid' | 'pending' | 'imported' | 'skipped' | 'failed';
 
