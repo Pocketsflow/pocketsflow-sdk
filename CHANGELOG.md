@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.14.0
+
+### Added
+
+- `enterprise.settings.setFees({ tenantMarkupRate, tenantWithdrawalRate,
+  tenantWithdrawalFixedUsd })`: set your own fee per card sale (0 to 0.2) as
+  well as your withdrawal fee. Pocketsflow's fees stay fixed by your
+  agreement. Type `EnterpriseFeesParams`.
+
+### Deprecated
+
+- `enterprise.settings.setWithdrawalFee()` and `EnterpriseWithdrawalFeeParams`:
+  use `setFees()` and `EnterpriseFeesParams`. They still work.
+
 ## 3.13.0
 
 ### Added

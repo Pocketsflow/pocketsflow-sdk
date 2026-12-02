@@ -7374,7 +7374,9 @@ export type EnterpriseFeatureKey =
 
 /** Your fees. Rates are fractions (`0.01` is 1%). */
 export interface EnterpriseFees {
+  /** Pocketsflow's rate per card sale, fixed by your agreement. */
   cardCheckoutRate: number;
+  /** Your own rate per card sale, on top of ours, 0 to 0.2. */
   tenantMarkupRate: number;
   /** Pocketsflow's withdrawal rate. */
   withdrawalRate: number;
@@ -7388,13 +7390,21 @@ export interface EnterpriseFees {
   tenantWithdrawalFixedUsd: number;
 }
 
-/** Body of `enterprise.settings.setWithdrawalFee()`. */
-export interface EnterpriseWithdrawalFeeParams {
-  /** Fraction of the amount, 0 to 0.1 (`0.005` is 0.5%). */
+/**
+ * Body of `enterprise.settings.setFees()`: your own fees, on top of
+ * Pocketsflow's. Send only the fields you change.
+ */
+export interface EnterpriseFeesParams {
+  /** Your fee per card sale, a fraction of the sale, 0 to 0.2 (`0.02` is 2%). */
+  tenantMarkupRate?: number;
+  /** Your withdrawal fee: a fraction of the amount, 0 to 0.1 (`0.005` is 0.5%). */
   tenantWithdrawalRate?: number;
-  /** USD per withdrawal, 0 to 100. */
+  /** Your withdrawal fee: USD per withdrawal, 0 to 100. */
   tenantWithdrawalFixedUsd?: number;
 }
+
+/** @deprecated Use `EnterpriseFeesParams`. */
+export type EnterpriseWithdrawalFeeParams = EnterpriseFeesParams;
 
 /** `enterprise.workspace.get()` and what the settings setters answer. */
 export interface EnterpriseWorkspace {
