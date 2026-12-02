@@ -258,6 +258,7 @@ import {
   MigrationPublishResult,
   CreditAccount,
   ListCreditAccountsParams,
+  FindCreditAccountParams,
   DeductCreditsParams,
   DeductCreditsResult,
   ChargeCreditTopUpParams,
@@ -3664,6 +3665,18 @@ class CreditsResource {
   async listAccounts(params: ListCreditAccountsParams = {}): Promise<CreditAccount[]> {
     const res = await this.client.request<unknown>('GET', '/credits/accounts', { params });
     return unwrap<CreditAccount[]>(res, 'accounts');
+  }
+
+  /**
+   * One buyer's balance, found by your app's user id (the `clientReferenceId`
+   * you passed to `checkout.create()`) or by their email. Resolves `null`
+   * when there is none yet, so call it before the first purchase too. Pass
+   * `productId` when you sell more than one `credits` product: without it,
+   * the most recently active balance wins.
+   */
+  async findAccount(params: FindCreditAccountParams): Promise<CreditAccount | null> {
+    const accounts = await this.listAccounts(params);
+    return accounts[0] ?? null;
   }
 
   /** One credit balance. */

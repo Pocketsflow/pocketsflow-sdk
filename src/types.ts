@@ -6741,6 +6741,12 @@ export interface CreditAccount {
   lastRefillAt: string | null;
   buyerEmail: string;
   buyerName: string;
+  /**
+   * Your own id for this buyer (your app's user id), from the
+   * `clientReferenceId` of the checkout that opened the balance. Set once; a
+   * later purchase never changes it. `null` when the checkout carried none.
+   */
+  clientReferenceId: string | null;
   consecutiveFailures: number;
   lastFailureAt: string | null;
   lastFailureMessage: string;
@@ -6753,7 +6759,23 @@ export interface ListCreditAccountsParams {
   /** Only balances for this product. */
   productId?: string;
   status?: CreditAccountStatus;
+  /**
+   * Only balances opened by a checkout with this `clientReferenceId` (your
+   * app's user id, at most 256 characters).
+   */
+  clientReferenceId?: string;
+  /** Only balances for this buyer email (case-insensitive). */
+  buyerEmail?: string;
 }
+
+/** Lookup of `credits.findAccount()`: your user id or the buyer's email. */
+export type FindCreditAccountParams = {
+  /** The `credits` product the balance belongs to. */
+  productId?: string;
+} & (
+  | { clientReferenceId: string; buyerEmail?: never }
+  | { buyerEmail: string; clientReferenceId?: never }
+);
 
 /** Body of `credits.deduct()`. */
 export interface DeductCreditsParams {

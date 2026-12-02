@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.15.0
+
+### Added
+
+- `credits.findAccount({ clientReferenceId | buyerEmail, productId? })`: one
+  buyer's balance by your app's user id (the `clientReferenceId` you passed
+  to `checkout.create()`) or their email, `null` when there is none yet.
+  Type `FindCreditAccountParams`.
+- `credits.listAccounts()` filters `clientReferenceId` and `buyerEmail`.
+- `CreditAccount.clientReferenceId`: your user id for the buyer, set by the
+  checkout that opened the balance (`null` when it carried none). Credit
+  webhook events carry it too, as `account.clientReferenceId`.
+
 ## 3.14.0
 
 ### Added
