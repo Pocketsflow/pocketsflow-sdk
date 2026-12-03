@@ -396,6 +396,8 @@ import {
   EnterpriseWithdrawal,
   EnterpriseEarnings,
   EnterpriseActionParams,
+  CreateEnterpriseSubAccountParams,
+  EnterpriseSubAccountInvite,
   EnterpriseWithdrawalApprovalMode,
   EnterprisePayoutSettings,
   EnterpriseDesign,
@@ -3731,6 +3733,23 @@ class EnterpriseSubAccountsResource {
   async list(params: ListEnterpriseSubAccountsParams = {}): Promise<EnterprisePage<EnterpriseSubAccount>> {
     return this.client.request<EnterprisePage<EnterpriseSubAccount>>('GET', '/v1/enterprise/subaccounts', {
       params,
+    });
+  }
+
+  /**
+   * Create a seller in your workspace and email them an invite, in your
+   * brand, to set a password on your seller app. Resolves with the
+   * `invited` account and its `userId`; once the seller signs in for the
+   * first time they appear in `list()` and `get()` under that id and
+   * `subaccount.created` is sent to your webhooks. Throws a
+   * `PocketsflowError`: `400` `validation_error`, `409` `subaccount_exists`
+   * (already yours: `error.body.userId`), `email_unavailable` or
+   * `sign_in_not_ready` (your seller app has no domain yet), `429`
+   * `rate_limited` (30 a minute, 1,000 a day).
+   */
+  async create(params: CreateEnterpriseSubAccountParams): Promise<EnterpriseSubAccountInvite> {
+    return this.client.request<EnterpriseSubAccountInvite>('POST', '/v1/enterprise/subaccounts', {
+      body: params,
     });
   }
 

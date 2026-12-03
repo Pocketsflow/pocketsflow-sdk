@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.16.0
+
+### Added
+
+- `enterprise.subaccounts.create({ email, name?, sendInvite? })`: create a
+  seller in your Enterprise workspace and email them an invite, in your
+  brand, to set a password on your seller app. Resolves with the `invited`
+  account: its `userId` (`ent|…`, the same once they sign in) and
+  `setPasswordUrl`, for sending your own invite with `sendInvite: false`.
+  Types `CreateEnterpriseSubAccountParams` and `EnterpriseSubAccountInvite`.
+
 ## 3.15.0
 
 ### Added

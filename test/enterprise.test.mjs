@@ -412,3 +412,37 @@ test('mcp.send posts the JSON-RPC message with the enterprise key', async () => 
   assert.deepEqual(JSON.parse(call.body), { jsonrpc: '2.0', id: 1, method: 'tools/list' });
   assert.deepEqual(out.result, { tools: [] });
 });
+
+test('subaccounts.create() posts the seller and returns the invited account', async () => {
+  nextStatus = 201;
+  nextBody = {
+    userId: 'ent|u1',
+    email: 'maya@example.com',
+    name: 'Maya Chen',
+    status: 'invited',
+    inviteSent: true,
+    setPasswordUrl: 'https://app.acmepay.com/forgot-password?email=maya%40example.com',
+    createdAt: '2026-12-03T10:00:00.000Z',
+  };
+  const seller = await pf().enterprise.subaccounts.create({ email: 'maya@example.com', name: 'Maya Chen' });
+  const call = only();
+  assert.equal(call.method, 'POST');
+  assert.equal(call.url.pathname, '/v1/enterprise/subaccounts');
+  assert.deepEqual(JSON.parse(call.body), { email: 'maya@example.com', name: 'Maya Chen' });
+  assert.equal(seller.userId, 'ent|u1');
+  assert.equal(seller.status, 'invited');
+});
+
+test('subaccounts.create() throws subaccount_exists with the existing userId', async () => {
+  nextStatus = 409;
+  nextBody = { code: 'subaccount_exists', message: 'A sub-account with this email already exists.', userId: 'ent|u1' };
+  await assert.rejects(
+    pf().enterprise.subaccounts.create({ email: 'maya@example.com', sendInvite: false }),
+    (error) =>
+      error instanceof PocketsflowError &&
+      error.status === 409 &&
+      error.code === 'subaccount_exists' &&
+      error.body.userId === 'ent|u1'
+  );
+  assert.deepEqual(JSON.parse(only().body), { email: 'maya@example.com', sendInvite: false });
+});

@@ -1788,6 +1788,11 @@
       "operationId": "listEnterpriseSubaccounts"
     },
     {
+      "method": "POST",
+      "path": "/v1/enterprise/subaccounts",
+      "operationId": "createEnterpriseSubaccount"
+    },
+    {
       "method": "GET",
       "path": "/v1/enterprise/subaccounts/{userId}",
       "operationId": "getEnterpriseSubaccount"
