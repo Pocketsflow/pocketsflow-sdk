@@ -8,6 +8,7 @@ import {
   pickCommit,
   toGithubPackageJson,
   releaseNotes,
+  waitForNpmVersion,
   GH_NAME,
   GH_REGISTRY,
 } from '../scripts/sync-releases.mjs';
@@ -145,4 +146,21 @@ test('parseRefreshNotes reads the versions to rewrite, with or without a v', () 
   assert.deepEqual([...parseRefreshNotes('3.7.0, v3.8.0  3.6.0')], ['3.7.0', '3.8.0', '3.6.0']);
   assert.equal(parseRefreshNotes('').size, 0);
   assert.equal(parseRefreshNotes(undefined).size, 0);
+});
+
+test('waitForNpmVersion waits until npm shows the published version', async () => {
+  let calls = 0;
+  const seen = await waitForNpmVersion('3.16.0', {
+    view: (v) => ++calls >= 3 && v === '3.16.0',
+    delayMs: 1,
+  });
+  assert.equal(seen, true);
+  assert.equal(calls, 3);
+});
+
+test('waitForNpmVersion gives up without throwing', async () => {
+  const lines = [];
+  const seen = await waitForNpmVersion('9.9.9', { view: () => false, tries: 2, delayMs: 1, log: (l) => lines.push(l) });
+  assert.equal(seen, false);
+  assert.match(lines.at(-1), /still doesn't show pocketsflow@9\.9\.9/);
 });

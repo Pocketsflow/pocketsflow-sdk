@@ -136,13 +136,42 @@ function tryRun(cmd, args, opts) {
   }
 }
 
+/**
+ * Right after "Publish to npm", the registry can still answer without the
+ * new version for a minute or two: 3.16.0 was published at 11:19:49 and the
+ * sync that started at 11:19:54 saw 3.15.0 as latest, so its GitHub release
+ * waited for the next scheduled run. Waits (up to `tries` x `delayMs`) until
+ * `view(version)` sees it. Never fails: on timeout the sync goes on and the
+ * next run catches up.
+ */
+export async function waitForNpmVersion(version, { view, tries = 12, delayMs = 20_000, log = () => {} }) {
+  for (let i = 1; i <= tries; i++) {
+    if (view(version)) return true;
+    if (i < tries) {
+      log(`npm doesn't show ${NPM_NAME}@${version} yet (${i}/${tries}), waiting`);
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+  log(`npm still doesn't show ${NPM_NAME}@${version}; syncing what it has`);
+  return false;
+}
+
 async function main() {
   const dry = !!process.env.DRY_RUN;
   // Existing releases are never touched, except the ones named here.
   const refresh = parseRefreshNotes(process.env.REFRESH_NOTES);
   const log = (msg) => console.log(dry ? `[dry-run] ${msg}` : msg);
 
-  const meta = JSON.parse(run('npm', ['view', NPM_NAME, '--json']));
+  // After a publish: wait until npm shows the version that was published.
+  if (process.env.WAIT_FOR_PUBLISHED === '1') {
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+    await waitForNpmVersion(version, {
+      view: (v) => tryRun('npm', ['view', `${NPM_NAME}@${v}`, 'version', '--prefer-online']).out === v,
+      log,
+    });
+  }
+
+  const meta = JSON.parse(run('npm', ['view', NPM_NAME, '--json', '--prefer-online']));
   const versions = [...meta.versions].sort(cmpSemver);
   const latest = meta['dist-tags'].latest;
 

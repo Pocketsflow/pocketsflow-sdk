@@ -44,3 +44,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REFRESH_NOTES: ${{ inputs.refresh_notes }}
+          # Right after a publish npm can lag: wait for the new version.
+          WAIT_FOR_PUBLISHED: ${{ github.event_name == 'workflow_run' && '1' || '' }}
