@@ -422,6 +422,7 @@ const SDK = {
     pf.credits.topUp(ID, { amountCents: 500, idempotencyKey: 'topup-1' }),
   // Pocketsflow Enterprise
   listEnterpriseSubaccounts: () => pf.enterprise.subaccounts.list({ search: 'maya' }),
+  createEnterpriseSubaccount: () => pf.enterprise.subaccounts.create({ email: 'maya@example.com' }),
   getEnterpriseSubaccount: () => pf.enterprise.subaccounts.get(ID),
   listEnterpriseSubaccountProducts: () => pf.enterprise.subaccounts.listProducts(ID),
   getEnterpriseSubaccountBalance: () => pf.enterprise.subaccounts.getBalance(ID),

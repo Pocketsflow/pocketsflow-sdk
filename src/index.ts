@@ -746,6 +746,8 @@ export type {
   EnterpriseSubAccountDetail,
   EnterpriseProduct,
   EnterpriseActionParams,
+  CreateEnterpriseSubAccountParams,
+  EnterpriseSubAccountInvite,
   EnterpriseWithdrawalApprovalMode,
   EnterprisePayoutSettings,
   EnterpriseLayout,

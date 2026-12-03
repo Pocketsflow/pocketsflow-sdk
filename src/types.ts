@@ -7251,6 +7251,39 @@ export interface ListEnterpriseWithdrawalsParams extends EnterprisePageParams {
 }
 
 /** Body of the sub-account actions (pause, unpause, hold and release payouts). */
+/** Body of `enterprise.subaccounts.create()`. */
+export interface CreateEnterpriseSubAccountParams {
+  /** The seller's email. Their sign-in and invite go here. */
+  email: string;
+  /** The seller's name (at most 100 characters), used in the invite. */
+  name?: string;
+  /**
+   * Email the seller an invite, in your brand, to set a password on your
+   * seller app. Default `true`. Pass `false` to send your own invite with
+   * `setPasswordUrl`.
+   */
+  sendInvite?: boolean;
+}
+
+/**
+ * `enterprise.subaccounts.create()`: the seller's account, `invited` until
+ * they set a password and sign in for the first time. Then their business is
+ * created, `subaccount.created` is sent to your webhooks and they appear in
+ * `list()` and `get()` under the same `userId`.
+ */
+export interface EnterpriseSubAccountInvite {
+  /** The sub-account's user id (`ent|…`), the same once they sign in. */
+  userId: string;
+  email: string;
+  name: string | null;
+  status: 'invited';
+  /** `false` when you passed `sendInvite: false` or the email could not be sent. */
+  inviteSent: boolean;
+  /** Where the seller sets a password, on your seller app. */
+  setPasswordUrl: string;
+  createdAt: string;
+}
+
 export interface EnterpriseActionParams {
   /** Kept in your audit log (at most 500 characters). */
   reason?: string;
