@@ -2647,6 +2647,12 @@ export interface Plan {
   isPopular?: boolean;
   /** Feature keys the plan includes. */
   features: FeatureKey[];
+  /**
+   * Flowy tokens included each calendar month (UTC): one Flowy message is
+   * 1 token, one business build 10. Present while Flowy tokens are on; more
+   * are sold as packs in the dashboard.
+   */
+  flowyTokensPerMonth?: number;
 }
 
 // ----------------------------------------------------------------------------

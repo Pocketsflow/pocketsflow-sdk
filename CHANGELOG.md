@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.17.0
+
+### Added
+
+- `Plan.flowyTokensPerMonth` (`plans.list()`): the Flowy tokens a plan
+  includes each calendar month (500 on Free, 3,000 on every paid plan).
+  Present while Flowy tokens are on.
+
 ## 3.16.0
 
 ### Added
