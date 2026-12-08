@@ -7814,3 +7814,134 @@ export class SeatLimitError extends PocketsflowError {
     this.pending = this.details.pending;
   }
 }
+
+
+// ---------------------------------------------------------------------------
+// Agent activity (GET /api-activity) and refunds with approval
+// (POST /orders/{id}/refund, GET /refund-requests)
+// ---------------------------------------------------------------------------
+
+/** One field a write changed, before and after (short summaries). */
+export interface ApiActivityChange {
+  field: string;
+  /** Absent on a create; `null` when the field was empty. */
+  before?: string | null;
+  after?: string | null;
+}
+
+/**
+ * One write made with an API key: by your code (`source: 'api'`) or an AI
+ * over MCP (`source: 'mcp'`). Secrets are never stored.
+ */
+export interface ApiActivity {
+  _id: string;
+  apiKeyId: string;
+  keyName?: string | null;
+  maskedKey?: string | null;
+  testMode: boolean;
+  source: 'api' | 'mcp';
+  /** The app that made the call, e.g. "Claude" or "Pocketsflow SDK". */
+  client?: string | null;
+  /** The MCP tool the AI called, e.g. "update_product". */
+  tool?: string | null;
+  method: string;
+  path: string;
+  /** e.g. "products.update", "orders.refund". */
+  action: string;
+  objectType?: string | null;
+  objectId?: string | null;
+  objectLabel?: string | null;
+  /** HTTP status of the write. */
+  status: number;
+  changes: ApiActivityChange[];
+  createdAt: string;
+}
+
+export interface ListApiActivityParams {
+  page?: number;
+  /** Up to 100 (default 50). */
+  pageSize?: number;
+  source?: 'api' | 'mcp';
+  /** One key id or several. */
+  apiKeyId?: string | string[];
+  /** The path's first segment: "products", "orders", "discounts" … */
+  objectType?: string | string[];
+  objectId?: string;
+  /** `ok` = succeeded (status < 400), `failed` = refused or failed. */
+  result?: 'ok' | 'failed';
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface ApiActivityResponse {
+  activity: ApiActivity[];
+  keys: Array<{ apiKeyId: string; name: string | null; maskedKey: string | null }>;
+  pagination: Pagination;
+}
+
+export type RefundRequestStatus =
+  | 'pending'
+  | 'processing'
+  | 'refunded'
+  | 'declined'
+  | 'failed'
+  | 'expired';
+
+/** A refund asked for with an API key or an AI. */
+export interface RefundRequest {
+  id: string;
+  orderId: string;
+  productId: string | null;
+  productName: string | null;
+  buyerEmail: string | null;
+  /** What the buyer paid and gets back, in `currency`. */
+  amount: number;
+  currency: string;
+  /** The same in USD (what the auto-approve limit compares). */
+  usdAmount: number;
+  reason: string | null;
+  status: RefundRequestStatus;
+  /** Refunded at once because it was under the seller's auto-approve limit. */
+  autoApproved: boolean;
+  requestedBy: {
+    source: 'api' | 'mcp';
+    keyName: string | null;
+    client: string | null;
+    tool: string | null;
+  };
+  decidedAt: string | null;
+  failureMessage: string | null;
+  expiresAt: string;
+  createdAt: string;
+  testMode: boolean;
+}
+
+export interface RefundOrderParams {
+  /** Why, shown to the seller when they approve (500 characters max). */
+  reason?: string;
+}
+
+/**
+ * `refunded` (at or under the seller's auto-approve limit),
+ * `pending_approval` (waiting for the seller; poll `refundRequests.get`)
+ * or `failed`.
+ */
+export interface RefundOrderResult {
+  status: 'refunded' | 'pending_approval' | 'failed';
+  message?: string;
+  /** `null` when a signed-in seller refunded directly. */
+  refundRequest: RefundRequest | null;
+}
+
+export interface ListRefundRequestsParams {
+  page?: number;
+  pageSize?: number;
+  status?: RefundRequestStatus | RefundRequestStatus[];
+}
+
+export interface RefundRequestsResponse {
+  refundRequests: RefundRequest[];
+  /** Requests waiting for the seller's approval. */
+  pendingCount: number;
+  pagination: Pagination;
+}

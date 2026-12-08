@@ -607,7 +607,8 @@ stop the buyer changing it), `discountCode`, and `clientReferenceId` /
 ### Refund Policies
 
 `refunds` manages refund **policies**: the refund terms shown on your products'
-checkout and product pages. (Refunding a payment is done from the dashboard.)
+checkout and product pages. To refund an order, see
+[Refund an order](#refund-an-order).
 
 ```typescript
 const policy = await pocketsflow.refunds.create({
@@ -621,6 +622,38 @@ const policies = await pocketsflow.refunds.list(); // each has `appliedTo`
 const one = await pocketsflow.refunds.get(policy._id);
 await pocketsflow.refunds.update(policy._id, { period: 30 });
 await pocketsflow.refunds.delete(policy._id);
+```
+
+### Refund an order
+
+An agent or a script can ask for a refund; the seller stays in control. At or
+under their auto-approve limit (Developers → Refund requests, 0 by default) it
+is refunded at once. Anything else waits for their approval: they get an
+email, and it expires in 7 days. An API key can never approve.
+
+```typescript
+const result = await pocketsflow.orders.refund(orderId, {
+  reason: 'Buyer asked within 14 days',
+});
+if (result.status === 'pending_approval') {
+  // Later: 'refunded', 'declined', 'failed' or 'expired'.
+  const request = await pocketsflow.refundRequests.get(result.refundRequest!.id);
+}
+const waiting = await pocketsflow.refundRequests.list({ status: 'pending' });
+```
+
+### Agent activity
+
+Every write made with your API keys, by your code or an AI over MCP: the key
+and app, the MCP tool, the object and each changed field before and after.
+Kept 90 days; secrets are never stored.
+
+```typescript
+const { activity } = await pocketsflow.apiActivity.list({ source: 'mcp' });
+for (const row of activity) {
+  console.log(row.client, row.action, row.objectLabel, row.changes);
+  // Claude products.update Notion planner [{ field: 'price', before: '19', after: '24' }]
+}
 ```
 
 ### Images

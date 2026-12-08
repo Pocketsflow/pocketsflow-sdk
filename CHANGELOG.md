@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.18.0
+
+### Added
+
+- `orders.refund(id, { reason? })`: refund an order in full with the seller
+  in control. At or under their auto-approve limit it is refunded at once
+  (`status: 'refunded'`); otherwise it waits for their approval
+  (`status: 'pending_approval'`, they are emailed, it expires in 7 days).
+  An API key can never approve a refund. Types `RefundOrderParams` and
+  `RefundOrderResult`.
+- `refundRequests.list({ status? })` and `refundRequests.get(id)`: follow a
+  refund you asked for (`pending`, `processing`, `refunded`, `declined`,
+  `failed`, `expired`). Types `RefundRequest`, `RefundRequestStatus`,
+  `ListRefundRequestsParams` and `RefundRequestsResponse`.
+- `apiActivity.list()`: the agent activity log. Every write made with your
+  API keys, by your code or an AI over MCP: the key and app, the MCP tool,
+  the object and each changed field before and after. Filter by `source`,
+  `apiKeyId`, `objectType`, `objectId`, `result` and dates. Types
+  `ApiActivity`, `ApiActivityChange`, `ListApiActivityParams` and
+  `ApiActivityResponse`.
+
 ## 3.17.0
 
 ### Added

@@ -184,6 +184,18 @@ export type {
   RefundPolicy,
   CreateRefundPolicyParams,
   UpdateRefundPolicyParams,
+
+  // Agent activity and refunds with approval
+  ApiActivity,
+  ApiActivityChange,
+  ListApiActivityParams,
+  ApiActivityResponse,
+  RefundRequest,
+  RefundRequestStatus,
+  RefundOrderParams,
+  RefundOrderResult,
+  ListRefundRequestsParams,
+  RefundRequestsResponse,
   Refund,
   CreateRefundParams,
 
