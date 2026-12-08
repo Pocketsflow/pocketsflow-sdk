@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.19.0
+
+### Added
+
+- `referrals.stats()` types the revenue share: `ReferralStats.revshare`
+  (`ReferralRevshare`: `rate`, `months`, `forever`, `earnedCents`,
+  `pendingCents`, `earned`, `pending`) and, on each `ReferredStore`,
+  `program`, `revshareStartsAt` and `revshareEndsAt`. Referrals now earn
+  50% of our platform fee on every sale, forever: `rate` is `50`, `months`
+  and `revshareEndsAt` are `null`.
+
+### Changed
+
+- `Partner.commissionRate` / `PartnerStats.commissionRate` docs: partners
+  earn at least 50% of our fee, forever.
+
 ## 3.18.0
 
 ### Added

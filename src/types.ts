@@ -2451,7 +2451,7 @@ export interface Partner {
   _id: string;
   userId: string;
   referralCode: string;
-  /** Commission percentage of the Pocketsflow platform fee (`20` = 20%). */
+  /** Percentage of the Pocketsflow platform fee you earn, forever (`50` = 50%; at least 50 since Dec 8, 2026). */
   commissionRate: number;
   active: boolean;
   totalSignups: number;
@@ -2519,7 +2519,7 @@ export interface PartnerListResponse<T> {
 /** Response of `partners.stats()`. */
 export interface PartnerStats {
   referralCode: string;
-  /** Commission percentage (`20` = 20%). */
+  /** Percentage of the Pocketsflow platform fee you earn (`50` = 50%). */
   commissionRate: number;
   totalSignups: number;
   totalSales: number;
@@ -5961,6 +5961,29 @@ export interface ReferredStore {
   clearsAt: string | null;
   grantedAt: string | null;
   applied: boolean;
+  /**
+   * `revshare_12m`: the revenue share (50% of our fee, forever; the id is
+   * historical). `fee_free` / `free_month`: the earlier offers.
+   */
+  program?: 'revshare_12m' | 'fee_free' | 'free_month';
+  /** Revenue share: the business's first paid sale, when you started earning. */
+  revshareStartsAt?: string | null;
+  /** Always `null`: the revenue share never ends. */
+  revshareEndsAt?: string | null;
+}
+
+/** The revenue share block of `referrals.stats()` (while the program is on). */
+export interface ReferralRevshare {
+  /** Percent of our platform fee you earn (`50` = 50%). */
+  rate: number;
+  /** `null`: no end date. */
+  months: number | null;
+  forever?: boolean;
+  earnedCents: number;
+  pendingCents: number;
+  /** `"$12.00"` */
+  earned: string;
+  pending: string;
 }
 
 export interface ReferralTally {
@@ -5978,6 +6001,8 @@ export interface ReferralStats {
   freeMonths: { earned: number; applied: number; banked: number; earnedThisYear: number; yearlyCap: number };
   sources: { link: ReferralTally; badge: ReferralTally };
   rules: { clearanceDays: number; yearlyCap: number; autoApply: boolean };
+  /** Present while the revenue share is on: 50% of our fee on your referrals' sales, forever. */
+  revshare?: ReferralRevshare;
   recent: ReferredStore[];
 }
 
