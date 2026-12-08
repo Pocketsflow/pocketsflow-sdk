@@ -41,8 +41,51 @@ const pocketsflow = new Pocketsflow({
   apiKey: 'pk_live_your_api_key_here', // Required
   baseUrl: 'https://api.pocketsflow.com', // Optional, defaults to production
   timeout: 30000, // Optional, request timeout in ms
+  maxRetries: 2, // Optional, safe retries (network errors, 502, 504)
 });
 ```
+
+### API key scopes
+
+Each key has scopes: `read` (every GET), `write` (create, change, delete)
+and `money` (refunds, disputes, subscription cancel / pause / resume /
+upgrade / seats, charging saved cards, payouts). Pick them when you create
+the key in Developers → API keys; keys made before scopes existed have all
+three. A call outside the key's scopes throws an `InsufficientScopeError`
+and nothing runs:
+
+```typescript
+import { InsufficientScopeError } from 'pocketsflow';
+
+try {
+  await pocketsflow.products.create({ name: 'Guide', price: 19 });
+} catch (error) {
+  if (error instanceof InsufficientScopeError) {
+    error.requiredScope; // 'write'
+    error.grantedScopes; // ['read']
+  }
+}
+```
+
+### Idempotency and retries
+
+Every `POST` / `PATCH` carries an `Idempotency-Key`: the API runs it once
+and answers a repeat with the same key (within 24 hours) with the first
+response, so a retry can't create or refund twice. The SDK makes a fresh key
+per call and retries network errors, `502` and `504` with that same key
+(`maxRetries`, default 2; `0` turns it off).
+
+To make a whole operation repeatable, for example a job that might run
+twice, pin the key to something you can rebuild:
+
+```typescript
+const session = await pocketsflow
+  .withIdempotencyKey(`checkout-${order.id}`)
+  .checkout.create({ productId: 'prod_123' });
+```
+
+The same key with a different body throws a `PocketsflowError` with code
+`IDEMPOTENCY_KEY_REUSED` (422).
 
 ### Test mode and live mode
 
