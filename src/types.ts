@@ -2168,7 +2168,7 @@ export interface UpdateSellingProfileParams {
 
 /** The ad-platform pixel IDs a seller has saved (Settings → Tracking pixels). */
 export interface TrackingPixels {
-  /** Meta (Facebook) Pixel ID: 15 or 16 digits. */
+  /** Meta (Facebook) Pixel ID: 15 to 20 digits, kept as a string (17+ digit IDs lose precision as a number). */
   facebookPixel?: string;
   /** Google tag ID: G-XXXXXXX (Google Analytics 4), AW-XXXXXXXXX (Google Ads) or GT-XXXXXXX. */
   googlePixel?: string;
