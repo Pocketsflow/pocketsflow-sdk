@@ -5970,6 +5970,12 @@ export interface ReferredStore {
   revshareStartsAt?: string | null;
   /** Always `null`: the revenue share never ends. */
   revshareEndsAt?: string | null;
+  /** Revenue share: this business's live, unrefunded sales that earned you a cut. */
+  salesCount?: number;
+  /** Revenue share: what those sales earned you so far, paid and pending, in cents. */
+  totalCents?: number;
+  /** `"$16.05"` */
+  total?: string;
 }
 
 /** The revenue share block of `referrals.stats()` (while the program is on). */
@@ -5979,11 +5985,20 @@ export interface ReferralRevshare {
   /** `null`: no end date. */
   months: number | null;
   forever?: boolean;
+  /** Paid out to you (the same as `paidCents`; the name is historical). */
   earnedCents: number;
+  /** Earned on live sales, not paid out yet. */
   pendingCents: number;
   /** `"$12.00"` */
   earned: string;
   pending: string;
+  /** Paid out to you. */
+  paidCents?: number;
+  paid?: string;
+  /** Everything you earned so far: paid and pending. */
+  totalCents?: number;
+  /** `"$16.05"` */
+  total?: string;
 }
 
 export interface ReferralTally {

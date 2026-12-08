@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.21.0
+
+### Added
+
+- `referrals.stats()` and `referrals.referred()` type the revenue share's
+  earnings in full: `ReferralRevshare.paidCents` / `paid` (paid out to you)
+  and `totalCents` / `total` (paid and pending together), next to
+  `pendingCents` / `pending`. `earnedCents` / `earned` stay and equal the
+  paid-out amount. Each `ReferredStore` adds `salesCount` (its live,
+  unrefunded sales that earned you a cut) and `totalCents` / `total` (what
+  they earned you). All new fields are optional: older APIs leave them out.
 ## 3.20.0
 
 ### Added
