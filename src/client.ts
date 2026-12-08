@@ -58,6 +58,13 @@ import {
   CreateCheckoutParams,
   CheckoutSession,
   RefundPolicy,
+  ApiActivityResponse,
+  ListApiActivityParams,
+  RefundRequest,
+  RefundOrderParams,
+  RefundOrderResult,
+  ListRefundRequestsParams,
+  RefundRequestsResponse,
   CreateRefundPolicyParams,
   UpdateRefundPolicyParams,
   EmailSubscriber,
@@ -504,6 +511,10 @@ export class Pocketsflow {
   public users: UsersResource;
   public checkout: CheckoutResource;
   public refunds: RefundsResource;
+  /** Refunds asked for with your keys or AI, and what the seller decided. */
+  public refundRequests: RefundRequestsResource;
+  /** Every write made with your API keys: who, what, before and after. */
+  public apiActivity: ApiActivityResource;
   /** Your email list: subscribers, product audiences, posts and one-off emails. */
   public newsletters: NewslettersResource;
   /** Your Link in Bio page (one per account). */
@@ -637,6 +648,8 @@ export class Pocketsflow {
     this.users = new UsersResource(this);
     this.checkout = new CheckoutResource(this);
     this.refunds = new RefundsResource(this);
+    this.refundRequests = new RefundRequestsResource(this);
+    this.apiActivity = new ApiActivityResource(this);
     this.newsletters = new NewslettersResource(this);
     this.creatorPage = new CreatorPageResource(this);
     this.images = new ImagesResource(this);
@@ -1084,6 +1097,65 @@ class OrdersResource {
   async resetDownloads(id: string): Promise<OrderDownloads> {
     const res = await this.client.request<unknown>('POST', `/orders/${seg(id)}/downloads/reset`);
     return unwrap<OrderDownloads>(res, 'downloads');
+  }
+
+  /**
+   * Refund an order in full: the buyer gets back everything they paid. At or
+   * under the seller's auto-approve limit it is refunded at once
+   * (`status: 'refunded'`); otherwise it waits for the seller's approval
+   * (`status: 'pending_approval'`, they are emailed, it expires in 7 days):
+   * follow it with `refundRequests.get(result.refundRequest.id)`. Asking
+   * again for the same order returns the open request. An API key can never
+   * approve a refund.
+   */
+  async refund(id: string, params: RefundOrderParams = {}): Promise<RefundOrderResult> {
+    return this.client.request<RefundOrderResult>('POST', `/orders/${seg(id)}/refund`, {
+      body: params,
+    });
+  }
+}
+
+/** Refunds asked for with your API keys or AI, and what the seller decided. */
+class RefundRequestsResource {
+  constructor(private client: Pocketsflow) {}
+
+  /** Newest first, with `pendingCount` (waiting for the seller). */
+  async list(params: ListRefundRequestsParams = {}): Promise<RefundRequestsResponse> {
+    const { status, ...rest } = params;
+    const query = status === undefined
+      ? rest
+      : { ...rest, status: Array.isArray(status) ? status.join(',') : status };
+    return this.client.request<RefundRequestsResponse>('GET', '/refund-requests', {
+      params: query,
+    });
+  }
+
+  /** One refund request and its status. */
+  async get(id: string): Promise<RefundRequest> {
+    return this.client.request<RefundRequest>('GET', `/refund-requests/${seg(id)}`);
+  }
+}
+
+/**
+ * The agent activity log: every write made with your API keys, by your code
+ * or an AI over MCP, with each changed field before and after. Kept 90 days.
+ */
+class ApiActivityResource {
+  constructor(private client: Pocketsflow) {}
+
+  /** Newest first. */
+  async list(params: ListApiActivityParams = {}): Promise<ApiActivityResponse> {
+    const { apiKeyId, objectType, ...rest } = params;
+    const query: Record<string, unknown> = { ...rest };
+    if (apiKeyId !== undefined) {
+      query.apiKeyId = Array.isArray(apiKeyId) ? apiKeyId.join(',') : apiKeyId;
+    }
+    if (objectType !== undefined) {
+      query.objectType = Array.isArray(objectType) ? objectType.join(',') : objectType;
+    }
+    return this.client.request<ApiActivityResponse>('GET', '/api-activity', {
+      params: query,
+    });
   }
 }
 

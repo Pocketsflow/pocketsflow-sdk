@@ -64,6 +64,26 @@
     },
     {
       "method": "GET",
+      "path": "/api-activity",
+      "operationId": "listApiActivity"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/{id}/refund",
+      "operationId": "refundOrder"
+    },
+    {
+      "method": "GET",
+      "path": "/refund-requests",
+      "operationId": "listRefundRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/refund-requests/{id}",
+      "operationId": "getRefundRequest"
+    },
+    {
+      "method": "GET",
       "path": "/orders/{id}",
       "operationId": "getOrder"
     },
