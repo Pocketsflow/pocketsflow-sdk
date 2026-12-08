@@ -1,0 +1,16 @@
+{
+  "name": "pocketsflow-license-keys-node",
+  "private": true,
+  "version": "1.0.0",
+  "description": "License-key your desktop app, CLI or plugin with Pocketsflow: activate per device, check on launch, work offline, no secret key shipped.",
+  "type": "module",
+  "bin": { "myapp": "src/cli.mjs" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "start": "node src/cli.mjs"
+  },
+  "devDependencies": {
+    "pocketsflow": "^3.17.0"
+  },
+  "engines": { "node": ">=20.12" }
+}

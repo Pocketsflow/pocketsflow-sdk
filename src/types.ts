@@ -16,7 +16,31 @@ export interface PocketsflowConfig {
   baseUrl?: string;
   /** Request timeout in milliseconds (defaults to 30000) */
   timeout?: number;
+  /**
+   * How many times to retry a request that failed in a way a retry can fix:
+   * a network error or timeout, `409 IDEMPOTENCY_KEY_IN_USE` (waits
+   * `Retry-After`), `502` or `504`. A `429` is not retried. Defaults to 2; `0` turns
+   * retries off. A `POST` / `PATCH` is only retried with an
+   * `Idempotency-Key` (sent automatically, see `idempotencyKey`), so a retry
+   * never runs it twice.
+   */
+  maxRetries?: number;
+  /**
+   * `Idempotency-Key` for the next `POST` / `PATCH` this client sends. Leave
+   * it out and the SDK sends a fresh random key per call (kept across that
+   * call's retries). Set it (or use `pf.withIdempotencyKey(key)`) to make a
+   * whole operation safe to repeat, e.g. your order id for a refund.
+   */
+  idempotencyKey?: string;
 }
+
+/**
+ * What an API key may do. `read`: every GET. `write`: create, change and
+ * delete. `money`: refunds, dispute submit / accept, subscription cancel /
+ * pause / resume / upgrade / seats, charging saved cards, payouts and
+ * revenue splits. Keys made before scopes existed have all three.
+ */
+export type ApiKeyScope = 'read' | 'write' | 'money';
 
 // ----------------------------------------------------------------------------
 // Common Types
@@ -2427,7 +2451,7 @@ export interface Partner {
   _id: string;
   userId: string;
   referralCode: string;
-  /** Commission percentage of the Pocketsflow platform fee (`20` = 20%). */
+  /** Percentage of the Pocketsflow platform fee you earn, forever (`50` = 50%; at least 50 since Dec 8, 2026). */
   commissionRate: number;
   active: boolean;
   totalSignups: number;
@@ -2495,7 +2519,7 @@ export interface PartnerListResponse<T> {
 /** Response of `partners.stats()`. */
 export interface PartnerStats {
   referralCode: string;
-  /** Commission percentage (`20` = 20%). */
+  /** Percentage of the Pocketsflow platform fee you earn (`50` = 50%). */
   commissionRate: number;
   totalSignups: number;
   totalSales: number;
@@ -5937,6 +5961,29 @@ export interface ReferredStore {
   clearsAt: string | null;
   grantedAt: string | null;
   applied: boolean;
+  /**
+   * `revshare_12m`: the revenue share (50% of our fee, forever; the id is
+   * historical). `fee_free` / `free_month`: the earlier offers.
+   */
+  program?: 'revshare_12m' | 'fee_free' | 'free_month';
+  /** Revenue share: the business's first paid sale, when you started earning. */
+  revshareStartsAt?: string | null;
+  /** Always `null`: the revenue share never ends. */
+  revshareEndsAt?: string | null;
+}
+
+/** The revenue share block of `referrals.stats()` (while the program is on). */
+export interface ReferralRevshare {
+  /** Percent of our platform fee you earn (`50` = 50%). */
+  rate: number;
+  /** `null`: no end date. */
+  months: number | null;
+  forever?: boolean;
+  earnedCents: number;
+  pendingCents: number;
+  /** `"$12.00"` */
+  earned: string;
+  pending: string;
 }
 
 export interface ReferralTally {
@@ -5954,6 +6001,8 @@ export interface ReferralStats {
   freeMonths: { earned: number; applied: number; banked: number; earnedThisYear: number; yearlyCap: number };
   sources: { link: ReferralTally; badge: ReferralTally };
   rules: { clearanceDays: number; yearlyCap: number; autoApply: boolean };
+  /** Present while the revenue share is on: 50% of our fee on your referrals' sales, forever. */
+  revshare?: ReferralRevshare;
   recent: ReferredStore[];
 }
 
@@ -7713,6 +7762,29 @@ export class PocketsflowError extends Error {
     if (details && typeof details === 'object' && !Array.isArray(details)) {
       this.details = details as Record<string, unknown>;
     }
+  }
+}
+
+/**
+ * `403 INSUFFICIENT_SCOPE`: the API key doesn't have the scope this request
+ * needs. Nothing ran. Create a key with that scope (or add it to this key) in
+ * Developers → API keys.
+ */
+export class InsufficientScopeError extends PocketsflowError {
+  declare code: 'INSUFFICIENT_SCOPE';
+  declare status: 403;
+  /** The scope the request needs. */
+  readonly requiredScope: ApiKeyScope;
+  /** The scopes the key has. */
+  readonly grantedScopes: ApiKeyScope[];
+
+  constructor(message: string, body: Record<string, unknown> = {}) {
+    super(message, 'INSUFFICIENT_SCOPE', 403, body);
+    this.name = 'InsufficientScopeError';
+    this.requiredScope = String(body.requiredScope ?? '') as ApiKeyScope;
+    this.grantedScopes = Array.isArray(body.grantedScopes)
+      ? (body.grantedScopes.filter((s) => typeof s === 'string') as ApiKeyScope[])
+      : [];
   }
 }
 

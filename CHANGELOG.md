@@ -20,6 +20,40 @@
   `apiKeyId`, `objectType`, `objectId`, `result` and dates. Types
   `ApiActivity`, `ApiActivityChange`, `ListApiActivityParams` and
   `ApiActivityResponse`.
+## 3.19.0
+
+### Added
+
+- `referrals.stats()` types the revenue share: `ReferralStats.revshare`
+  (`ReferralRevshare`: `rate`, `months`, `forever`, `earnedCents`,
+  `pendingCents`, `earned`, `pending`) and, on each `ReferredStore`,
+  `program`, `revshareStartsAt` and `revshareEndsAt`. Referrals now earn
+  50% of our platform fee on every sale, forever: `rate` is `50`, `months`
+  and `revshareEndsAt` are `null`.
+
+### Changed
+
+- `Partner.commissionRate` / `PartnerStats.commissionRate` docs: partners
+  earn at least 50% of our fee, forever.
+
+## 3.18.0
+
+### Added
+
+- API key scopes: `InsufficientScopeError` (a `403 INSUFFICIENT_SCOPE`
+  answer) with `requiredScope` and `grantedScopes`, and the `ApiKeyScope`
+  type (`'read' | 'write' | 'money'`). Keys made before scopes keep full
+  access.
+- Idempotency: every `POST` / `PATCH` sends an `Idempotency-Key` (a fresh
+  UUID per call, or the one you pass), so the API runs it once and replays
+  the first response to a repeat within 24 hours.
+  `pf.withIdempotencyKey(key)` pins the key for an operation you may repeat,
+  and `idempotencyKey` in the config sets one for a client.
+- Safe retries: network errors, timeouts, `502`, `504` and
+  `409 IDEMPOTENCY_KEY_IN_USE` are retried with the same key, up to
+  `maxRetries` (default 2; `0` turns retries off). `GET`, `PUT` and
+  `DELETE` retry too. `429` and other errors are never retried. Enterprise
+  (`ek_`) calls get no automatic key and are not retried.
 
 ## 3.17.0
 
