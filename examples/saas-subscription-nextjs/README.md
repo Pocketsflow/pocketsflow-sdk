@@ -12,6 +12,10 @@ portal for your customers.
 - `app/api/pro-feature/route.ts` is a paid feature: 403 without an active plan.
 - The page links the buyer's **billing portal** (`portalUrl`) to change card or cancel.
 
+Before your first payment, connect payouts once in the dashboard
+(**Payouts → Connect**). Until then the checkout says "User doesn't have a
+payouts account connected", test mode included.
+
 ## Run it (5 minutes)
 
 ```bash

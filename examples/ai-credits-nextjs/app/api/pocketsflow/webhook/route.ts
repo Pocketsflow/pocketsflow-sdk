@@ -22,17 +22,19 @@ export async function POST(req: Request) {
   }
 
   const orderId = event.order?.id;
-  const userId = event.clientReferenceId; // null for a sale made without your checkout route
-  const pack = packFor(event.product?.id);
-  if (!orderId || !userId || !pack) return Response.json({ ignored: true });
+  if (!orderId) return Response.json({ ignored: true });
 
   if (event.type === "order.completed") {
+    const userId = event.clientReferenceId; // null for a sale made without your checkout route
+    const pack = packFor(event.product?.id);
+    if (!userId || !pack) return Response.json({ ignored: true });
     const added = grantCredits(orderId, userId, pack.credits);
     return Response.json({ ok: true, added: added ? pack.credits : 0 });
   }
   if (event.type === "order.refunded") {
+    // Keyed on the order alone: the grant row knows the user and the credits.
     const removed = revokeCredits(orderId);
-    return Response.json({ ok: true, removed: removed ? pack.credits : 0 });
+    return Response.json({ ok: true, removed });
   }
   return Response.json({ ignored: true });
 }
