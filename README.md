@@ -34,6 +34,20 @@ const newProduct = await pocketsflow.products.create({
 });
 ```
 
+## Templates
+
+Runnable apps in [`examples/`](./examples), each ready in about 5 minutes:
+
+| Template | For |
+| --- | --- |
+| [`ai-credits-nextjs`](./examples/ai-credits-nextjs) | AI apps and APIs selling credit packs |
+| [`saas-subscription-nextjs`](./examples/saas-subscription-nextjs) | SaaS with monthly and yearly plans |
+| [`license-keys-node`](./examples/license-keys-node) | Desktop apps, CLIs and plugins |
+
+```bash
+npx degit Pocketsflow/pocketsflow-sdk/examples/ai-credits-nextjs my-app
+```
+
 ## Configuration
 
 ```typescript
