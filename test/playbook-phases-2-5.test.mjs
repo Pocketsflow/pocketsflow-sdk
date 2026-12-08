@@ -157,9 +157,13 @@ test('usage.report sends the Idempotency-Key header and exposes replayed', async
   assert.equal(res.replayed, true);
 });
 
-test('usage.report without a key sends no Idempotency-Key header', async () => {
-  await pf().usage.report('mem_1', { meter: 'api_calls', quantity: 1 });
-  assert.equal(only().headers['Idempotency-Key'], undefined);
+test('usage.report without a key sends a fresh Idempotency-Key per call', async () => {
+  const client = pf();
+  await client.usage.report('mem_1', { meter: 'api_calls', quantity: 1 });
+  await client.usage.report('mem_1', { meter: 'api_calls', quantity: 1 });
+  const [a, b] = calls.map((call) => call.headers['Idempotency-Key']);
+  assert.match(a, /^[0-9a-f-]{36}$/);
+  assert.notEqual(a, b);
 });
 
 test('usage.get / subscriptions.updateSeats / updateUsagePricing', async () => {

@@ -774,8 +774,11 @@ export type {
   ApiError,
 } from './types';
 
+export type { ApiKeyScope } from './types';
+
 export {
   PocketsflowError,
+  InsufficientScopeError,
   FeatureLockedError,
   SeatLimitError,
   UPGRADE_URL,

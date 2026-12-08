@@ -1,6 +1,8 @@
+import { randomUUID } from 'crypto';
 import {
   PocketsflowConfig,
   PocketsflowError,
+  InsufficientScopeError,
   FeatureLockedError,
   SeatLimitError,
   Product,
@@ -435,6 +437,21 @@ import {
 
 const DEFAULT_BASE_URL = 'https://api.pocketsflow.com';
 const DEFAULT_TIMEOUT = 30000;
+const DEFAULT_MAX_RETRIES = 2;
+/** Longest wait between retries, whatever `Retry-After` says. */
+const MAX_RETRY_DELAY_MS = 10_000;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Wait before retry `attempt` (1-based): Retry-After, else 0.5 s, 1 s, 2 s… with jitter. */
+function retryDelay(attempt: number, retryAfter: string | null): number {
+  const seconds = retryAfter ? Number(retryAfter) : NaN;
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(seconds * 1000, MAX_RETRY_DELAY_MS);
+  }
+  const base = Math.min(500 * 2 ** (attempt - 1), MAX_RETRY_DELAY_MS);
+  return base / 2 + Math.random() * (base / 2);
+}
 
 /** Encode a caller-supplied id for use as one path segment. */
 const seg = (id: string): string => encodeURIComponent(id);
@@ -462,6 +479,9 @@ export class Pocketsflow {
   private apiKey: string;
   private baseUrl: string;
   private timeout: number;
+  private maxRetries: number;
+  private idempotencyKey?: string;
+  private config: PocketsflowConfig;
 
   // Resource namespaces
   public products: ProductsResource;
@@ -590,9 +610,15 @@ export class Pocketsflow {
       throw new PocketsflowError('API key is required');
     }
 
+    this.config = config;
     this.apiKey = config.apiKey;
     this.baseUrl = config.baseUrl || DEFAULT_BASE_URL;
     this.timeout = config.timeout || DEFAULT_TIMEOUT;
+    this.maxRetries =
+      config.maxRetries === undefined
+        ? DEFAULT_MAX_RETRIES
+        : Math.max(0, Math.floor(Number(config.maxRetries) || 0));
+    this.idempotencyKey = config.idempotencyKey;
 
     // Initialize resources
     this.products = new ProductsResource(this);
@@ -661,6 +687,20 @@ export class Pocketsflow {
     this.enterprise = new EnterpriseResource(this);
   }
 
+  /**
+   * A client that sends `key` as the `Idempotency-Key` of its `POST` /
+   * `PATCH` calls. Use one per operation, with a key you can rebuild (your
+   * order id, a job id): repeating the operation with the same key returns
+   * the first result instead of doing it twice, for 24 hours.
+   *
+   * ```ts
+   * await pf.withIdempotencyKey(`refund-${order.id}`).orders.refund(order.id);
+   * ```
+   */
+  withIdempotencyKey(key: string): Pocketsflow {
+    return new Pocketsflow({ ...this.config, idempotencyKey: key });
+  }
+
   async request<T>(
     method: string,
     path: string,
@@ -688,91 +728,136 @@ export class Pocketsflow {
       });
     }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
+    const verb = method.toUpperCase();
     // Multipart bodies (image uploads) go as-is: fetch sets the boundary.
     const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const headers: Record<string, string> = { 'Authorization': `Bearer ${this.apiKey}` };
     if (!isForm) headers['Content-Type'] = 'application/json';
     if (options.headers) Object.assign(headers, options.headers);
 
-    try {
-      const response = await fetch(url.toString(), {
-        method,
-        headers,
-        body: isForm ? options.body : options.body ? JSON.stringify(options.body) : undefined,
-        signal: controller.signal,
-      });
+    // The public API (pk_ keys) runs a POST / PATCH once per Idempotency-Key.
+    // Every such call gets one, kept across its retries, so a retry after a
+    // dropped connection can't create or refund twice.
+    const hasKeyHeader = Object.keys(headers).some((name) => name.toLowerCase() === 'idempotency-key');
+    const supportsIdempotency =
+      /^pk_(live|test)_/.test(this.apiKey) && !url.pathname.startsWith('/v1/enterprise');
+    if ((verb === 'POST' || verb === 'PATCH') && supportsIdempotency && !hasKeyHeader) {
+      headers['Idempotency-Key'] = this.idempotencyKey ?? randomUUID();
+    }
+    const hasIdempotencyKey = Object.keys(headers).some((name) => name.toLowerCase() === 'idempotency-key');
+    // GET / HEAD / PUT / DELETE repeat safely; POST / PATCH only with a key
+    // the server honours.
+    const retryable =
+      verb === 'GET' || verb === 'HEAD' || verb === 'PUT' || verb === 'DELETE' ||
+      (hasIdempotencyKey && supportsIdempotency);
 
-      clearTimeout(timeoutId);
+    const body = isForm ? options.body : options.body ? JSON.stringify(options.body) : undefined;
 
-      if (!response.ok) {
-        let errorMessage = 'Request failed';
-        let errorCode: string | undefined;
-        let errorBody: Record<string, unknown> | undefined;
-
-        try {
-          const parsed: unknown = await response.json();
-          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-            errorBody = parsed as Record<string, unknown>;
-            const { message, error, code } = errorBody;
-            errorMessage =
-              (typeof message === 'string' && message) ||
-              (typeof error === 'string' && error) ||
-              errorMessage;
-            errorCode = typeof code === 'string' ? code : undefined;
+    for (let attempt = 0; ; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+      let response: Response;
+      try {
+        response = await fetch(url.toString(), {
+          method,
+          headers,
+          body,
+          signal: controller.signal,
+        });
+      } catch (error) {
+        clearTimeout(timeoutId);
+        if (retryable && attempt < this.maxRetries) {
+          await sleep(retryDelay(attempt + 1, null));
+          continue;
+        }
+        if (error instanceof Error) {
+          if (error.name === 'AbortError') {
+            throw new PocketsflowError('Request timeout', 'TIMEOUT');
           }
-        } catch {
-          // Ignore JSON parse errors
+          throw new PocketsflowError(error.message);
         }
-
-        if (
-          options.resolveValidationBody &&
-          response.status >= 400 &&
-          response.status < 500 &&
-          errorBody &&
-          typeof errorBody.valid === 'boolean'
-        ) {
-          return errorBody as T;
-        }
-
-        const lockCode = errorCode ?? (typeof errorBody?.error === 'string' ? errorBody.error : undefined);
-        if (response.status === 403 && lockCode === 'FEATURE_LOCKED') {
-          throw new FeatureLockedError(errorMessage, errorBody);
-        }
-        if (response.status === 403 && lockCode === 'SEAT_LIMIT') {
-          throw new SeatLimitError(errorMessage, errorBody);
-        }
-
-        throw new PocketsflowError(errorMessage, errorCode, response.status, errorBody);
+        throw new PocketsflowError('Unknown error occurred');
       }
 
-      // Handle empty responses
-      const text = await response.text();
-      if (options.responseType === 'text') {
-        return text as unknown as T;
-      }
-      if (!text) {
-        return {} as T;
-      }
+      try {
+        clearTimeout(timeoutId);
 
-      return JSON.parse(text) as T;
-    } catch (error) {
-      clearTimeout(timeoutId);
+        if (!response.ok) {
+          let errorMessage = 'Request failed';
+          let errorCode: string | undefined;
+          let errorBody: Record<string, unknown> | undefined;
 
-      if (error instanceof PocketsflowError) {
-        throw error;
-      }
+          try {
+            const parsed: unknown = await response.json();
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              errorBody = parsed as Record<string, unknown>;
+              const { message, error, code } = errorBody;
+              errorMessage =
+                (typeof message === 'string' && message) ||
+                (typeof error === 'string' && error) ||
+                errorMessage;
+              errorCode = typeof code === 'string' ? code : undefined;
+            }
+          } catch {
+            // Ignore JSON parse errors
+          }
 
-      if (error instanceof Error) {
-        if (error.name === 'AbortError') {
-          throw new PocketsflowError('Request timeout', 'TIMEOUT');
+          // 429 is left to the caller (rate limits are a budget, not a blip).
+          const retryStatus =
+            response.status === 502 ||
+            response.status === 504 ||
+            (response.status === 409 && errorCode === 'IDEMPOTENCY_KEY_IN_USE');
+          if (retryable && retryStatus && attempt < this.maxRetries) {
+            await sleep(retryDelay(attempt + 1, response.headers.get('retry-after')));
+            continue;
+          }
+
+          if (
+            options.resolveValidationBody &&
+            response.status >= 400 &&
+            response.status < 500 &&
+            errorBody &&
+            typeof errorBody.valid === 'boolean'
+          ) {
+            return errorBody as T;
+          }
+
+          const lockCode = errorCode ?? (typeof errorBody?.error === 'string' ? errorBody.error : undefined);
+          if (response.status === 403 && lockCode === 'FEATURE_LOCKED') {
+            throw new FeatureLockedError(errorMessage, errorBody);
+          }
+          if (response.status === 403 && lockCode === 'SEAT_LIMIT') {
+            throw new SeatLimitError(errorMessage, errorBody);
+          }
+          if (response.status === 403 && errorCode === 'INSUFFICIENT_SCOPE') {
+            throw new InsufficientScopeError(errorMessage, errorBody);
+          }
+
+          throw new PocketsflowError(errorMessage, errorCode, response.status, errorBody);
         }
-        throw new PocketsflowError(error.message);
-      }
 
-      throw new PocketsflowError('Unknown error occurred');
+        // Handle empty responses
+        const text = await response.text();
+        if (options.responseType === 'text') {
+          return text as unknown as T;
+        }
+        if (!text) {
+          return {} as T;
+        }
+
+        return JSON.parse(text) as T;
+      } catch (error) {
+        if (error instanceof PocketsflowError) {
+          throw error;
+        }
+        if (error instanceof Error) {
+          if (error.name === 'AbortError') {
+            throw new PocketsflowError('Request timeout', 'TIMEOUT');
+          }
+          throw new PocketsflowError(error.message);
+        }
+        throw new PocketsflowError('Unknown error occurred');
+      }
     }
   }
 }
