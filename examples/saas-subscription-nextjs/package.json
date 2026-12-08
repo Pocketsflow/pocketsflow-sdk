@@ -1,0 +1,24 @@
+{
+  "name": "pocketsflow-saas-subscription-nextjs",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sell monthly and yearly plans for a SaaS with Pocketsflow: checkout tied to your user id, access gated by signed subscription webhooks, self-service billing portal.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "setup": "node scripts/setup.mjs",
+    "test-webhook": "node scripts/send-test-webhook.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "pocketsflow": "^3.17.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "typescript": "^5"
+  }
+}
