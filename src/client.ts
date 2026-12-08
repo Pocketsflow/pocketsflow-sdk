@@ -3272,7 +3272,7 @@ class SheetsSyncResource {
   }
 }
 
-/** Your referral link: free months for businesses that sign up through it. */
+/** Your referral link: 50% of our fee on every sale of the businesses it brings, forever. */
 class ReferralsResource {
   constructor(private client: Pocketsflow) {}
 

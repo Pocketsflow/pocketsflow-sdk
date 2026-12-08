@@ -609,6 +609,7 @@ export type {
   ReferralState,
   ReferredStore,
   ReferralTally,
+  ReferralRevshare,
   ReferralStats,
   ListReferredStoresParams,
   ReferredStoresPage,
