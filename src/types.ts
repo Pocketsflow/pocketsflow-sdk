@@ -1299,6 +1299,20 @@ export interface Subscriber {
   active?: boolean;
   /** Whether the membership is scheduled to cancel at the end of the current period. */
   cancelAtPeriodEnd?: boolean;
+  /** Whether payment collection is paused (the buyer keeps access). */
+  paused?: boolean;
+  /**
+   * When the current billing period ends (ISO date): the next renewal, or the
+   * end of access when `cancelAtPeriodEnd` is set. `null` until known.
+   */
+  currentPeriodEnd?: string | null;
+  /** Seats on a per-seat offer (`1` on every other subscription). */
+  quantity?: number;
+  /**
+   * The `clientReferenceId` (or `externalId`) you passed to
+   * `checkout.create()`, usually your own user id. `null` when none was given.
+   */
+  clientReferenceId?: string | null;
   /**
    * The subscriber's hosted self-service portal link, including its
    * `?token=…` capability. Send it to the buyer exactly as returned.
@@ -1332,6 +1346,17 @@ export interface ListSubscribersParams extends PaginationParams {
   email?: string;
   /** Only subscribers of this subscription offer. */
   subscriptionId?: string;
+  /**
+   * Only subscribers whose checkout carried this `clientReferenceId` (your
+   * own id for the buyer, such as your user id), newest first.
+   */
+  clientReferenceId?: string;
+}
+
+/** `subscribers.update()`: what to change on a subscriber. */
+export interface UpdateSubscriberParams {
+  /** Your id for this buyer (1 to 256 characters), or `null` to clear it. */
+  clientReferenceId: string | null;
 }
 
 export interface SubscribersResponse {

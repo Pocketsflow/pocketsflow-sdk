@@ -30,6 +30,8 @@ import {
   SubscriberOrderHistory,
   SubscriberDetail,
   ListSubscribersParams,
+  UpdateSubscriberParams,
+  Subscriber,
   SubscribersResponse,
   GetSubscriberParams,
   MembershipActionResult,
@@ -1497,6 +1499,22 @@ class SubscribersResource {
       `/subscriptions/subscribers/${seg(id)}`,
       { params }
     );
+  }
+
+  /**
+   * Set your own id for a subscriber (usually your user id), or clear it with
+   * `null`. For subscribers that have none, e.g. moved from Lemon Squeezy or
+   * bought from your storefront: afterwards `list({ clientReferenceId })`
+   * finds them and every later subscription webhook carries it. Changes
+   * nothing the subscriber pays. `id` is the subscriber `_id`.
+   */
+  async update(id: string, params: UpdateSubscriberParams): Promise<Subscriber> {
+    const res = await this.client.request<unknown>(
+      'PATCH',
+      `/subscriptions/subscribers/${seg(id)}`,
+      { body: params }
+    );
+    return unwrap<Subscriber>(res, 'subscriber');
   }
 
   /**

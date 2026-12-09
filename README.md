@@ -436,6 +436,14 @@ const { subscribers, pagination } = await pocketsflow.subscribers.list({
 const s = subscribers[0];
 s.membershipId; // mem_...
 s.portalUrl; // hand this self-service link to the buyer as is
+s.currentPeriodEnd; // next renewal (or end of access when cancelAtPeriodEnd)
+
+// Your user's subscriptions, by the clientReferenceId you passed to checkout.create()
+const mine = await pocketsflow.subscribers.list({ clientReferenceId: user.id });
+
+// Link a subscriber that has none (moved from Lemon Squeezy, bought from your
+// storefront) to your user. Later webhooks carry it.
+await pocketsflow.subscribers.update('subscriber_id', { clientReferenceId: user.id });
 
 // One subscriber, its offer, customer and every payment (initial + renewals).
 // `{ live: true }` also fetches the live membership as `membership`.

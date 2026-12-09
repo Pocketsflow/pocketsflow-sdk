@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "wasp/server": [
+        "stubs/wasp/server.d.ts"
+      ],
+      "wasp/server/api": [
+        "stubs/wasp/server-api.d.ts"
+      ],
+      "wasp/server/email": [
+        "stubs/wasp/server-email.d.ts"
+      ],
+      "wasp/server/operations": [
+        "stubs/wasp/server-operations.d.ts"
+      ],
+      "wasp/entities": [
+        "stubs/wasp/entities.d.ts"
+      ],
+      "wasp/errors": [
+        "stubs/wasp/errors.d.ts"
+      ],
+      "wasp/client/router": [
+        "stubs/wasp/client-router.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "src/payment/pocketsflow/paymentProcessor.ts",
+    "src/payment/pocketsflow/paymentProcessorClient.ts",
+    "src/payment/pocketsflow/env.ts",
+    "src/payment/operations.ts",
+    "src/payment/webhook.ts"
+  ]
+}
