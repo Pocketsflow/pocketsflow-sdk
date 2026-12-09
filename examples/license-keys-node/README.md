@@ -12,9 +12,9 @@ checks it against three public endpoints: **no API key ships in your app**.
 Zero runtime dependencies: plain `fetch`, so it ports to Electron, Tauri, VS
 Code extensions, Raycast, Obsidian or any language.
 
-Before your first payment, connect payouts once in the dashboard
-(**Payouts → Connect**). Until then the checkout says "User doesn't have a
-payouts account connected", test mode included.
+Test payments work right after you sign up, with no payouts setup: pay with
+`4242 4242 4242 4242`. Set up **Payouts** in the dashboard before you take
+real payments.
 
 ## Run it
 

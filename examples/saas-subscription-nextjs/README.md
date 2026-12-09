@@ -12,9 +12,9 @@ portal for your customers.
 - `app/api/pro-feature/route.ts` is a paid feature: 403 without an active plan.
 - The page links the buyer's **billing portal** (`portalUrl`) to change card or cancel.
 
-Before your first payment, connect payouts once in the dashboard
-(**Payouts → Connect**). Until then the checkout says "User doesn't have a
-payouts account connected", test mode included.
+Test payments work right after you sign up, with no payouts setup: pay with
+`4242 4242 4242 4242`. Set up **Payouts** in the dashboard before you take
+real payments.
 
 ## Run it (5 minutes)
 

@@ -11,9 +11,9 @@ and Google Pay, tax in the buyer's country, payouts to you.
 - `app/api/generate/route.ts` is your paid feature: it spends 10 credits.
 - `lib/ledger.ts` is the credits ledger (a JSON file here; swap in your database).
 
-Before your first payment, connect payouts once in the dashboard
-(**Payouts → Connect**). Until then the checkout says "User doesn't have a
-payouts account connected", test mode included.
+Test payments work right after you sign up, with no payouts setup: pay with
+`4242 4242 4242 4242`. Set up **Payouts** in the dashboard before you take
+real payments.
 
 ## Run it (5 minutes)
 
