@@ -14,7 +14,7 @@ cp -r "$HERE/../src/payment/pocketsflow" src/payment/
 sed -i.bak 's#^import { stripePaymentProcessor } from "./stripe/paymentProcessor";#import { pocketsflowPaymentProcessor } from "./pocketsflow/paymentProcessor";#; s#^export const paymentProcessor: PaymentProcessor = stripePaymentProcessor;#export const paymentProcessor: PaymentProcessor = pocketsflowPaymentProcessor;#; s#| "paddle";#| "paddle" | "pocketsflow";#' src/payment/paymentProcessor.ts
 cp -r "$HERE/stubs" "$HERE/tsconfig.json" "$HERE/tsconfig.rt.json" "$HERE/run-test.ts" .
 echo '{ "name": "check", "private": true, "type": "module" }' > package.json
-npm i -s --no-audit --no-fund typescript@5 tsx@4 zod@4 express@4 @types/express@4 @types/node@22 prisma@6 @prisma/client@6 stripe@18.1.0 "pocketsflow@${POCKETSFLOW_SDK:-^3.22.0}"
+npm i -s --no-audit --no-fund typescript@5 tsx@4 zod@4 express@4 @types/express@4 @types/node@22 prisma@6 @prisma/client@6 stripe@18.1.0 "pocketsflow@${POCKETSFLOW_SDK:-^3.23.0}"
 npx prisma generate --schema schema.prisma >/dev/null
 npx tsc -p . && echo "type-check: ok"
 npx tsx --tsconfig tsconfig.rt.json run-test.ts

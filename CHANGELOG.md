@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.22.0
+## 3.23.0
 
 ### Added
 
@@ -16,6 +16,26 @@
 - `examples/starter-kits/`: Pocketsflow payments for SaaS starter kits
   leaving Lemon Squeezy: an Open SaaS payment processor and a ShipFast
   drop-in (MongoDB and Supabase).
+
+## 3.22.0
+
+### Added
+
+- **`npx pocketsflow init`**: one command sets up payments in an app. It
+  signs you in through the browser (or takes a pasted key) and gets a
+  test-mode API key, creates a product (one-time, monthly or yearly) or uses
+  one you have, writes `/api/checkout` and a signed `/api/pocketsflow/webhook`
+  route for Next.js (App or Pages Router) or Express, installs the package,
+  saves `POCKETSFLOW_API_KEY`, `POCKETSFLOW_WEBHOOK_SECRET` and
+  `POCKETSFLOW_PRODUCT_ID` in `.env.local` / `.env` (kept out of git), then
+  opens a test checkout and sends your dev server a signed test event.
+  `--live`, `--key`, `--product`, `--url`, `--yes` and more: `--help`.
+- `npx pocketsflow trigger [event]`: send a signed `order.completed`,
+  `order.refunded` or `customer.subscription.*` test event to your local
+  webhook route, no tunnel or payment needed.
+- `npx pocketsflow webhook <url>`: register your deployed app's webhook,
+  have Pocketsflow send it a test event, and save its signing secret.
+
 ## 3.21.0
 
 ### Added

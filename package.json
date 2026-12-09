@@ -1,10 +1,13 @@
 {
   "name": "pocketsflow",
-  "version": "3.22.0",
+  "version": "3.23.0",
   "description": "Official Pocketsflow SDK for Node.js and TypeScript",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "bin": {
+    "pocketsflow": "dist/cli.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -16,7 +19,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean && tsup --entry.cli src/cli/index.ts --format cjs --no-dts --target node18",
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit",
@@ -31,7 +34,8 @@
     "api",
     "sdk",
     "e-commerce",
-    "webhooks"
+    "webhooks",
+    "cli"
   ],
   "author": "Pocketsflow <support@pocketsflow.com>",
   "license": "MIT",
