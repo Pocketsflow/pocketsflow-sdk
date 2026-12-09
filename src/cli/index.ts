@@ -331,7 +331,16 @@ async function init(flags: Flags): Promise<number> {
   }
   if (generated.files.length) {
     const sent = await trySendLocal(`${local}${WEBHOOK_PATH}`, secret, product.id);
-    if (sent) ok(`Test event order.completed → ${WEBHOOK_PATH}`, `HTTP ${sent.status}`);
+    if (sent && sent.status >= 200 && sent.status < 300)
+      ok(`Test event order.completed → ${WEBHOOK_PATH}`, `HTTP ${sent.status}`);
+    else if (sent) {
+      warn(`The app on ${local} answered the test event with HTTP ${sent.status}.`);
+      info(
+        sent.status === 404
+          ? `It has no ${WEBHOOK_PATH} route: is it this app? Restart ${project.devCommand} here, then npx pocketsflow trigger`
+          : `Restart ${project.devCommand} so it loads the new ${project.envFile}, then npx pocketsflow trigger`
+      );
+    }
   }
 
   for (const line of generated.wiring ?? []) log(`  ${line}`);
