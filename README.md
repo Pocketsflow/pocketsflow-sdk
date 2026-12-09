@@ -2,6 +2,26 @@
 
 Official Node.js/TypeScript SDK for the [Pocketsflow](https://pocketsflow.com) API.
 
+## One-command setup
+
+In your app's folder:
+
+```bash
+npx pocketsflow init
+```
+
+It signs you in through the browser, creates your product, writes a checkout
+route and a signed webhook route (Next.js App / Pages Router, Express),
+saves the keys in `.env.local` and sends a test event. Then open
+`http://localhost:3000/api/checkout` and pay with `4242 4242 4242 4242`.
+
+```bash
+npx pocketsflow trigger order.completed   # signed test event to your webhook route
+npx pocketsflow webhook https://your-app.com   # when you deploy
+```
+
+Guide: https://docs.pocketsflow.com/developers/cli
+
 ## Installation
 
 ```bash
