@@ -198,6 +198,11 @@
       "operationId": "getSubscriber"
     },
     {
+      "method": "PATCH",
+      "path": "/subscriptions/subscribers/{id}",
+      "operationId": "updateSubscriber"
+    },
+    {
       "method": "GET",
       "path": "/subscriptions/{id}",
       "operationId": "getSubscriptionOffer"

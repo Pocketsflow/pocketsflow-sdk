@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.23.0
+
+### Added
+
+- `subscribers.list({ clientReferenceId })`: your user's subscriptions, by
+  the `clientReferenceId` you passed to `checkout.create()`, newest first.
+  No Pocketsflow id to store in your database.
+- `Subscriber` gains `clientReferenceId`, `currentPeriodEnd` (the next
+  renewal, or the end of access when `cancelAtPeriodEnd` is set), `paused`
+  and `quantity`. All optional: older APIs leave them out.
+- `subscribers.update(id, { clientReferenceId })`: link a subscriber that
+  has none (moved from Lemon Squeezy, or bought from your storefront) to
+  your user, or clear it with `null`. Type `UpdateSubscriberParams`.
+- `examples/starter-kits/`: Pocketsflow payments for SaaS starter kits
+  leaving Lemon Squeezy: an Open SaaS payment processor and a ShipFast
+  drop-in (MongoDB and Supabase).
+
 ## 3.22.1
 
 ### Fixed

@@ -1,0 +1,117 @@
+---
+title: Pocketsflow
+description: "Set up Pocketsflow payments in Open SaaS: create a test mode API key, subscription offers and a credits product, and test webhooks and checkout locally with ngrok."
+banner:
+  content: |
+    Have an Open SaaS app in production? <a href="https://e44cy1h4s0q.typeform.com/to/EPJCwsMi">We'll send you some swag! 👕</a>
+---
+import ngrok from '@assets/ngrok.png';
+import { Image } from 'astro:assets';
+
+First, make sure you've defined your payment processor in `src/payment/paymentProcessor.ts` and `src/payment/paymentProcessorClient.ts`, as described in the [important first steps](/guides/payment-integrations/).
+
+Next, you'll need a [Pocketsflow](https://www.pocketsflow.com) account. Pocketsflow is a Merchant of Record: it collects and pays sales tax and VAT for you.
+
+:::tip[Star our Repo on GitHub! 🌟]
+We've packed in a ton of features and love into this SaaS starter, and offer it all to you for free!
+
+If you're finding this template and its guides useful, consider giving us [a star on GitHub](https://github.com/wasp-lang/wasp)
+:::
+
+### Test and Live Mode
+
+Pocketsflow has a test mode and a live mode in the same account. Switch between them with the **Test mode** toggle in the dashboard. Products, subscription offers, API keys and webhooks are separate in each mode, and test mode payments never charge a real card.
+
+Your API key decides the mode: `pk_test_...` keys work in test mode and `pk_live_...` keys take real payments. There is no separate sandbox setting.
+
+Pocketsflow only takes payments, test ones included, once your account has a payout method: go to **Payouts** and connect one before your first test checkout.
+
+### Pocketsflow API Key
+
+1. Turn on **Test mode**.
+2. Go to **Developers > API keys** and create a key.
+3. Add it to your `.env.server` file:
+   ```ini title=".env.server"
+   POCKETSFLOW_API_KEY=pk_test_...
+   ```
+
+### Creating Products
+
+Open SaaS by default expects three plans: two subscriptions and one one-time credits purchase.
+
+1. For each subscription plan (Hobby and Pro), create a subscription offer under **Subscriptions** and copy its id.
+2. For the credits plan, create a product under **Products** and copy its id.
+3. Add the ids to your `.env.server` file:
+   ```ini title=".env.server"
+   PAYMENTS_HOBBY_SUBSCRIPTION_PLAN_ID=<your-hobby-subscription-offer-id>
+   PAYMENTS_PRO_SUBSCRIPTION_PLAN_ID=<your-pro-subscription-offer-id>
+   PAYMENTS_CREDITS_10_PLAN_ID=<your-credits-product-id>
+   ```
+
+:::note[Naming products differently]
+Note that if you change names of your products, you'll need to update your app code in `src/payment/plans.ts` and `src/payment/paymentProcessorPlans.ts` to match these names as well.
+:::
+
+:::note[How users are matched]
+Pocketsflow has no customer object to create. The checkout carries your user's id as `clientReferenceId`, Pocketsflow sends it back on every webhook, and Open SaaS reads a user's subscriptions by it. That's why the user's `paymentProcessorUserId` is their own user id.
+:::
+
+### Using Pocketsflow Webhook in Local Development
+
+#### Exposing your Webhook Endpoint to the Internet
+
+Pocketsflow notifies your Wasp app about payments and subscription changes through a webhook. To make it reachable during development, expose your locally running Wasp server (started with `wasp start`) to the internet.
+
+You can do that by running `ngrok` on port 3001 (Wasp server runs on port 3001 by default):
+
+1. First, make sure you have installed [`ngrok`](https://ngrok.com/docs/getting-started/).
+2. Once `ngrok` is installed and your Wasp app is running, run:
+   ```sh
+   ngrok http 3001
+   ```
+   <Image src={ngrok} alt="ngrok" loading="lazy" />
+3. `ngrok` will display a forwarding address. Copy this address and append `/payments-webhook` to it. It should look something like this:
+   ```sh title="Callback URL"
+   https://89e5-2003-c7-153c-72a5-f837.ngrok-free.app/payments-webhook
+   ```
+
+#### Creating your Pocketsflow Webhook
+
+With **Test mode** still on:
+1. Go to **Developers > Webhooks** and add an endpoint.
+2. Paste your `ngrok` forwarding address with `/payments-webhook` appended.
+3. Select the following events:
+   - `order.completed`
+   - `invoice.payment_succeeded`
+   - `customer.subscription.created`
+   - `customer.subscription.updated`
+   - `customer.subscription.deleted`
+   - `customer.subscription.pause`
+   - `customer.subscription.resumed`
+4. Save, copy the signing secret and add it to your `.env.server` file:
+   ```ini title=".env.server"
+   POCKETSFLOW_WEBHOOK_SECRET=431b749a...
+   ```
+
+### Testing Payments in Local Development
+
+Before testing payments, make sure that you created and set all the required env variables in `.env.server` (`POCKETSFLOW_API_KEY`, `<NAME>_PLAN_ID` and `POCKETSFLOW_WEBHOOK_SECRET`) and that your `ngrok` tunnel is running.
+
+You can then test the payment flow:
+
+1. Click a `Buy` button for any product on the homepage.
+2. You should be redirected to the Pocketsflow checkout page.
+3. Pay with the test card `4242 4242 4242 4242`, any future expiry date and any CVC.
+4. You should be redirected back to the checkout success page.
+
+To verify everything executed correctly you can:
+- Check the webhook's delivery log under **Developers > Webhooks**: every event should show a `200` response.
+- Inspect your database's `User` table:
+  1. Run Wasp DB studio:
+     ```sh
+     wasp db studio
+     ```
+  2. Navigate to `localhost:5555` and check the `User` table.
+  3. Confirm the `subscriptionStatus` is `active` for the user who bought a subscription, or that `credits` went up for the user who bought credits.
+
+The **Manage subscription** link on the account page opens the subscriber's Pocketsflow billing page, where they can update their card, cancel or resume.

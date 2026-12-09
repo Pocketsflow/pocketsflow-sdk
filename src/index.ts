@@ -125,6 +125,7 @@ export type {
   SubscriberStatus,
   SubscriberDetail,
   ListSubscribersParams,
+  UpdateSubscriberParams,
   SubscribersResponse,
   GetSubscriberParams,
   MembershipActionResult,

@@ -69,6 +69,7 @@ const SDK = {
     pf.subscriptionOffers.create({ name: 'S', price: 1, frequency: 'monthly' }),
   listSubscribers: () => pf.subscribers.list(),
   getSubscriber: () => pf.subscribers.get(ID),
+  updateSubscriber: () => pf.subscribers.update(ID, { clientReferenceId: 'user_1' }),
   getSubscriptionOffer: () => pf.subscriptionOffers.get(ID),
   deleteSubscriptionOffer: () => pf.subscriptionOffers.delete(ID),
   cancelSubscription: () => pf.subscribers.cancel(ID),

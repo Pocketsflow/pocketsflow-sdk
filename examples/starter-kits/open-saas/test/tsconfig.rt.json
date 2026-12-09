@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "esModuleInterop": true, "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "wasp/server": ["stubs/rt/server.ts"],
+      "wasp/server/email": ["stubs/rt/email.ts"],
+      "wasp/errors": ["stubs/rt/errors.ts"],
+      "wasp/client/router": ["stubs/rt/router.ts"]
+    }
+  }
+}
