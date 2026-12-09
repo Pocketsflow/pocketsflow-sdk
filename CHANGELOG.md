@@ -17,6 +17,15 @@
   leaving Lemon Squeezy: an Open SaaS payment processor and a ShipFast
   drop-in (MongoDB and Supabase).
 
+## 3.22.1
+
+### Fixed
+
+- `npx pocketsflow init`: when the app already running on port 3000 refuses
+  the test event (another app, or a dev server started before the new
+  `.env.local`), it now says so and how to fix it, instead of a check mark
+  next to the HTTP error.
+
 ## 3.22.0
 
 ### Added
