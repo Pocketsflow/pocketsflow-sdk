@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.23.1
+## 3.23.2
 
 ### Added
 
@@ -8,6 +8,14 @@
   Ads purchase conversions), `quoraPixel`, `taboolaPixel` and
   `outbrainPixel`, so `users.updateTrackingPixels()` can set the new
   platforms. All optional.
+
+## 3.23.1
+
+### Changed
+
+- `pageTheme` and `checkoutTheme` now default to `"system"`: product pages
+  and checkouts follow each buyer's device unless you set `"light"` or
+  `"dark"`. Types unchanged; doc comments updated.
 
 ## 3.23.0
 

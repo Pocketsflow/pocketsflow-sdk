@@ -1556,20 +1556,19 @@ export interface CreateSubscriptionOfferParams {
   checkoutStyle?: Record<string, unknown>;
   checkoutColors?: Record<string, unknown>;
   /**
-   * Product page theme when the page uses no template. `system` follows the
-   * buyer's device. Default `light`.
+   * Product page theme. `system` follows the buyer's device. Default
+   * `system`.
    */
   pageTheme?: BuyerThemeMode;
   /**
-   * Checkout theme when the checkout uses no template. `system` follows the
-   * buyer's device. Default `light`.
+   * Checkout theme. `system` follows the buyer's device. Default `system`.
    */
   checkoutTheme?: BuyerThemeMode;
   /** Per-seat and metered pricing (Pro plan). */
   usagePricing?: UsagePricing;
 }
 
-/** Light / dark for a buyer page that uses no template. */
+/** Light / dark / buyer's system theme for a buyer page. */
 export type BuyerThemeMode = "light" | "dark" | "system";
 
 // ----------------------------------------------------------------------------
