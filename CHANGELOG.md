@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.23.1
+
+### Added
+
+- `TrackingPixels` gains `googleAdsId` + `googleAdsPurchaseLabel` (Google
+  Ads purchase conversions), `quoraPixel`, `taboolaPixel` and
+  `outbrainPixel`, so `users.updateTrackingPixels()` can set the new
+  platforms. All optional.
+
 ## 3.23.0
 
 ### Added
