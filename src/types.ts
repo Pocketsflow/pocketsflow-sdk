@@ -2216,6 +2216,16 @@ export interface TrackingPixels {
   redditPixel?: string;
   /** Microsoft Advertising UET tag ID: 5 to 12 digits. */
   microsoftUetTag?: string;
+  /** Google Ads conversion ID: AW- followed by 6 to 12 digits. */
+  googleAdsId?: string;
+  /** Google Ads Purchase conversion label: the part after the slash in AW-123456789/label. */
+  googleAdsPurchaseLabel?: string;
+  /** Quora Pixel ID: 32 letters and numbers. */
+  quoraPixel?: string;
+  /** Taboola account ID: 5 to 9 digits. */
+  taboolaPixel?: string;
+  /** Outbrain Pixel ID (OB_ADV_ID): 20 to 40 letters and numbers. */
+  outbrainPixel?: string;
 }
 
 /**
