@@ -2732,15 +2732,18 @@ export interface ProductAbandonedCheckout {
 }
 
 // ----------------------------------------------------------------------------
-// Weekly growth report
+// Weekly sales report
 // ----------------------------------------------------------------------------
 
 export interface WeeklyReportSettings {
-  /** Whether the Monday email is on (default true). */
+  /**
+   * Whether the Monday email is on (default true). It goes out after any week
+   * with a paid sale.
+   */
   enabled: boolean;
-  /** IANA time zone the report follows (`UTC` when unknown). */
+  /** Always `UTC`: every report goes out at the same moment. */
   timeZone: string;
-  /** ISO date-time of the next Monday 08:00 in `timeZone`. */
+  /** ISO date-time of the next Monday 08:00 UTC. */
   nextSendAt: string;
 }
 
@@ -2764,10 +2767,12 @@ export type WeeklyReportNextStepId =
   | 'convert-visits'
   | 'order-bump'
   | 'recover-checkouts'
+  | 'flash-sale'
   | 'send-newsletter'
+  | 'add-pixel'
   | 'grow-reach';
 
-/** The one suggestion at the end of the report. */
+/** One "Try this week" tip at the end of the report. */
 export interface WeeklyReportNextStep {
   id: WeeklyReportNextStepId;
   title: string;
@@ -2804,7 +2809,13 @@ export interface WeeklyReport {
   bestSeller: { id: string; name: string; orders: number; revenue: number } | null;
   /** `source` is a referrer host / utm_source, or `direct`. */
   topSource: { source: string; label: string; visitors: number } | null;
+  /** The first tip (the email's button). Same as `tips[0]`. */
   nextStep: WeeklyReportNextStep;
+  /**
+   * One or two things to try this week, most useful first. Optional: older
+   * APIs only send `nextStep`.
+   */
+  tips?: WeeklyReportNextStep[];
 }
 
 /** `GET /users/weekly-report/preview`: the email as it would be sent now. */

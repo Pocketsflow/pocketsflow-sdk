@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.23.3
+
+### Added
+
+- `WeeklyReport.tips`: the weekly sales report's one or two "Try this week"
+  tips, most useful first (`nextStep` stays, and is the first). Optional.
+- `WeeklyReportNextStepId` gains `'flash-sale'` and `'add-pixel'`.
+
+### Changed
+
+- The weekly report is now the Monday sales report: it goes out every
+  Monday at 08:00 UTC, only after a week with a paid sale. Doc comments
+  updated; no breaking change.
+
 ## 3.23.2
 
 ### Added
