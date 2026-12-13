@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.24.0
+
+### Added
+
+- Credit-based checkout refill threshold: `CreditAutoRefill.thresholdCents`
+  on products and subscriptions. The saved card is charged when a buyer's
+  balance drops **below** it (0 or absent = when it reaches zero, as before).
+- `credits.setAutoRefill(id, { thresholdCents, topOffCents })`: give one
+  buyer their own refill rule (`PATCH /credits/accounts/{id}/auto-refill`,
+  `money` scope). `null` puts a field back to the product's.
+- `CreditAccount` gains `refillHeld`, `refillThresholdCents`,
+  `refillTopOffCents` and `autoRefill` (the rule the balance runs on).
+- Types `CreditAccountAutoRefill` and `SetCreditAutoRefillParams`.
+
 ## 3.23.3
 
 ### Added

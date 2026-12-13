@@ -185,6 +185,11 @@ export interface CreditAutoRefill {
   enabled?: boolean;
   /** Amount to top off, in cents (0 – 100,000,000). */
   topOffCents?: number;
+  /**
+   * Credit-based checkout: refill when the balance drops BELOW this, in cents
+   * (0 – 100,000,000). 0 or absent = refill when it reaches zero.
+   */
+  thresholdCents?: number;
 }
 
 export interface ProductFile {
@@ -6864,6 +6869,21 @@ export interface CreditAccount {
   hasSavedCard: boolean;
   /** An auto-refill charge is still clearing. */
   refillPending: boolean;
+  /**
+   * A refill below the threshold failed. The balance still works, but no
+   * automatic refill runs until a charge succeeds or the buyer retries; it
+   * pauses at zero.
+   */
+  refillHeld?: boolean;
+  /** This buyer's own "refill when below" amount, cents. `null` = the product's. */
+  refillThresholdCents?: number | null;
+  /** This buyer's own refill amount, cents. `null` = the product's. */
+  refillTopOffCents?: number | null;
+  /**
+   * The rule this balance runs on (the buyer's own, else the product's).
+   * Returned by `getAccount()` and `setAutoRefill()`.
+   */
+  autoRefill?: CreditAccountAutoRefill;
   lastRefillAt: string | null;
   buyerEmail: string;
   buyerName: string;
@@ -6928,6 +6948,26 @@ export interface DeductCreditsResult {
   account: CreditAccount;
   /** The auto-refill attempt, when this deduction emptied the balance; else null. */
   refill: CreditRefillAttempt | null;
+}
+
+/** The refill rule a credit balance runs on. */
+export interface CreditAccountAutoRefill {
+  enabled: boolean;
+  /** Amount each refill charges and adds, cents. */
+  topOffCents: number;
+  /** Refill when the balance drops below this, cents. 0 = at zero. */
+  thresholdCents: number;
+}
+
+/**
+ * Body of `credits.setAutoRefill()`. Send either field; `null` puts it back
+ * to the product's setting.
+ */
+export interface SetCreditAutoRefillParams {
+  /** Refill when the balance drops below this, cents (0 – 100,000,000). */
+  thresholdCents?: number | null;
+  /** Amount each refill charges and adds, cents (50 – 100,000,000). */
+  topOffCents?: number | null;
 }
 
 /** Body of `credits.topUp()`. */

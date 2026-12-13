@@ -460,6 +460,18 @@ test('credits.topUp -> POST /credits/accounts/{id}/charge with the key as header
   assert.equal(res.charge.status, 'succeeded');
 });
 
+test('credits.setAutoRefill -> PATCH /credits/accounts/{id}/auto-refill and unwraps { account }', async () => {
+  nextBody = {
+    account: { id: 'ca_1', refillThresholdCents: 500, autoRefill: { enabled: true, topOffCents: 2000, thresholdCents: 500 } },
+  };
+  const account = await pf().credits.setAutoRefill('ca_1', { thresholdCents: 500, topOffCents: 2000 });
+  const call = only();
+  assert.equal(call.method, 'PATCH');
+  assert.equal(call.url.pathname, '/credits/accounts/ca_1/auto-refill');
+  assert.deepEqual(JSON.parse(call.body), { thresholdCents: 500, topOffCents: 2000 });
+  assert.equal(account.autoRefill.thresholdCents, 500);
+});
+
 test('licenses.import -> POST /licenses/import with the rows under keys', async () => {
   nextBody = { created: 1, exists: 0, errors: 0, results: [{ index: 0, status: 'created', id: 'lk_1' }] };
   const rows = [

@@ -273,6 +273,7 @@ import {
   DeductCreditsParams,
   DeductCreditsResult,
   ChargeCreditTopUpParams,
+  SetCreditAutoRefillParams,
   CreditTopUpResult,
   SearchParams,
   SearchResponse,
@@ -3863,14 +3864,29 @@ class CreditsResource {
   }
 
   /**
-   * Take `amountCents` off a buyer's balance. When this brings it to zero
-   * and the buyer opted in to auto-refill, one top-off charge runs on their
-   * saved card and its outcome comes back as `refill`. A `409`
+   * Take `amountCents` off a buyer's balance. When this takes it below the
+   * refill threshold (or to zero when none is set) and the buyer opted in to
+   * auto-refill, one top-off charge runs on their saved card and its outcome
+   * comes back as `refill`. A `409`
    * `PocketsflowError` has `code` `paused` (a failed top-off paused the
    * balance) or `insufficient` (not enough balance).
    */
   async deduct(params: DeductCreditsParams): Promise<DeductCreditsResult> {
     return this.client.request<DeductCreditsResult>('POST', '/credits/deduct', { body: params });
+  }
+
+  /**
+   * Give one buyer their own refill rule, e.g. "refill $20 when my balance
+   * drops below $5" picked on your site. Overrides the product's threshold
+   * and refill amount for this balance only; `null` puts a field back to the
+   * product's. Still needs the product's auto-refill on and the buyer's
+   * consent. Needs an API key with the `money` scope.
+   */
+  async setAutoRefill(id: string, params: SetCreditAutoRefillParams): Promise<CreditAccount> {
+    const res = await this.client.request<unknown>('PATCH', `/credits/accounts/${seg(id)}/auto-refill`, {
+      body: params,
+    });
+    return unwrap<CreditAccount>(res, 'account');
   }
 
   /**

@@ -478,6 +478,11 @@
       "operationId": "deductCredits"
     },
     {
+      "method": "PATCH",
+      "path": "/credits/accounts/{id}/auto-refill",
+      "operationId": "updateCreditAutoRefill"
+    },
+    {
       "method": "POST",
       "path": "/credits/accounts/{id}/charge",
       "operationId": "chargeCreditTopUp"
