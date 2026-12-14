@@ -5,7 +5,7 @@
 ### Added
 
 - `EnterpriseBrand.font`: the typeface of your seller app and Enterprise
-  Admin, `'geist'` (default) or `'satoshi'`. Set it with
+  Admin, `'geist'` (default), `'satoshi'` or `'inter'`. Set it with
   `enterprise.settings.setBrand({ brand: { font: 'satoshi' } })`.
 
 ## 3.24.0
