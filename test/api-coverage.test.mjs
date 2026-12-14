@@ -423,6 +423,8 @@ const SDK = {
   listCreditAccounts: () => pf.credits.listAccounts(),
   getCreditAccount: () => pf.credits.getAccount(ID),
   deductCredits: () => pf.credits.deduct({ accountId: ID, amountCents: 100 }),
+  updateCreditAutoRefill: () =>
+    pf.credits.setAutoRefill(ID, { thresholdCents: 500, topOffCents: 2000 }),
   chargeCreditTopUp: () =>
     pf.credits.topUp(ID, { amountCents: 500, idempotencyKey: 'topup-1' }),
   // Pocketsflow Enterprise

@@ -722,6 +722,8 @@ export type {
   CreditRefillAttempt,
   DeductCreditsResult,
   ChargeCreditTopUpParams,
+  CreditAccountAutoRefill,
+  SetCreditAutoRefillParams,
   CreditTopUpStatus,
   CreditTopUpResult,
 
