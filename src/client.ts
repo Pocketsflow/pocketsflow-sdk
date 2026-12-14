@@ -4179,7 +4179,7 @@ class EnterpriseSettingsResource {
   }
 
   /**
-   * Change your name and brand (support email, links, colours; logos and
+   * Change your name and brand (support email, links, colours, font; logos and
    * favicon as https URLs). Only the fields you send change. Answers the workspace.
    */
   async setBrand(params: { name?: string; brand?: EnterpriseBrand }): Promise<EnterpriseWorkspace> {
