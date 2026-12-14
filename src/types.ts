@@ -7572,6 +7572,8 @@ export interface EnterpriseBrand {
   faviconUrl?: string | null;
   primaryColor?: string | null;
   primaryTextColor?: string | null;
+  /** Typeface of your seller app and Enterprise Admin: `geist` (default), `satoshi` or `inter`. */
+  font?: 'geist' | 'satoshi' | 'inter';
   supportEmail?: string | null;
   supportUrl?: string | null;
   termsUrl?: string | null;
