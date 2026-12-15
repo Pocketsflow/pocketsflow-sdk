@@ -13,7 +13,11 @@
   `source` (`variant` or `product`).
 - `LicenseValidation.credits`: the credits a key sold with a pack grants.
   Add them on the activate that answers `201`.
-- Types `ProductCreditPack` and `OrderCredits`.
+- `products.getCreditPacks(id)` and `products.setCreditPacks(id, { packs,
+  delivery })` (`GET` / `PUT /products/{id}/credit-packs`): read or replace
+  a credits product's packs in one call.
+- Types `ProductCreditPack`, `OrderCredits`, `CreditPack`, `CreditPacks` and
+  `SetCreditPacksParams`.
 
 ## 3.24.1
 

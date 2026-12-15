@@ -183,6 +183,35 @@ export interface ProductCreditPack {
   credits?: number | null;
 }
 
+/** One pack of a credits product (`products.getCreditPacks()`). */
+export interface CreditPack {
+  /** The pack's variant id (`variantId` on orders and checkout sessions). */
+  id: string;
+  name: string;
+  credits: number | null;
+  /** In the product's currency. */
+  price: number;
+}
+
+/** A credits product's packs. */
+export interface CreditPacks {
+  productId: string;
+  enabled: boolean;
+  /** `license`: every sale gets a license key. `webhook`: no key. */
+  delivery: 'webhook' | 'license';
+  /** What the product's own price grants (the smallest pack). */
+  base: { credits: number | null; price: number };
+  /** Smallest first. */
+  packs: CreditPack[];
+}
+
+export interface SetCreditPacksParams {
+  /** 1 to 10 packs. Send `id` to change a pack, leave it out to add one. */
+  packs: { id?: string; name?: string; credits: number; price: number }[];
+  /** Leave out to keep the current setting. */
+  delivery?: 'webhook' | 'license';
+}
+
 /** How many credits a credit-pack order bought (`order.completed` `credits`). */
 export interface OrderCredits {
   /** Whole credits to add to the buyer, once. */

@@ -45,6 +45,9 @@ export type {
   ProductAvailability,
   ProductLicenseKeySettings,
   ProductCreditPack,
+  CreditPack,
+  CreditPacks,
+  SetCreditPacksParams,
   OrderCredits,
   ProductAbandonedCheckout,
 

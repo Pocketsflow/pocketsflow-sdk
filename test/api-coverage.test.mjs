@@ -121,6 +121,8 @@ const SDK = {
   listReferralSales: () => pf.partners.listReferralSales(),
   getPartnerStats: () => pf.partners.stats(),
   setProductAbandonedCheckout: () => pf.products.setAbandonedCheckout(ID, true),
+  getProductCreditPacks: () => pf.products.getCreditPacks(ID),
+  setProductCreditPacks: () => pf.products.setCreditPacks(ID, { packs: [{ credits: 100, price: 5 }] }),
   getEntitlements: () => pf.plans.entitlements(),
   listPlans: () => pf.plans.list(),
   updateTrackingPixels: () => pf.users.updateTrackingPixels({ facebookPixel: null }),
@@ -509,4 +511,13 @@ for (const op of spec.operations) {
 
 test('WEBHOOK_EVENTS matches the public API event list', () => {
   assert.deepEqual([...WEBHOOK_EVENTS].sort(), [...spec.webhookEvents].sort());
+});
+
+test('products.getCreditPacks / setCreditPacks -> GET / PUT /products/{id}/credit-packs', async () => {
+  await pf.products.getCreditPacks(ID);
+  await pf.products.setCreditPacks(ID, { packs: [{ credits: 100, price: 5 }, { credits: 500, price: 20 }], delivery: 'license' });
+  assert.deepEqual(
+    calls.map((c) => `${c.method} ${c.url.pathname}`),
+    ['GET /products/id_1/credit-packs', 'PUT /products/id_1/credit-packs'],
+  );
 });
