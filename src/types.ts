@@ -152,6 +152,8 @@ export interface Product {
   releasedAt?: string;
   /** License keys issued with every sale of this product. */
   licenseKeys?: ProductLicenseKeySettings;
+  /** Credit packs: the credits the product's own price grants. */
+  creditPack?: ProductCreditPack;
   /** Limited drop (Starter). Read-only here — change it with `products.updateLimitedDrop()`. */
   limitedDrop?: Partial<LimitedDrop>;
   /** PDF stamping (Starter). Read-only here — change it with `products.updatePdfStamping()`. */
@@ -170,6 +172,27 @@ export interface Product {
 export type ProductAvailability = 'available' | 'preorder' | 'waitlist';
 
 /** License key settings of a product. */
+/**
+ * Credit packs (an AI app's 100 / 500 / 2,000 credits): the app credits the
+ * product's own price grants. Each pack is a variant with its own `credits`.
+ * Every order of a credit pack says how many it bought (`OrderCredits`).
+ */
+export interface ProductCreditPack {
+  enabled?: boolean;
+  /** Credits the product's own price grants (whole number). */
+  credits?: number | null;
+}
+
+/** How many credits a credit-pack order bought (`order.completed` `credits`). */
+export interface OrderCredits {
+  /** Whole credits to add to the buyer, once. */
+  amount: number;
+  /** The pack (variant) bought, or null for the product's own price. */
+  variantId: string | null;
+  /** `variant`: the buyer picked a pack. `product`: the product's own price. */
+  source: 'variant' | 'product';
+}
+
 export interface ProductLicenseKeySettings {
   /** Every sale of this product gets one key. */
   enabled?: boolean;
@@ -285,6 +308,8 @@ export interface ProductFields {
   releaseAt?: string | null;
   /** Issue a license key with every sale */
   licenseKeys?: ProductLicenseKeySettings;
+  /** Credit packs: the credits the product's own price grants. */
+  creditPack?: ProductCreditPack;
 }
 
 export interface CreateProductParams extends ProductFields {
@@ -312,6 +337,8 @@ export interface ProductVariant {
   name: string;
   price: number;
   description?: string;
+  /** Credit packs: the credits this pack grants. */
+  credits?: number;
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -322,6 +349,8 @@ export interface CreateVariantParams {
   name: string;
   price: number;
   description?: string;
+  /** Credit packs: the credits this pack grants (whole number). */
+  credits?: number;
 }
 
 // ----------------------------------------------------------------------------
@@ -1798,6 +1827,8 @@ export interface WebhookEventPayload {
   clientReferenceId?: string | null;
   /** Echo of the checkout `metadata` (order and subscription events). */
   metadata?: Record<string, unknown>;
+  /** Credit packs: how many credits the order bought (`order.completed`). */
+  credits?: OrderCredits;
   [key: string]: unknown;
 }
 
@@ -3552,6 +3583,8 @@ export interface LicenseValidation {
   buyerEmail?: string | null;
   createdAt?: string | null;
   testMode?: boolean;
+  /** Credit packs: the credits the key was sold with. Grant them on the activate that answers 201. */
+  credits?: number;
   /** The instance of this request, when it is activated. */
   instance?: { id: string; name?: string; createdAt?: string } | null;
 }

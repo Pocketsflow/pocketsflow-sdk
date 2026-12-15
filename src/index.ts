@@ -44,6 +44,8 @@ export type {
   CopyCatalogItemParams,
   ProductAvailability,
   ProductLicenseKeySettings,
+  ProductCreditPack,
+  OrderCredits,
   ProductAbandonedCheckout,
 
   // Variants
