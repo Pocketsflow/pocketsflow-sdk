@@ -242,6 +242,14 @@ export interface CreditAutoRefill {
    * (0 – 100,000,000). 0 or absent = refill when it reaches zero.
    */
   thresholdCents?: number;
+  /**
+   * Free trial (products, needs `pocketsflow` API 6.76+): buyers save a card
+   * on the checkout, nothing is charged, and their balance starts with this
+   * much free credit, in cents (0 – 1,000,000). Auto-refill then charges the
+   * card when the balance drops below `thresholdCents`. 0 or absent = no free
+   * trial. Subscriptions use their own `trialPeriod`.
+   */
+  trialCreditCents?: number;
 }
 
 export interface ProductFile {
@@ -1710,6 +1718,7 @@ export const WEBHOOK_EVENTS = [
   'credit.top_up.failed',
   'credit.consent.enabled',
   'credit.consent.disabled',
+  'credit.trial.started',
   'order.post_purchase_accepted',
   'funnel.lead',
   'subscription.payment_failed',
@@ -6937,6 +6946,13 @@ export interface CreditAccount {
    * pauses at zero.
    */
   refillHeld?: boolean;
+  /**
+   * When the buyer started a free trial (saved a card, nothing charged).
+   * `null` = the balance was opened by a purchase.
+   */
+  trialStartedAt?: string | null;
+  /** The free credit the trial started with, cents. */
+  trialCreditCents?: number | null;
   /** This buyer's own "refill when below" amount, cents. `null` = the product's. */
   refillThresholdCents?: number | null;
   /** This buyer's own refill amount, cents. `null` = the product's. */

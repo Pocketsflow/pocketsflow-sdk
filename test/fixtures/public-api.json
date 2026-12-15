@@ -2096,6 +2096,7 @@
     "credit.top_up.failed",
     "credit.consent.enabled",
     "credit.consent.disabled",
+    "credit.trial.started",
     "usage.recorded",
     "usage.period_closed",
     "order.post_purchase_accepted",
