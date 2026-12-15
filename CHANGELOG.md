@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.25.0
+
+### Added
+
+- Credit-based checkout free trial: `CreditAutoRefill.trialCreditCents` on
+  products. Buyers save a card on the checkout (nothing is charged) and start
+  with that much free credit; auto-refill charges the card once the balance
+  drops below `thresholdCents`. One free trial per buyer email per product.
+- `CreditAccount.trialStartedAt` and `CreditAccount.trialCreditCents`.
+- Webhook event `credit.trial.started`.
+
 ## 3.24.1
 
 ### Added
