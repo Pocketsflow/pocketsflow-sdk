@@ -199,6 +199,17 @@ const copy = await pocketsflow.products.copy('product_id', { testMode: false });
 // Abandoned checkout recovery: one email to a buyer who leaves the checkout.
 // Turning it on needs the Growth plan (FeatureLockedError otherwise).
 await pocketsflow.products.setAbandonedCheckout('product_id', true);
+
+// Credit packs (AI apps): set a credits product's packs in one call. Every
+// order.completed then carries `credits: { amount, variantId, source }`.
+await pocketsflow.products.setCreditPacks('product_id', {
+  packs: [
+    { credits: 100, price: 5 },
+    { credits: 500, price: 20 },
+    { credits: 2000, price: 60 },
+  ],
+  delivery: 'webhook', // or 'license'
+});
 ```
 
 Products also carry `abandonedCheckoutEnabled` (read-only), `allowGifts`,

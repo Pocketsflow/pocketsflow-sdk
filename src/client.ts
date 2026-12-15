@@ -101,6 +101,8 @@ import {
   Plan,
   AbandonedCheckoutSummary,
   ProductAbandonedCheckout,
+  CreditPacks,
+  SetCreditPacksParams,
   UpdateTrackingPixelsParams,
   SellingProfile,
   UpdateSellingProfileParams,
@@ -942,6 +944,27 @@ class ProductsResource {
       `/products/${seg(id)}/abandoned-checkout`,
       { body: { enabled } }
     );
+  }
+
+  /**
+   * A credits product's packs (for example 100, 500 and 2,000 credits),
+   * smallest first. Each pack's `id` is the `variantId` on orders and
+   * checkout sessions.
+   */
+  async getCreditPacks(id: string): Promise<CreditPacks> {
+    return this.client.request<CreditPacks>('GET', `/products/${seg(id)}/credit-packs`);
+  }
+
+  /**
+   * Replace a credits product's packs (1 to 10). A pack with an `id`
+   * updates it, one without is added, and packs you leave out are removed.
+   * The product's own price follows the smallest pack. `delivery: 'license'`
+   * gives every sale a license key that carries the pack's credits.
+   */
+  async setCreditPacks(id: string, params: SetCreditPacksParams): Promise<CreditPacks> {
+    return this.client.request<CreditPacks>('PUT', `/products/${seg(id)}/credit-packs`, {
+      body: params,
+    });
   }
 
   /** A product's payment plan, exit offer and downsell settings. */

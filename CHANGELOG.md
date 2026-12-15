@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.26.0
+
+### Added
+
+- Credit packs (an AI app's 100 / 500 / 2,000 credits): `Product.creditPack`
+  (`{ enabled, credits }`, the credits the product's own price grants),
+  `ProductVariant.credits` and `CreateVariantParams.credits` (each pack's
+  credits).
+- `WebhookEventPayload.credits` (`OrderCredits`): how many credits an
+  `order.completed` of a credit pack bought, the pack's `variantId` and
+  `source` (`variant` or `product`).
+- `LicenseValidation.credits`: the credits a key sold with a pack grants.
+  Add them on the activate that answers `201`.
+- `products.getCreditPacks(id)` and `products.setCreditPacks(id, { packs,
+  delivery })` (`GET` / `PUT /products/{id}/credit-packs`): read or replace
+  a credits product's packs in one call.
+- Types `ProductCreditPack`, `OrderCredits`, `CreditPack`, `CreditPacks` and
+  `SetCreditPacksParams`.
+
 ## 3.25.0
 
 ### Added
