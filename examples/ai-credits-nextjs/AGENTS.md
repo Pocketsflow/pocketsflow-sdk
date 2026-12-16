@@ -25,3 +25,7 @@ https://github.com/Pocketsflow/pocketsflow-sdk/tree/main/examples/ai-credits-nex
 5. Spend credits in my paid feature and answer 402 when the balance is too low.
 Use my existing database and auth. Stay in test mode.
 ```
+
+## Plugin
+
+Claude Code: `/plugin marketplace add Pocketsflow/pocketsflow-sdk` then `/plugin install pocketsflow@pocketsflow` adds the `add-payments` skill and the Pocketsflow MCP server.

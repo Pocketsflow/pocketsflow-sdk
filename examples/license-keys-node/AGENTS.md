@@ -21,3 +21,7 @@ https://github.com/Pocketsflow/pocketsflow-sdk/tree/main/examples/license-keys-n
 4. A "Sign out of this device" action that calls POST /licenses/deactivate.
 No API key in the app. Base URL https://api.pocketsflow.com.
 ```
+
+## Plugin
+
+Claude Code: `/plugin marketplace add Pocketsflow/pocketsflow-sdk` then `/plugin install pocketsflow@pocketsflow` adds the `add-payments` skill and the Pocketsflow MCP server.
