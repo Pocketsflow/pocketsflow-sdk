@@ -1,0 +1,17 @@
+{
+  "name": "pocketsflow",
+  "owner": {
+    "name": "Pocketsflow",
+    "email": "chain@pocketsflow.com"
+  },
+  "metadata": {
+    "description": "Add payments to any app with Pocketsflow, the merchant of record that handles tax, VAT and fraud worldwide."
+  },
+  "plugins": [
+    {
+      "name": "pocketsflow",
+      "source": "plugins/pocketsflow",
+      "description": "Add payments to your app: checkout, subscriptions, credit packs and license keys, with tax and VAT handled."
+    }
+  ]
+}

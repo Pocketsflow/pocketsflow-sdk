@@ -26,3 +26,7 @@ https://github.com/Pocketsflow/pocketsflow-sdk/tree/main/examples/saas-subscript
 5. Gate my paid features on that row's active flag and show a "Manage billing" link to portalUrl.
 Use my existing database and auth. Stay in test mode.
 ```
+
+## Plugin
+
+Claude Code: `/plugin marketplace add Pocketsflow/pocketsflow-sdk` then `/plugin install pocketsflow@pocketsflow` adds the `add-payments` skill and the Pocketsflow MCP server.

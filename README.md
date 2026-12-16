@@ -22,6 +22,20 @@ npx pocketsflow webhook https://your-app.com   # when you deploy
 
 Guide: https://docs.pocketsflow.com/developers/cli
 
+## Claude Code and Cursor plugin
+
+Ask your coding agent to "add payments" and it wires Pocketsflow in for you
+(checkout, subscriptions, credits or license keys, signed webhooks), with our
+MCP server connected:
+
+```text
+/plugin marketplace add Pocketsflow/pocketsflow-sdk
+/plugin install pocketsflow@pocketsflow
+```
+
+Cursor: install **Pocketsflow** from the plugin marketplace. Details:
+[`plugins/pocketsflow`](./plugins/pocketsflow).
+
 ## Installation
 
 ```bash
