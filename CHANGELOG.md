@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.26.1
+
+### Changed
+
+- `OrderPaymentFee.key` adds `currency_conversion` (the 1% charged when the
+  buyer's card is in another currency than the one charged; it used to be
+  folded into `dispute_prevention`) and `dispute` (a dispute or dispute
+  alert fee charged after the sale), matching the API.
+
 ## 3.26.0
 
 ### Added
