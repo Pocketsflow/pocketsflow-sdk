@@ -550,7 +550,14 @@ export interface OrderJourney {
 
 /** One itemised fee on an order's payment. */
 export interface OrderPaymentFee {
-  key: 'pocketsflow' | 'processing' | 'tax_handling' | 'dispute_prevention' | 'affiliate';
+  key:
+    | 'pocketsflow'
+    | 'processing'
+    | 'tax_handling'
+    | 'currency_conversion'
+    | 'dispute_prevention'
+    | 'dispute'
+    | 'affiliate';
   name: string;
   amount: number;
   currency?: string | null;
