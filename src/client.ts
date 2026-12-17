@@ -4286,7 +4286,8 @@ class EnterpriseAuditResource {
 
 /**
  * Pocketsflow Enterprise, webhooks: signed events to your servers
- * (`subaccount.created`, `sale.paid`, `sale.refunded`, `withdrawal.requested`,
+ * (`subaccount.created`, `subaccount.verification_refused`, `sale.paid`,
+ * `sale.refunded`, `withdrawal.requested`,
  * `withdrawal.paid`, `withdrawal.failed`, `withdrawal.rejected`). Verify each
  * delivery's `X-Pocketsflow-Signature-V2` with `verifyWebhookSignature`.
  */
