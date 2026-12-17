@@ -7288,6 +7288,44 @@ export interface ListEnterpriseSubAccountsParams extends EnterprisePageParams {
   filter?: EnterpriseSubAccountFilter;
 }
 
+/** The part of an ID check an issue is about. */
+export type EnterpriseVerificationIssueCode =
+  | 'document_front'
+  | 'document_back'
+  | 'selfie'
+  | 'id_document'
+  | 'name'
+  | 'date_of_birth'
+  | 'address'
+  | 'phone'
+  | 'tax_id'
+  | 'liveness'
+  | 'other';
+
+/** Why an ID check part was refused. */
+export type EnterpriseVerificationIssueReason =
+  | 'document_expired'
+  | 'document_not_original'
+  | 'document_unreadable'
+  | 'document_type_not_supported'
+  | 'selfie_mismatch'
+  | 'selfie_unusable'
+  | 'id_number_mismatch'
+  | 'details_mismatch'
+  | 'under_age'
+  | 'country_not_supported'
+  | 'identity_not_confirmed'
+  | 'other';
+
+/**
+ * One refused (or still missing) part of a seller's ID check, in codes you
+ * can word yourself. `reason` is set on refusals.
+ */
+export interface EnterpriseVerificationIssue {
+  code: EnterpriseVerificationIssueCode;
+  reason?: EnterpriseVerificationIssueReason;
+}
+
 /** A seller (sub-account) of your white-label workspace. */
 export interface EnterpriseSubAccount {
   userId: string;
@@ -7319,6 +7357,11 @@ export interface EnterpriseSubAccount {
   partnerAccountId: string | null;
   /** The seller's sandbox payments-partner account id, when they have one. */
   partnerSandboxAccountId: string | null;
+  /**
+   * Why the ID check was refused, when `verification` is `rejected` (as last
+   * read); `[]` otherwise.
+   */
+  verificationIssues?: EnterpriseVerificationIssue[];
 }
 
 /** A seller's withdrawal setting (`enterprise.subaccounts.setWithdrawalApproval()`). */
@@ -7558,6 +7601,13 @@ export interface EnterpriseSubAccountDetail {
     canSell: boolean;
     payoutsHeld: boolean;
     verification: EnterpriseVerification;
+    /**
+     * `refused`: the ID check was declined and `verificationIssues` says why.
+     * `needs_more`: it waits on the seller and `verificationIssues` lists
+     * what is missing. `null` otherwise. Read live.
+     */
+    verificationIssuesKind?: 'refused' | 'needs_more' | null;
+    verificationIssues?: EnterpriseVerificationIssue[];
   };
   stats: {
     volumeUsd: number;
@@ -7840,6 +7890,7 @@ export interface EnterpriseSignIn {
 /** An event Enterprise webhooks send. `*` subscribes to all. */
 export type EnterpriseWebhookEvent =
   | 'subaccount.created'
+  | 'subaccount.verification_refused'
   | 'sale.paid'
   | 'sale.refunded'
   | 'withdrawal.requested'

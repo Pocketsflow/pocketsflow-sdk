@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.27.0
+
+### Added
+
+- Enterprise ID check issues: `EnterpriseSubAccount.verificationIssues` (why
+  a refused seller's ID check was declined, as last read) and
+  `EnterpriseSubAccountDetail.profile.verificationIssues` +
+  `verificationIssuesKind` (`refused` or `needs_more`, read live), typed as
+  `EnterpriseVerificationIssue` (`code` + `reason`).
+- Enterprise webhook event `subaccount.verification_refused`, sent once per
+  new set of refusal reasons, with the sub-account and `verificationIssues`.
+
 ## 3.26.1
 
 ### Changed
