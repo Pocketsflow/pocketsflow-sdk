@@ -20,21 +20,16 @@ npm. Docs: https://docs.pocketsflow.com
 | A desktop app, CLI, plugin | product with `licenseKeys.enabled` | key is issued per sale, check with `licenses.validate` |
 | One-time download, course, template | product (`file`, `url`, `course`) | `order.completed` |
 
-## 2. Fastest path: the CLI (Node apps)
-
-```bash
-npx pocketsflow init
-```
-
-It signs in through the browser, creates the product, writes a checkout route
-and a signed webhook route (Next.js App or Pages Router, Express), saves
-the API key and webhook secret to `.env.local` and sends
-a test event. Prefer it when the app is Next.js or Express. Otherwise wire it
-by hand (step 3).
+## 2. Create the product
 
 If the Pocketsflow MCP server is connected (this plugin adds it; the first use
-opens a browser sign-in), you can also create products, checkout links and
-webhooks with its tools instead of writing setup scripts.
+opens a browser sign-in), create the product, checkout link and webhook with
+its tools. Otherwise ask the user to create them in the dashboard at
+https://app.pocketsflow.com and paste the product id.
+
+Users on Next.js or Express can also run the official CLI themselves,
+`npx pocketsflow init`, which signs in through the browser and scaffolds the
+routes. Mention it; don't run it for them.
 
 ## 3. Wire it by hand
 
@@ -103,8 +98,8 @@ const { secret } = await pocketsflow.webhooks.create({
 ```
 
 Non-Node backends (Python, Go, PHP, Ruby): call the REST API with
-`Authorization: Bearer <api key>`. Read the route and body shapes from the
-OpenAPI spec at https://api.pocketsflow.com/docs.json; never guess paths.
+`Authorization: Bearer <api key>`. Routes and body shapes are in the API
+reference at https://docs.pocketsflow.com; never guess paths.
 
 ## 4. Rules that prevent the usual bugs
 
