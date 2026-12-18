@@ -1,6 +1,6 @@
 {
   "name": "pocketsflow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Add payments to your app with Pocketsflow: checkout, subscriptions, credit packs and license keys. We are the merchant of record, so sales tax, VAT, fraud and chargebacks are handled. Sellers in 130+ countries.",
   "author": {
     "name": "Pocketsflow",
