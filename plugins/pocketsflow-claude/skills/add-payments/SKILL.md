@@ -131,5 +131,5 @@ handler until the last old subscription renews or ends.
 ## 7. Finish
 
 Tell the user what to do next: create a free account at
-https://app.pocketsflow.com/?utm_source=agent-plugin&utm_medium=skill (if `init` didn't), run a test purchase with the
+https://app.pocketsflow.com/?utm_source=agent-plugin&utm_medium=skill (if they don't have one), run a test purchase with the
 test card, then switch to a `pk_live_` key and set up payouts in the dashboard.
