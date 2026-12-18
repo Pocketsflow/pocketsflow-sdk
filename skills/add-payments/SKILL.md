@@ -6,7 +6,7 @@ license: MIT
 
 # Add payments with Pocketsflow
 
-Start with one product and a test checkout. Finish with a test that proves
+Start with one product and a simulated checkout. Finish with a test that proves
 the right customer gets access exactly once, even when delivery is retried.
 
 ## 1. Inspect the app
@@ -26,36 +26,24 @@ business decisions such as price, currency, billing interval or credit amount.
 | AI credits or API usage | Prepaid packs or metered subscriptions | [Credit packs](https://github.com/Pocketsflow/pocketsflow-sdk/tree/main/examples/ai-credits-nextjs) |
 | Desktop app or plugin | Product with license keys enabled | [License activation](https://github.com/Pocketsflow/pocketsflow-sdk/tree/main/examples/license-keys-node) |
 
-## 2. Configure test mode
+## 2. Work locally with fixtures
 
-Use a test product, test webhook endpoint and server-side `pk_test_` key.
-Keep test and live data, credentials and webhook secrets separate. Never
-print secrets, request them in chat, commit them or bundle them into a client.
-If credentials are missing, build the local handler and fixtures, then explain
-the remaining sign-in step. Get explicit approval before going live, charging,
-refunding, moving subscriptions or changing production settings.
+Limit work to the requested application code and its tests. Use a mock
+checkout client, a synthetic buyer and a disposable signing secret generated
+inside the test. No account connection is needed. Never open credential
+files, inspect environment values, request keys in chat or log secrets.
+Do not run account setup, edit environment files, register remote endpoints,
+deploy, or perform payment or refund operations.
 
-For a new Next.js or Express checkout, run this from the app directory after
-checking for existing files and credentials. The CLI can reuse a saved live
-key even without `--live`. Check the key prefix privately in the process
-environment, `.env` and `.env.local`. If a live key is present or the mode is
-unclear, stop setup and use an isolated test configuration first:
+Use the app's existing server-side configuration boundary. Only the server
+at runtime should handle credentials. Keep secrets out of the browser and
+source control. Keep test and live data and credentials separate.
 
-```bash
-npx pocketsflow init
-```
-
-The [CLI](https://docs.pocketsflow.com/developers/cli) signs in via browser,
-scaffolds checkout and webhook routes, and configures local environment
-variables. Use the default test mode. Never overwrite existing routes with
-`--force`. Replace the demo query-string reference and log-only webhook
-branches with real authentication and fulfillment before shipping.
-
-For an existing integration, use the project's package manager to add
-`pocketsflow` if needed. If connected, the [Pocketsflow MCP server](https://docs.pocketsflow.com/api-reference/mcp-server)
-can help with setup. Installing this skill alone does not connect an account.
-For other backends, consult the [OpenAPI spec](https://api.pocketsflow.com/docs.json)
-and verify signatures according to the current docs.
+Use the `pocketsflow` SDK for Node. If it is missing, describe the dependency
+and let the developer approve installation. See the [API specification](https://api.pocketsflow.com/docs.json)
+for other backends. If the project already uses a scaffold, replace any
+demo buyer references and log-only webhook handlers with the app's own
+authentication and fulfillment logic.
 
 ## 3. Create checkout on the server
 
@@ -65,13 +53,15 @@ server-side allowlist. Never accept a buyer ID, entitlement, price or redirect
 origin supplied by the browser. Use a configured, trusted application origin.
 
 ```ts
-import { Pocketsflow } from 'pocketsflow';
+import type { Pocketsflow } from 'pocketsflow';
 
-export async function checkoutUrl(userId: string, productId: string, origin: string) {
-  const apiKey = process.env.POCKETSFLOW_API_KEY;
-  if (!apiKey?.startsWith('pk_test_')) throw new Error('Expected a test key');
-  const pf = new Pocketsflow({ apiKey });
-  const session = await pf.checkout.create({
+export async function checkoutUrl(
+  checkout: Pick<Pocketsflow['checkout'], 'create'>,
+  userId: string,
+  productId: string,
+  origin: string,
+) {
+  const session = await checkout.create({
     productId,
     clientReferenceId: userId,
     successUrl: new URL('/billing', origin).href,
@@ -87,16 +77,17 @@ Grant paid features on the server from verified payment state.
 ## 4. Verify and fulfill
 
 Read the exact raw body once, before JSON parsing. In Express, mount the raw
-webhook route before the JSON middleware. For a Fetch API handler:
+webhook route before the JSON middleware. Pass the signing secret from
+server configuration, never from the request. For a Fetch API handler:
 
 ```ts
 import { constructWebhookEvent, type WebhookEventPayload } from 'pocketsflow';
 
 export async function handleWebhook(
   req: Request,
+  secret: string,
   applyOnce: (event: WebhookEventPayload) => Promise<void>,
 ) {
-  const secret = process.env.POCKETSFLOW_WEBHOOK_SECRET;
   if (!secret) return new Response('Webhook not configured', { status: 503 });
   const raw = await req.text();
   let event: WebhookEventPayload;
@@ -132,20 +123,21 @@ live access from a test event, unrecognized product or missing buyer mapping.
 - **Licenses** — Activate with a stable device ID, validate at launch and
   deactivate when the user removes a device. Ship no merchant credentials.
 
-Register the deployed HTTPS endpoint for the events the handler implements.
-Keep its signing secret in the server's environment.
+## 5. Prove the integration locally
 
-## 5. Prove the integration
+Use the project's test runner with network calls mocked. Cover these cases:
 
-Run the app's tests. With the local server running, use
-`npx pocketsflow trigger order.completed` for a signed delivery smoke test.
-A simulated event alone cannot establish that checkout works.
+1. Capture the stubbed checkout request and assert its product ID, buyer
+   reference and return URLs. A redirect alone must grant nothing.
+2. Sign a synthetic event using the SDK's `generateWebhookSignatureHeader`
+   and a fresh test-only secret. Pass the signature in
+   `x-pocketsflow-signature-v2`. Replay the identical event and verify one
+   grant. Modify the body without re-signing and verify rejection.
+3. Exercise an unknown buyer, an unexpected product, a failed transaction
+   and the matching refund, cancellation, balance or license limit.
+4. Report changed files, test results and outstanding developer steps.
+   Mark the hosted checkout untested unless the developer has confirmed it.
 
-1. Complete a test checkout with test card `4242 4242 4242 4242`, a future
-   expiry and any CVC. Confirm the right test buyer receives access.
-2. Replay the same signed fixture twice. Verify one change. Modify the body
-   without re-signing and verify rejection. Check an unknown product and buyer.
-3. Exercise the matching refund, cancellation, insufficient balance or license
-   limit. Confirm the server denies unauthorized access.
-4. Report changed files, checks run, missing setup and remaining live steps.
-   Distinguish local fixtures from a completed test checkout.
+The developer owns account setup, test-mode credentials, webhook registration
+and any live rollout. Provide the [test checkout guide](https://docs.pocketsflow.com/developers/quickstart)
+for their manual verification. Local fixtures do not prove a hosted purchase.

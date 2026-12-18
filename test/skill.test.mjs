@@ -15,3 +15,8 @@ test('the documented install command targets the public skill', () => {
   assert.equal(name, 'add-payments');
   assert.ok(read('README.md').includes('npx skills add Pocketsflow/pocketsflow-sdk --skill ' + name));
 });
+
+test('the standalone walkthrough keeps account setup outside the agent workflow', () => {
+  assert.doesNotMatch(skill, /\bprocess\.env\b|\x60\.env\b|npx pocketsflow (init|webhook|trigger)\b/);
+  assert.match(skill, /Never open credential\s+files/);
+});
