@@ -24,8 +24,8 @@ Guide: https://docs.pocketsflow.com/developers/cli
 
 ## Add payments with your coding agent
 
-Install the [Pocketsflow skill](./skills/add-payments/SKILL.md) in your app
-with the [skills CLI](https://skills.sh/docs/cli):
+[View the skill on Skills.sh](https://skills.sh/pocketsflow/pocketsflow-sdk/add-payments)
+or [review the instructions](./skills/add-payments/SKILL.md). Install in your app:
 
 ```bash
 npx skills add Pocketsflow/pocketsflow-sdk --skill add-payments
