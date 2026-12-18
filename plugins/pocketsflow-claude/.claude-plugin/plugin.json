@@ -21,5 +21,7 @@
     "paywall"
   ],
   "privacyPolicyUrl": "https://www.pocketsflow.com/privacy",
-  "termsOfServiceUrl": "https://www.pocketsflow.com/terms"
+  "termsOfServiceUrl": "https://www.pocketsflow.com/terms",
+  "icon": ".claude-plugin/icon.png",
+  "supportUrl": "https://www.pocketsflow.com/support"
 }
