@@ -28,7 +28,7 @@ npx pocketsflow init
 
 It signs in through the browser, creates the product, writes a checkout route
 and a signed webhook route (Next.js App or Pages Router, Express), saves
-`POCKETSFLOW_API_KEY` and `POCKETSFLOW_WEBHOOK_SECRET` to `.env.local` and sends
+the API key and webhook secret to `.env.local` and sends
 a test event. Prefer it when the app is Next.js or Express. Otherwise wire it
 by hand (step 3).
 
@@ -46,7 +46,8 @@ Server only, never in the browser:
 
 ```ts
 import { Pocketsflow } from 'pocketsflow';
-export const pocketsflow = new Pocketsflow({ apiKey: process.env.POCKETSFLOW_API_KEY! });
+// YOUR_API_KEY: the app's own server-side env var, never hard-coded
+export const pocketsflow = new Pocketsflow({ apiKey: YOUR_API_KEY });
 ```
 
 **Checkout route** (server): create a session for the signed-in user and redirect.
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
   const raw = await req.text(); // exact bytes, never JSON-parse first
   let event;
   try {
-    event = constructWebhookEvent(raw, req.headers, process.env.POCKETSFLOW_WEBHOOK_SECRET!);
+    event = constructWebhookEvent(raw, req.headers, YOUR_WEBHOOK_SECRET); // server-side env var
   } catch {
     return new Response('Bad signature', { status: 400 });
   }
