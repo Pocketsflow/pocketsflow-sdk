@@ -1,0 +1,17 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const skill = read('skills/add-payments/SKILL.md');
+
+test('the public skill and self-contained plugin ship the same instructions', () => {
+  // Plugin marketplaces can copy just plugins/pocketsflow, so keep a real file there.
+  assert.equal(read('plugins/pocketsflow/skills/add-payments/SKILL.md'), skill);
+});
+
+test('the documented install command targets the public skill', () => {
+  const name = skill.match(/^---\r?\nname: ([a-z0-9-]+)\r?\ndescription: .+\r?\n/)?.[1];
+  assert.equal(name, 'add-payments');
+  assert.ok(read('README.md').includes('npx skills add Pocketsflow/pocketsflow-sdk --skill ' + name));
+});

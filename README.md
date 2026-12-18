@@ -22,6 +22,24 @@ npx pocketsflow webhook https://your-app.com   # when you deploy
 
 Guide: https://docs.pocketsflow.com/developers/cli
 
+## Add payments with your coding agent
+
+Install the [Pocketsflow skill](./skills/add-payments/SKILL.md) in your app
+with the [skills CLI](https://skills.sh/docs/cli):
+
+```bash
+npx skills add Pocketsflow/pocketsflow-sdk --skill add-payments
+```
+
+Choose your agent, then try this prompt in Codex, Claude Code or Cursor:
+
+> Add Pocketsflow checkout for 500 credits at $9.99 in test mode. Use my
+> existing authentication and database. Verify the signed webhook and
+> prove that replaying the same order grants credits only once.
+
+The standalone skill provides instructions. For account tools through MCP,
+use the plugin below. The plugin already includes the same skill.
+
 ## Claude Code and Cursor plugin
 
 Ask your coding agent to "add payments" and it wires Pocketsflow in for you
