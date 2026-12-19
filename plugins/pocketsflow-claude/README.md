@@ -10,10 +10,11 @@ What's inside:
 - **Skill `add-payments`**: picks the right model for your app (plans,
   credits, license keys, one-time), writes the checkout route and the webhook
   route, and avoids the usual billing bugs.
-- **Pocketsflow MCP server** (`https://www.pocketsflow.com/mcp`): Claude can
-  create products, checkout links and webhooks on your account. The first use
-  opens a browser sign-in (OAuth). The plugin never reads API keys from your
-  machine.
+
+The plugin is a skill only: it adds no server and runs nothing on your
+machine. If you already use the Pocketsflow connector in Claude, the skill
+uses it to create products and checkout links; otherwise it uses the
+`pocketsflow` SDK and the dashboard.
 
 ## Install
 

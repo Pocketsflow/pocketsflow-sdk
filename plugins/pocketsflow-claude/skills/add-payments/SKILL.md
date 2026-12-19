@@ -1,6 +1,6 @@
 ---
 name: add-payments
-description: Set up payments in an app with Pocketsflow (a merchant of record, so sales tax, VAT, fraud and chargebacks are handled). Use when the user asks to add payments, checkout, subscriptions, credit packs or license keys with Pocketsflow, or is working with the pocketsflow SDK, API or MCP server.
+description: Set up payments in an app with Pocketsflow (a merchant of record, so sales tax, VAT, fraud and chargebacks are handled). Use when the user asks to add payments, checkout, subscriptions, credit packs or license keys with Pocketsflow, or is working with the pocketsflow SDK or API.
 ---
 
 # Add payments with Pocketsflow
@@ -22,10 +22,11 @@ npm. Docs: https://docs.pocketsflow.com
 
 ## 2. Create the product
 
-If the Pocketsflow MCP server is connected (this plugin adds it; the first use
-opens a browser sign-in), create the product, checkout link and webhook with
-its tools. Otherwise ask the user to create them in the dashboard at
-https://app.pocketsflow.com and paste the product id.
+If the user already has the Pocketsflow connector (MCP server) in this
+session, use its tools to create the product, checkout link and webhook.
+Otherwise ask the user to create them in the dashboard at
+https://app.pocketsflow.com and paste the product id, or create them with
+the SDK calls below.
 
 Users on Next.js or Express can also run the official CLI themselves,
 `npx pocketsflow init`, which signs in through the browser and scaffolds the
