@@ -10,10 +10,10 @@
   "plugins": [
     {
       "name": "pocketsflow",
-      "source": "./plugins/pocketsflow",
-      "description": "Add payments to your app: checkout, subscriptions, credit packs and license keys, with tax and VAT handled. Connects the Pocketsflow MCP server.",
+      "source": "./plugins/pocketsflow-claude",
+      "description": "Add payments to your app: checkout, subscriptions, credit packs and license keys, with tax and VAT handled.",
       "category": "payments",
-      "keywords": ["payments", "checkout", "subscriptions", "credits", "license-keys", "merchant-of-record", "stripe-alternative", "lemon-squeezy-alternative"]
+      "keywords": ["payments", "checkout", "subscriptions", "credits", "license-keys", "merchant-of-record", "billing", "paywall"]
     }
   ]
 }
