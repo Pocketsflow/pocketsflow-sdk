@@ -10,6 +10,8 @@ export interface PaymentState {
   productId: string;
   buyer: string | null;
   active: boolean;
+  /** Latest signed subscription status while waiting for a buyer reference. */
+  pendingActive?: boolean;
   credits: number;
   /** A full refund or subscription deletion cannot be undone by late delivery. */
   final: boolean;
@@ -90,17 +92,23 @@ function changeFor(e: Event, config: PaymentOptions): PaymentChange | null {
       if (current) {
         if (current.final || current.eventId === e.id || current.productId !== productId) return null;
         if (!final) {
-          if (!subscription || (ref && current.buyer !== ref)) return null;
+          if (!subscription || (ref && current.buyer && current.buyer !== ref)) return null;
           // Prefer revocation when events have the same second-resolution timestamp.
-          if (current.created > e.created || (current.created === e.created && active)) return null;
+          if (current.created > e.created || (current.created === e.created && active)) {
+            // A delayed creation can supply the buyer, never a stale entitlement.
+            if (current.buyer || !ref) return null;
+            const { pendingActive, ...latest } = current;
+            return { ...latest, buyer: ref, active: pendingActive === true };
+          }
         }
       }
       const buyer = current?.buyer ?? (final ? null : ref);
-      if (!buyer && !final) return null;
+
       return {
         buyer,
         productId,
-        active,
+        active: !!buyer && active,
+        ...(!buyer && !final ? { pendingActive: active } : {}),
         final,
         eventId: e.id,
         created: e.created,

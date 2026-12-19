@@ -169,3 +169,29 @@ test('Node middleware preserves raw bodies and disagrees with modified signature
   assert.equal((await fetch(url, { headers, method: 'POST', body: raw })).status, 204);
   assert.equal(writes.length, 1);
 });
+
+test('updates before buyer mapping preserve the latest status without granting anonymous access', async () => {
+  for (const active of [false, true]) {
+    const { send, states } = fixture({ model: 'subscription' });
+    const update = {
+      ...subscription,
+      id: 'evt_newer',
+      type: 'customer.subscription.updated',
+      clientReferenceId: null,
+      created: 110,
+      subscriptionCustomer: { active },
+    };
+    await send(update);
+    const current = () => states.get('subscription:sub');
+    assert.equal(current().buyer, null);
+    assert.equal(current().active, false);
+    await send({ ...subscription, subscriptionCustomer: { active: !active } });
+    assert.equal(current().buyer, 'authenticated');
+    assert.equal(current().created, 110);
+    assert.equal(current().active, active);
+    await send(update);
+    assert.equal(current().active, active);
+    await send({ ...update, id: 'evt_latest', created: 120, subscriptionCustomer: { active: !active } });
+    assert.equal(current().active, !active);
+  }
+});
