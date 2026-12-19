@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.28.0
+
+### Added
+
+- `pocketsflow setup` and `init --agent` generate local payment integrations
+  for Next.js, Express and Node. Includes an offline preview, signed simulation,
+  dry runs, machine-readable plans and conflict checks.
+- SDK helpers `createPaymentHandlers`, `servePaymentRoute` and `PAYMENT_PATHS`
+  for server-authenticated checkout, signed webhooks and order or subscription
+  state transitions. Optional Clerk and PostgreSQL adapters.
+- `pocketsflow connect --product <id>` links an existing test offer through
+  interactive browser sign-in after the developer reviews the scaffold.
+
+### Changed
+
+- Bare non-interactive `init` now runs local setup. The interactive wizard and
+  explicit account options remain available. Review existing automation before
+  switching to `init --yes`, which can publish products.
+- Webhook registration includes subscription pause and resume events. The CLI
+  no longer prints the signing secret to the terminal.
+
 ## 3.27.0
 
 ### Added
