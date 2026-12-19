@@ -13,8 +13,8 @@ What's inside:
 
 The plugin is a skill only: it adds no server and runs nothing on your
 machine. If you already use the Pocketsflow connector in Claude, the skill
-uses it to create products and checkout links; otherwise it uses the
-`pocketsflow` SDK and the dashboard.
+uses it to create products and checkout links; otherwise it writes
+plain `fetch` calls and the dashboard does the rest. No package to install.
 
 ## Install
 
