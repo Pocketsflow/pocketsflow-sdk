@@ -20,3 +20,9 @@ test('the standalone walkthrough keeps account setup outside the agent workflow'
   assert.doesNotMatch(skill, /\bprocess\.env\b|\x60\.env\b|npx pocketsflow (init|webhook|trigger)\b/);
   assert.match(skill, /Never open credential\s+files/);
 });
+
+test('the agent uses only local setup with a reviewable plan', () => {
+  assert.match(skill, /pocketsflow setup --dry-run --json/);
+  assert.match(skill, /pocketsflow setup --json/);
+  assert.doesNotMatch(skill, /pocketsflow (?:connect|init|webhook|trigger)\b|--alongside/);
+});

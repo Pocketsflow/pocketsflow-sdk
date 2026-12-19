@@ -804,3 +804,6 @@ export {
   UPGRADE_URL,
   WEBHOOK_EVENTS,
 } from './types';
+
+export { createPaymentHandlers, servePaymentRoute, PAYMENT_PATHS } from './payments';
+export type { PaymentOptions, PaymentChange, PaymentState, PaymentModel } from './payments';

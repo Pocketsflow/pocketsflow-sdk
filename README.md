@@ -2,9 +2,95 @@
 
 Official Node.js/TypeScript SDK for the [Pocketsflow](https://pocketsflow.com) API.
 
-## One-command setup
+## Zero-config setup for coding agents
 
-In your app's folder:
+Run this in a Node app with a package.json, using Node 18 or newer.
+
+```bash
+npx pocketsflow setup
+```
+
+Open `pocketsflow/preview.html` to try the offline flow. Setup detects the
+framework, package manager, TypeScript, common auth and database packages,
+then writes pricing, checkout and webhook handlers. It tests a simulated
+purchase locally with the SDK. No sign-in, API calls, environment file access,
+dependency installation or project scripts. The first npx invocation may
+download the CLI from npm.
+
+For a reproducible agent run, inspect the plan first and use the same options
+when applying it.
+
+```bash
+npx pocketsflow setup --credits 500 --price 9.99 --dry-run --json
+npx pocketsflow setup --credits 500 --price 9.99 --json
+```
+
+Choose one offer per app. The default is a one-time purchase. Use
+`--model subscription --name Pro --price 19` for a monthly example, or
+`--credits 500` for a prepaid pack. Prices are illustrative USD amounts.
+Hosted checkout always uses the server-selected product or subscription
+offer. Confirm real prices, currency, interval and fulfillment with the owner.
+
+| Stack | Generated integration |
+| --- | --- |
+| Next.js App Router | Node route handlers in app/ or src/app/, Clerk session adapter when @clerk/nextjs is present |
+| Next.js Pages Router | API handlers with the body parser disabled, including src/pages/ |
+| Express | Mount the generated pocketsflowRouter before express.json() |
+| Other Node or frontend-only project | Standalone Node HTTP handler to mount on a server. Keep it out of the browser bundle. |
+| PostgreSQL with pg | Reviewable schema and transactional event and grant store, with separate test and live scopes |
+
+The stable paths are `GET /api/pocketsflow/pricing`,
+`POST /api/pocketsflow/checkout` and `POST /api/pocketsflow/webhook`.
+Check `pocketsflow/README.md` for project-specific steps. For example, Express
+can use `app.use(pocketsflowRouter)` and Node can use
+`http.createServer(pocketsflowRouter)`. The generated code is yours to edit.
+
+### Agent contract
+
+- `setup --json` returns one JSON object with schemaVersion 1, detected stack,
+  offer, file actions, checks and remaining steps on success. Exit 0 means
+  planned or scaffolded, 1 means invalid input or failure, 2 means blocked.
+  Local results always report `hostedCheckoutTested: false`.
+- Rerunning the same command keeps identical files. Edited files and conflicting
+  routes block writes. Common competing payment dependencies require explicit
+  `--alongside` after review. Dependency detection cannot discover every
+  custom integration. Inspect existing billing before making changes.
+- `init --agent` aliases setup. Bare `init` without a terminal also uses setup.
+  For unattended use, prefer `setup` explicitly. The account wizard with
+  `init --yes` can create published products.
+- Setup runs only the bundled verification script. After approving the app
+  dependency (`pocketsflow@^3.28.0`), repeat it with
+  `node pocketsflow/verify.cjs`. It exercises the SDK with a stub checkout,
+  throwaway signing secret, synthetic events and in-memory state. The HTML
+  preview is illustrative. Test your own app adapters separately.
+
+### From fixture to hosted test
+
+1. Install the SDK in the application. Review the generated server module.
+   Resolve the buyer from server authentication, including billing permissions
+   for a team. Keep webhook access independent of interactive login.
+2. Connect your durable store. In one transaction record the unique event ID,
+   lock the order or membership key, and call `change.transition(current)`.
+   A null result means no change. Persist a returned state and apply the
+   corresponding change once. Validate buyer ownership and use an outbox for
+   external side effects. Keep revocation records even for refunds that arrive
+   first. Use one ledger for credits and separately record atomic spending.
+   Reconcile ambiguous subscription updates against current server state.
+3. A developer can run `npx pocketsflow connect --product <id>` in an
+   interactive terminal to sign in and link an existing **test** product or
+   offer. This saves a test key, local signing secret, product ID and trusted
+   origin in the app's local configuration. It creates no products, subscriptions
+   or remote endpoints. Existing billing settings are left alone.
+4. Verify the origin and server configuration, apply the reviewed schema if
+   using pg, and only then enable `ready` in the generated payments module.
+   Routes return 503 until configured. Exercise a hosted test checkout and
+   register a test endpoint with its own signing secret. Verify entitlement,
+   retry and reversal in the app. A successful redirect grants nothing.
+   Keep live credentials and data separate. [Test checkout guide](https://docs.pocketsflow.com/developers/quickstart)
+
+## Interactive account wizard
+
+For the existing account-first workflow, run this in a terminal.
 
 ```bash
 npx pocketsflow init
@@ -12,7 +98,7 @@ npx pocketsflow init
 
 It signs you in through the browser, creates your product, writes a checkout
 route and a signed webhook route (Next.js App / Pages Router, Express),
-saves the keys in `.env.local` and sends a test event. Then open
+saves the keys in `.env.local` (Next.js) or `.env` and attempts a test event. Then open
 `http://localhost:3000/api/checkout` and pay with `4242 4242 4242 4242`.
 
 ```bash

@@ -34,6 +34,8 @@ import {
   upsertEnv,
 } from './project';
 import { generate } from './templates';
+import { setup } from './setup';
+import { connect } from './connect';
 import {
   Cancelled,
   type Choice,
@@ -55,11 +57,11 @@ type Flags = Record<string, string | boolean>;
 const DEFAULT_API_URL = 'https://api.pocketsflow.com';
 const KEY_PATTERN = /^pk_(test|live)_[A-Za-z0-9]+$/;
 /** Flags that never take a value, so `--yes order.completed` keeps the event. */
-const BOOLEAN_FLAGS = new Set(['yes', 'live', 'force', 'help', 'version', 'install']);
+const BOOLEAN_FLAGS = new Set(['yes', 'live', 'force', 'help', 'version', 'install', 'agent', 'dry-run', 'json', 'alongside']);
 
 function parseArgs(argv: string[]): { command: string; positional: string[]; flags: Flags } {
   const positional: string[] = [];
-  const flags: Flags = {};
+  const flags: Flags = Object.create(null);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '-h') flags.help = true;
@@ -107,9 +109,21 @@ const HELP = `
   ${c.bold('pocketsflow')} ${c.dim('· Pocketsflow CLI')}
 
   ${c.bold('Usage')}
-    npx pocketsflow init              Set up payments in this app
+    npx pocketsflow setup             Offline agent setup, no key or account
+    npx pocketsflow init --agent      Alias for setup
+    npx pocketsflow connect --product <id>   Developer sign-in for an existing test product
+    npx pocketsflow init              Interactive account and product wizard
     npx pocketsflow trigger [event]   Send a signed test event to your webhook route
     npx pocketsflow webhook <url>     Register your deployed app's webhook
+
+  ${c.bold('setup options')}
+    --model <once|subscription|credits>     Default: once
+    --credits <count>     Whole credits per purchase (default: 500 for credits)
+    --name <name>         Display name (default: Pro or Credit pack)
+    --price <amount>      Preview only, USD (monthly for subscriptions)
+    --dry-run             Inspect and simulate without writing
+    --json                Structured report for coding agents
+    --alongside           Allow separate routes beside another payment dependency
 
   ${c.bold('init options')}
     --key <pk_…>          Use this API key instead of signing in
@@ -143,7 +157,15 @@ async function main(): Promise<number> {
     return command || flags.help ? 0 : 1;
   }
   switch (command) {
+    case 'setup':
+      return setup(flags, positional);
+    case 'connect':
+      return connect(flags, positional);
     case 'init':
+      if (['agent', 'json', 'dry-run', 'model', 'credits', 'alongside'].some(key => key in flags) ||
+          (!interactive() && Object.keys(flags).length === 0)) {
+        return setup(flags, positional);
+      }
       return init(flags);
     case 'trigger':
       return trigger(positional[0], flags);
@@ -531,8 +553,7 @@ async function webhook(appUrl: string | undefined, flags: Flags): Promise<number
   upsertEnv(path.join(project.dir, project.envFile), { POCKETSFLOW_WEBHOOK_SECRET: secret }, 'Pocketsflow');
   ok(project.envFile, 'POCKETSFLOW_WEBHOOK_SECRET updated');
   log();
-  log('  Set this on your host too, then redeploy:');
-  log(`    ${c.cyan(`POCKETSFLOW_WEBHOOK_SECRET=${secret}`)}`);
+  info('Copy POCKETSFLOW_WEBHOOK_SECRET from the local configuration to your host’s secret manager, then redeploy.');
   log();
   return 0;
 }
@@ -549,6 +570,7 @@ export { detectProject, upsertEnv, readEnv, isGitIgnored } from './project';
 export { generate } from './templates';
 export { testEventBody, sendTestEvent } from './events';
 export { signInWithBrowser } from './auth';
+export { linkTestProduct } from './connect';
 
 if (require.main === module) {
   const [major] = process.versions.node.split('.').map(Number);

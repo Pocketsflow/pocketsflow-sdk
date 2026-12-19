@@ -45,6 +45,17 @@ for other backends. If the project already uses a scaffold, replace any
 demo buyer references and log-only webhook handlers with the app's own
 authentication and fulfillment logic.
 
+For supported Node projects with the approved Pocketsflow CLI 3.28 or newer,
+use its local `pocketsflow setup --dry-run --json` command to inspect the plan.
+For a monthly plan add `--model subscription`. For a prepaid pack use
+`--credits 500` with the requested quantity. Review detected dependencies
+and paths before using `pocketsflow setup --json` with the same offer flags.
+If blocked, preserve existing billing and explain the conflict. The scaffold
+runs a signed fixture against the SDK. Review the generated server adapters
+and test the actual application as described below. Keep the routes disabled
+until the developer has confirmed the configuration. If the CLI is unavailable,
+implement the handlers directly.
+
 ## 3. Create checkout on the server
 
 Resolve the buyer from the authenticated session. For team purchases, verify
