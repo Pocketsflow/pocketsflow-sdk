@@ -7307,6 +7307,9 @@ export type EnterpriseVerificationIssueReason =
   | 'document_expired'
   | 'document_not_original'
   | 'document_unreadable'
+  /** The front or the back photo is missing. */
+  | 'document_side_missing'
+  /** This ID can't be accepted: ask for a different valid ID. */
   | 'document_type_not_supported'
   | 'selfie_mismatch'
   | 'selfie_unusable'

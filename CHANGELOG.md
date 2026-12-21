@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.28.1
+
+### Added
+
+- `EnterpriseVerificationIssueReason` has `document_side_missing`: the photo of
+  the front or the back of the ID is missing.
+
+### Changed
+
+- `document_type_not_supported` means this ID can't be accepted and the seller
+  should use a different valid ID. It says nothing about their country.
+
 ## 3.28.0
 
 ### Added
