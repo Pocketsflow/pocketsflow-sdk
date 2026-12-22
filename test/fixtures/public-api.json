@@ -2061,6 +2061,41 @@
       "method": "POST",
       "path": "/v1/enterprise/mcp",
       "operationId": "enterpriseMcp"
+    },
+    {
+      "method": "GET",
+      "path": "/marketing-studio",
+      "operationId": "getMarketing"
+    },
+    {
+      "method": "POST",
+      "path": "/marketing-studio/generate",
+      "operationId": "generateMarketingPosts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/marketing-studio/posts/{id}",
+      "operationId": "updateMarketingPost"
+    },
+    {
+      "method": "DELETE",
+      "path": "/marketing-studio/posts/{id}",
+      "operationId": "deleteMarketingPost"
+    },
+    {
+      "method": "GET",
+      "path": "/marketing-studio/media/catalog",
+      "operationId": "listMarketingMediaModels"
+    },
+    {
+      "method": "POST",
+      "path": "/marketing-studio/posts/{id}/media",
+      "operationId": "makeMarketingMedia"
+    },
+    {
+      "method": "GET",
+      "path": "/marketing-studio/posts/{id}/media",
+      "operationId": "getMarketingMedia"
     }
   ],
   "webhookEvents": [

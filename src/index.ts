@@ -787,6 +787,28 @@ export type {
   EnterpriseEarnings,
   ListEnterpriseEarningsParams,
 
+  // Marketing
+  MarketingPlatform,
+  MarketingFormat,
+  MarketingStyle,
+  MarketingAngle,
+  MarketingMediaKind,
+  MarketingSlide,
+  MarketingPostResult,
+  MarketingMediaJob,
+  MarketingPost,
+  MarketingAccount,
+  MarketingTrial,
+  MarketingXPosts,
+  MarketingState,
+  MarketingMediaParams,
+  GenerateMarketingPostsParams,
+  GenerateMarketingPostsResponse,
+  UpdateMarketingPostParams,
+  MarketingMediaModel,
+  MarketingMediaStyle,
+  MarketingMediaCatalog,
+
   MessageResult,
   DeletedResult,
 
