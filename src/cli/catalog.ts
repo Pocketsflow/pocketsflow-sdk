@@ -2,6 +2,8 @@
  * What the new app sells: asked in `create`, or read from flags. It becomes
  * the app's pocketsflow.json, which its pages and its setup script read.
  */
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { type Flags, str } from './config';
 import { money } from './store';
 import { ask, clean, select } from './ui';
@@ -41,6 +43,20 @@ const isPrice = (value: string) => /^\d{1,6}(\.\d{1,2})?$/.test(value.trim()) &&
 const isCount = (value: string, max: number) => /^\d+$/.test(value.trim()) && Number(value) > 0 && Number(value) <= max;
 const priceProblem = (value: string) => (isPrice(value) ? null : 'A price like 19 or 9.99');
 const nameProblem = (value: string) => (!value.trim() ? 'Give it a name' : value.trim().length > 80 ? 'Keep it under 80 letters' : null);
+
+/** An id from pocketsflow.json that fits a test event: a plan for a subscription, something bought once for an order. */
+export function idInCatalog(dir: string, plan: boolean, live: boolean): string | undefined {
+  let products: CatalogProduct[];
+  try {
+    products = (JSON.parse(fs.readFileSync(path.join(dir, 'pocketsflow.json'), 'utf8')) as Catalog).products;
+  } catch {
+    return undefined;
+  }
+  if (!Array.isArray(products)) return undefined;
+  const fits = products.filter((product) => (product.type === 'subscription') === plan);
+  // An app that only sells plans still gets an id it knows.
+  return [...fits, ...products].flatMap((product) => Object.values(product.ids?.[live ? 'live' : 'test'] ?? {}))[0];
+}
 
 /** "my-app" → "My App": the name on the pages. */
 export const displayName = (folder: string): string =>

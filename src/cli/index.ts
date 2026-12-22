@@ -14,6 +14,7 @@ import { Pocketsflow } from '../client';
 import { PocketsflowError } from '../types';
 import { getKey, login, logout, whoami } from './account';
 import { type Flags, KEY_PATTERN, NotSignedIn, checkApiUrl, dashboardUrl, DEFAULT_API_URL, openSession, str } from './config';
+import { idInCatalog } from './catalog';
 import { create } from './create';
 import {
   ENDPOINT_EVENTS,
@@ -478,7 +479,9 @@ async function trigger(eventArg: string | undefined, flags: Flags): Promise<numb
   const port = str(flags.port) ?? String(project.devPort);
   const url = str(flags.url) ?? `http://localhost:${port}${WEBHOOK_PATH}`;
   if (interactive()) intro('pocketsflow trigger');
-  const event = testEventBody(type, { productId: env.POCKETSFLOW_PRODUCT_ID, ref: str(flags.ref) });
+  const live = !!env.POCKETSFLOW_API_KEY?.startsWith('pk_live_');
+  const productId = env.POCKETSFLOW_PRODUCT_ID || idInCatalog(project.dir, type.startsWith('customer.'), live);
+  const event = testEventBody(type, { productId, ref: str(flags.ref) });
   try {
     const result = await sendTestEvent(url, secret, event);
     const good = result.status >= 200 && result.status < 300;

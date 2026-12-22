@@ -19,7 +19,6 @@ export async function migrate(): Promise<void> {
     .addColumn("licenseKey", "text")
     .addColumn("card", "text")
     .addColumn("refunded", "integer", (c) => c.notNull())
-    .addColumn("refundedBy", "text", (c) => c.unique())
     .addColumn("createdAt", "text", (c) => c.notNull())
     .execute();
   await db.schema.createIndex("purchases_user").ifNotExists().on("purchases").column("userId").execute();
@@ -40,6 +39,17 @@ export async function migrate(): Promise<void> {
     .addColumn("createdAt", "text", (c) => c.notNull())
     .execute();
   await db.schema.createIndex("subscriptions_user").ifNotExists().on("subscriptions").column("userId").execute();
+
+  await db.schema
+    .createTable("refunds")
+    .ifNotExists()
+    .addColumn("id", "text", (c) => c.primaryKey())
+    .addColumn("userId", "text", (c) => c.notNull())
+    .addColumn("amount", "integer", (c) => c.notNull())
+    .addColumn("purchase", "text")
+    .addColumn("createdAt", "text", (c) => c.notNull())
+    .execute();
+  await db.schema.createIndex("refunds_user").ifNotExists().on("refunds").column("userId").execute();
 
   await db.schema
     .createTable("credits")

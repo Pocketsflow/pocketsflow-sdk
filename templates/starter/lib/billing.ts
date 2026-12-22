@@ -9,9 +9,12 @@ export async function billingFor(userId: string) {
     db.selectFrom("credits").select("balance").where("userId", "=", userId).executeTakeFirst(),
   ]);
   const subscription = subscriptions.find((s) => s.active === 1);
+  // A plan that can come back: a failed card, or a pause. It gives no access.
+  const stalled = subscription ? undefined : subscriptions.find((s) => ["past_due", "unpaid", "paused"].includes(s.status));
   const owned = purchases.filter((p) => !p.refunded && ["one-time", "license"].includes(findProduct(p.product)?.type ?? ""));
   return {
     subscription,
+    stalled,
     subscriptions,
     purchases,
     credits: wallet?.balance ?? 0,
@@ -59,7 +62,6 @@ export async function recordPurchase(order: {
         licenseKey: order.licenseKey ?? null,
         card: order.card ?? null,
         refunded: 0,
-        refundedBy: null,
         createdAt: new Date().toISOString(),
       })
       .onConflict((oc) => oc.column("id").doNothing())
@@ -71,6 +73,7 @@ export async function recordPurchase(order: {
       .onConflict((oc) => oc.column("userId").doUpdateSet((eb) => ({ balance: eb("credits.balance", "+", credits) })))
       .execute();
   });
+  if (order.product.type === "subscription") await matchRefunds(order.userId);
 }
 
 /** Takes the access or the credits back, once. The balance never goes below 0. */
@@ -93,7 +96,6 @@ export async function refundPurchase(refund: { id: string; userId?: string; prod
           licenseKey: null,
           card: null,
           refunded: 1,
-          refundedBy: null,
           createdAt: new Date().toISOString(),
         })
         .onConflict((oc) => oc.column("id").doNothing())
@@ -116,31 +118,56 @@ export async function refundPurchase(refund: { id: string; userId?: string; prod
   });
 }
 
-/** A refunded charge of a plan comes without its id: it is the newest one of that amount. Each refund event counts once. */
+/** A refunded charge of a plan. The event id makes a repeated webhook change nothing. */
 export async function refundPlanPayment(refund: { event: string; userId: string; amount: number }): Promise<void> {
+  await db
+    .insertInto("refunds")
+    .values({ id: refund.event, userId: refund.userId, amount: Math.round(refund.amount), purchase: null, createdAt: new Date().toISOString() })
+    .onConflict((oc) => oc.column("id").doNothing())
+    .execute();
+  await matchRefunds(refund.userId);
+}
+
+/**
+ * A refund doesn't say which charge it takes back: it is the newest one of that amount.
+ * This runs after a refund and after a charge, so the two can come in any order.
+ */
+async function matchRefunds(userId: string): Promise<void> {
   const plans = catalog.products.filter((p) => p.type === "subscription").map((p) => p.key);
   if (!plans.length) return;
-  for (;;) {
-    const done = await db.selectFrom("purchases").select("id").where("refundedBy", "=", refund.event).executeTakeFirst();
-    if (done) return;
-    const payment = await db
-      .selectFrom("purchases")
-      .select("id")
-      .where("userId", "=", refund.userId)
-      .where("product", "in", plans)
-      .where("amount", "=", Math.round(refund.amount))
-      .where("refunded", "=", 0)
-      .orderBy("createdAt", "desc")
-      .executeTakeFirst();
-    if (!payment) return;
-    // Another refund can take this charge first; then the next one is ours.
-    const taken = await db
-      .updateTable("purchases")
-      .set({ refunded: 1, refundedBy: refund.event })
-      .where("id", "=", payment.id)
-      .where("refunded", "=", 0)
-      .executeTakeFirst();
-    if (Number(taken.numUpdatedRows) === 1) return;
+  // One that waits longer than a day was for a charge from before this app: it must not take the next renewal.
+  const waiting = await db
+    .selectFrom("refunds")
+    .selectAll()
+    .where("userId", "=", userId)
+    .where("purchase", "is", null)
+    .where("createdAt", ">", new Date(Date.now() - 86_400_000).toISOString())
+    .orderBy("createdAt")
+    .execute();
+  for (const refund of waiting) {
+    // Two webhooks at once can want the same charge. Then the loser looks again.
+    let again = true;
+    while (again) {
+      again = await db.transaction().execute(async (tx) => {
+        // Holds this refund, so nobody else matches it in the meantime.
+        const held = await tx.updateTable("refunds").set({ amount: refund.amount }).where("id", "=", refund.id).where("purchase", "is", null).executeTakeFirst();
+        if (Number(held.numUpdatedRows) !== 1) return false;
+        const payment = await tx
+          .selectFrom("purchases")
+          .select("id")
+          .where("userId", "=", userId)
+          .where("product", "in", plans)
+          .where("amount", "=", refund.amount)
+          .where("refunded", "=", 0)
+          .orderBy("createdAt", "desc")
+          .executeTakeFirst();
+        if (!payment) return false;
+        const taken = await tx.updateTable("purchases").set({ refunded: 1 }).where("id", "=", payment.id).where("refunded", "=", 0).executeTakeFirst();
+        if (Number(taken.numUpdatedRows) !== 1) return true;
+        await tx.updateTable("refunds").set({ purchase: payment.id }).where("id", "=", refund.id).execute();
+        return false;
+      });
+    }
   }
 }
 

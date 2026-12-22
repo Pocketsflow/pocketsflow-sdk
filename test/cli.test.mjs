@@ -202,6 +202,18 @@ test('trigger command: signed event to the app, clear failure without a secret',
     assert.equal(got.type, 'order.refunded');
     assert.equal(got.product.id, 'prod_x');
 
+    // An app made with `create` keeps its ids in pocketsflow.json.
+    fs.writeFileSync(path.join(app, '.env.local'), `POCKETSFLOW_WEBHOOK_SECRET=${secret}\n`);
+    const products = [
+      { type: 'subscription', ids: { test: { monthly: 'plan_m' }, live: {} } },
+      { type: 'credits', ids: { test: { once: 'pack' }, live: {} } },
+    ];
+    fs.writeFileSync(path.join(app, 'pocketsflow.json'), JSON.stringify({ products }));
+    await run(['trigger', '--port', port]);
+    assert.equal(got.product.id, 'pack');
+    await run(['trigger', 'customer.subscription.created', '--port', port]);
+    assert.equal(got.subscription.id, 'plan_m');
+
     const noSecret = await run(['trigger'], tempApp({ 'package.json': '{}' }));
     assert.equal(noSecret.code, 1);
     assert.match(noSecret.out, /No POCKETSFLOW_WEBHOOK_SECRET in \.env\. Run npx pocketsflow init first\./);

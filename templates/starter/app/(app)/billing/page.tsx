@@ -22,13 +22,15 @@ const PER = { monthly: "a month", yearly: "a year" } as const;
 const STATUS: Record<string, { text: string; tone: string }> = {
   trialing: { text: "Free trial", tone: "text-good" },
   past_due: { text: "Payment failed", tone: "text-bad" },
+  unpaid: { text: "Payment failed", tone: "text-bad" },
   paused: { text: "Paused", tone: "text-warn" },
 };
 
 export default async function Billing({ searchParams }: PageProps<"/billing">) {
   const user = await requireUser("/billing");
   const { paid: just, problem } = await searchParams;
-  const { subscription, subscriptions, purchases, credits, paid } = await billingFor(user.id);
+  const { subscription: active, stalled, subscriptions, purchases, credits, paid } = await billingFor(user.id);
+  const subscription = active ?? stalled;
 
   // The buyer can be back here a second before the payment is.
   const bought = typeof just === "string" ? findProduct(just) : undefined;
@@ -92,7 +94,7 @@ export default async function Billing({ searchParams }: PageProps<"/billing">) {
               value={plan?.name ?? (paid ? "Lifetime" : "Free")}
               badge={plan && <span className={`badge ${status.tone}`}>{status.text}</span>}
             >
-              {subscription?.status === "past_due" ? "Update your card to keep it" : (price ?? (paid ? "Yours to keep" : "No plan yet"))}
+              {status === STATUS.past_due || status === STATUS.unpaid ? "Update your card in Manage plan" : (price ?? (paid ? "Yours to keep" : "No plan yet"))}
             </Stat>
           )}
           {sellsCredits && (

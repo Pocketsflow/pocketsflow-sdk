@@ -20,8 +20,6 @@ export interface Tables {
     /** Such as "Visa 4242", when they paid by card. */
     card: string | null;
     refunded: number;
-    /** The refund event that took back a charge of a plan, so a repeated one changes nothing. */
-    refundedBy: string | null;
     createdAt: string;
   };
   /** One row per subscriber, kept up to date by the webhook. */
@@ -39,6 +37,17 @@ export interface Tables {
     portalUrl: string | null;
     /** Unix seconds of the last event applied, so a late one never wins. */
     eventAt: number;
+    createdAt: string;
+  };
+  /** Refunds of a plan's charge. They come without the charge's id, and can come before it. */
+  refunds: {
+    /** The webhook event, so a repeated one changes nothing. */
+    id: string;
+    userId: string;
+    /** In cents. */
+    amount: number;
+    /** The payment it took back, once that is here. */
+    purchase: string | null;
     createdAt: string;
   };
   credits: { userId: string; balance: number };

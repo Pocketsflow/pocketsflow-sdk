@@ -31,6 +31,11 @@ const account = await pocketsflow.users.me();
 if (account.currency) catalog.currency = account.currency.toUpperCase();
 
 const appUrl = process.env.APP_URL ?? "";
+// Only a clear "not found" makes a new one: after any other error the old id has to stay.
+const gone = (error) => {
+  if (error.status === 404) return undefined;
+  throw error;
+};
 const say = (what, name, price, every) => console.log(`${what} ${name}, ${price} ${catalog.currency}${every ? ` ${every}` : ""}`);
 
 for (const product of catalog.products) {
@@ -42,13 +47,13 @@ for (const product of catalog.products) {
       const price = product.price[every];
       if (price === undefined) continue;
       if (ids[every]) {
-        const offer = await pocketsflow.subscriptionOffers.get(ids[every]).catch(() => undefined);
+        const offer = await pocketsflow.subscriptionOffers.get(ids[every]).catch(gone);
         if (offer && Number(offer.price) === price && Number(offer.trialPeriod ?? 0) === (product.trialDays ?? 0)) {
           say("Kept", product.name, price, every);
           continue;
         }
         // A new price or trial is a new offer: people who joined on the old one keep it.
-        if (offer) product.old = { ...product.old, [ids[every]]: every };
+        product.old = { ...product.old, [ids[every]]: every };
       }
       const both = product.price.monthly !== undefined && product.price.yearly !== undefined;
       const offer = await pocketsflow.subscriptionOffers.create({
@@ -77,7 +82,7 @@ for (const product of catalog.products) {
     published: true,
     ...(product.type === "license" ? { licenseKeys: { enabled: true, activationLimit: product.devices } } : {}),
   };
-  const known = ids.once && (await pocketsflow.products.get(ids.once).catch(() => undefined));
+  const known = ids.once && (await pocketsflow.products.get(ids.once).catch(gone));
   if (known) await pocketsflow.products.update(ids.once, fields);
   else ids.once = (await pocketsflow.products.create(fields))._id;
   save();
