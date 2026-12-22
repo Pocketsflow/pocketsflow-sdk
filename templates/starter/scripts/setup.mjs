@@ -46,18 +46,25 @@ for (const product of catalog.products) {
     for (const every of ["monthly", "yearly"]) {
       const price = product.price[every];
       if (price === undefined) continue;
+      const both = product.price.monthly !== undefined && product.price.yearly !== undefined;
+      const name = both ? `${product.name} (${every})` : product.name;
       if (ids[every]) {
         const offer = await pocketsflow.subscriptionOffers.get(ids[every]).catch(gone);
-        if (offer && Number(offer.price) === price && Number(offer.trialPeriod ?? 0) === (product.trialDays ?? 0)) {
+        const same =
+          offer &&
+          offer.name === name &&
+          (offer.description ?? "") === (product.description ?? "") &&
+          Number(offer.price) === price &&
+          Number(offer.trialPeriod ?? 0) === (product.trialDays ?? 0);
+        if (same) {
           say("Kept", product.name, price, every);
           continue;
         }
-        // A new price or trial is a new offer: people who joined on the old one keep it.
+        // An offer can't be edited, so a change makes a new one. People who joined on the old one keep it.
         product.old = { ...product.old, [ids[every]]: every };
       }
-      const both = product.price.monthly !== undefined && product.price.yearly !== undefined;
       const offer = await pocketsflow.subscriptionOffers.create({
-        name: both ? `${product.name} (${every})` : product.name,
+        name,
         price,
         frequency: every,
         published: true,
