@@ -1,4 +1,4 @@
-import { type Every, findProduct, type Product } from "./catalog";
+import { catalog, type Every, findProduct, type Product } from "./catalog";
 import { db } from "./db";
 
 /** What this user has paid for. */
@@ -43,6 +43,7 @@ export async function recordPurchase(order: {
   amount: number;
   currency: string;
   licenseKey?: string;
+  card?: string;
 }): Promise<void> {
   const credits = order.product.type === "credits" ? order.product.credits : 0;
   await db.transaction().execute(async (tx) => {
@@ -56,6 +57,7 @@ export async function recordPurchase(order: {
         currency: order.currency,
         credits,
         licenseKey: order.licenseKey ?? null,
+        card: order.card ?? null,
         refunded: 0,
         createdAt: new Date().toISOString(),
       })
@@ -87,6 +89,7 @@ export async function refundPurchase(refund: { id: string; userId?: string; prod
           currency: refund.currency,
           credits: 0,
           licenseKey: null,
+          card: null,
           refunded: 1,
           createdAt: new Date().toISOString(),
         })
@@ -96,13 +99,31 @@ export async function refundPurchase(refund: { id: string; userId?: string; prod
     }
     const changed = await tx.updateTable("purchases").set({ refunded: 1 }).where("id", "=", order.id).where("refunded", "=", 0).executeTakeFirst();
     if (!order.credits || Number(changed.numUpdatedRows) !== 1) return;
-    const wallet = await tx.selectFrom("credits").select("balance").where("userId", "=", order.userId).executeTakeFirst();
+    // One statement on the balance as it is now, so a credit spent at the same moment stays spent.
     await tx
       .updateTable("credits")
-      .set({ balance: Math.max(0, (wallet?.balance ?? 0) - order.credits) })
+      .set((eb) => ({
+        balance: eb.case().when("balance", ">", order.credits).then(eb("balance", "-", order.credits)).else(0).end(),
+      }))
       .where("userId", "=", order.userId)
       .execute();
   });
+}
+
+/** A refunded charge of a plan comes without its id: it is the newest one of that amount. */
+export async function refundPlanPayment(refund: { userId: string; amount: number }): Promise<void> {
+  const plans = catalog.products.filter((p) => p.type === "subscription").map((p) => p.key);
+  if (!plans.length) return;
+  const payment = await db
+    .selectFrom("purchases")
+    .select("id")
+    .where("userId", "=", refund.userId)
+    .where("product", "in", plans)
+    .where("amount", "=", Math.round(refund.amount))
+    .where("refunded", "=", 0)
+    .orderBy("createdAt", "desc")
+    .executeTakeFirst();
+  if (payment) await db.updateTable("purchases").set({ refunded: 1 }).where("id", "=", payment.id).execute();
 }
 
 /** Keeps a subscription in step with Pocketsflow. An event older than the last one is ignored. */
@@ -111,6 +132,7 @@ export async function saveSubscription(sub: {
   userId?: string;
   product: Product;
   every: Every;
+  offer: string;
   status: string;
   active: boolean;
   cancelAtPeriodEnd: boolean;
@@ -120,21 +142,28 @@ export async function saveSubscription(sub: {
   await db.transaction().execute(async (tx) => {
     const known = await tx.selectFrom("subscriptions").selectAll().where("id", "=", sub.id).executeTakeFirst();
     const userId = known?.userId ?? sub.userId;
-    if (!userId || (known && known.eventAt > sub.eventAt)) return;
+    if (!userId) return;
     const row = {
       userId,
       product: sub.product.key,
       every: sub.every,
+      offer: sub.offer,
       status: sub.status,
       active: sub.active ? 1 : 0,
       cancelAtPeriodEnd: sub.cancelAtPeriodEnd ? 1 : 0,
-      portalUrl: sub.portalUrl ?? known?.portalUrl ?? null,
+      portalUrl: sub.portalUrl ?? null,
       eventAt: sub.eventAt,
     };
     await tx
       .insertInto("subscriptions")
       .values({ id: sub.id, ...row, createdAt: new Date().toISOString() })
-      .onConflict((oc) => oc.column("id").doUpdateSet(row))
+      // The database compares the times, so two events at once can't end in the older state.
+      .onConflict((oc) =>
+        oc
+          .column("id")
+          .doUpdateSet((eb) => ({ ...row, portalUrl: eb.fn.coalesce("excluded.portalUrl", "subscriptions.portalUrl") }))
+          .where("subscriptions.eventAt", "<=", sub.eventAt),
+      )
       .execute();
   });
 }

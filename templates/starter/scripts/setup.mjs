@@ -43,11 +43,11 @@ for (const product of catalog.products) {
       if (price === undefined) continue;
       if (ids[every]) {
         const offer = await pocketsflow.subscriptionOffers.get(ids[every]).catch(() => undefined);
-        if (offer && Number(offer.price) === price) {
+        if (offer && Number(offer.price) === price && Number(offer.trialPeriod ?? 0) === (product.trialDays ?? 0)) {
           say("Kept", product.name, price, every);
           continue;
         }
-        // A new price is a new offer: people who joined on the old one keep it.
+        // A new price or trial is a new offer: people who joined on the old one keep it.
         if (offer) product.old = { ...product.old, [ids[every]]: every };
       }
       const both = product.price.monthly !== undefined && product.price.yearly !== undefined;

@@ -1,6 +1,6 @@
 /** The seller and Flowy commands, run as a person runs them, against a stand-in API. */
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
 import { createRequire } from 'node:module';
@@ -113,6 +113,39 @@ test('login puts a test key in an app that waits for one, and only there', () =>
   assert.equal(cli.fillEnv(dir, KEY), true);
   assert.equal(fs.readFileSync(path.join(dir, '.env'), 'utf8'), `POCKETSFLOW_API_KEY=${KEY}\nAPP_URL=x\n`);
   assert.equal(cli.fillEnv(dir, 'pk_test_other'), false, 'a key that is there stays');
+
+  const tracked = temp('tracked');
+  fs.writeFileSync(path.join(tracked, '.env'), 'POCKETSFLOW_API_KEY=\n');
+  fs.writeFileSync(path.join(tracked, '.gitignore'), '.env\n');
+  execFileSync('git', ['init', '-q'], { cwd: tracked });
+  execFileSync('git', ['add', '-f', '.env'], { cwd: tracked });
+  assert.equal(cli.fillEnv(tracked, KEY), false, 'not when git already tracks the file');
+});
+
+test('webhook --live never registers with the test key of the app', async () => {
+  const dir = temp('live');
+  fs.writeFileSync(path.join(dir, 'package.json'), '{}');
+  fs.writeFileSync(path.join(dir, '.env'), `POCKETSFLOW_API_KEY=${KEY}\n`);
+  calls = [];
+  const out = await run(['webhook', 'https://example.com', '--live'], { cwd: dir });
+  assert.notEqual(out.code, 0);
+  assert.match(out.stdout + out.stderr, /login --live/);
+  assert.equal(calls.length, 0);
+});
+
+test('listen: an event the app could not take is worth another try, a refusal is not', async () => {
+  let status = 500;
+  const app = http.createServer((req, res) => res.writeHead(status).end());
+  await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
+  const target = `http://127.0.0.1:${app.address().port}/hook`;
+  const send = () => cli.forward({ _id: 'd', event: 'order.completed', webhookData: '{}' }, target, 'whsec_x', 2);
+  assert.equal(await send(), false);
+  status = 400;
+  assert.equal(await send(), true);
+  status = 200;
+  assert.equal(await send(), true);
+  await new Promise((resolve) => app.close(resolve));
+  assert.equal(await send(), false, 'nothing listens there');
 });
 
 test('orders: a table for people, JSON for scripts', async () => {

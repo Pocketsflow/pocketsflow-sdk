@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { Pricing } from "@/components/pricing";
+import { Stat, Stats } from "@/components/stats";
+import { UsageChart } from "@/components/usage-chart";
 import { catalog, money } from "@/lib/catalog";
 import { offers, sellsCredits, sellsPlans } from "@/lib/offers";
 import { currentUser } from "@/lib/session";
@@ -108,9 +110,10 @@ export default async function Landing() {
   );
 }
 
-/** A sketch of the app. Swap it for a real screenshot when you have one. */
+/** The app with made-up numbers. Swap it for a real screenshot when you have one. */
 function AppPreview() {
-  const rows = ["Monday report", "Client notes", "Launch checklist", "Week 42"];
+  const runs = [4, 7, 3, 6, 9, 2, 1, 8, 11, 7, 12, 9, 14, 6];
+  const days = runs.map((count, i) => ({ date: new Date(Date.now() - (runs.length - 1 - i) * 86_400_000).toISOString().slice(0, 10), count }));
   return (
     <div aria-hidden className="overflow-hidden rounded-xl border bg-panel">
       <div className="flex h-10 items-center gap-1.5 border-b px-4">
@@ -118,26 +121,26 @@ function AppPreview() {
           <span key={dot} className="size-2.5 rounded-full bg-line" />
         ))}
       </div>
-      <div className="grid gap-4 p-5 sm:grid-cols-[1fr_260px] sm:p-8">
-        <div className="card p-0">
-          {rows.map((row, i) => (
-            <div key={row} className="flex items-center justify-between gap-4 border-b px-5 py-4 text-sm last:border-0">
-              <span className="font-medium">{row}</span>
-              <span className="flex items-center gap-3">
-                <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-line sm:block">
-                  <span className="block h-full rounded-full bg-brand" style={{ width: `${[100, 100, 64, 20][i]}%` }} />
-                </span>
-                <span className="w-14 text-right font-mono text-xs text-quiet">{["Done", "Done", "64%", "20%"][i]}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="card flex flex-col justify-between gap-8">
-          <div>
-            <p className="text-sm text-quiet">{sellsCredits ? "Credits left" : "Your plan"}</p>
-            <p className="mt-1 font-mono text-2xl font-medium">{sellsCredits ? "482" : (catalog.products[0]?.name ?? "Pro")}</p>
-          </div>
-          <span className="button w-full">{sellsCredits ? "Buy credits" : "New report"}</span>
+      <div className="grid gap-4 p-4 *:bg-page sm:p-8">
+        <Stats>
+          <Stat name="Today" value="6">
+            runs
+          </Stat>
+          <Stat name="Last 7 days" value="67">
+            runs
+          </Stat>
+          {sellsCredits ? (
+            <Stat name="Credits left" value="342">
+              of 500
+            </Stat>
+          ) : (
+            <Stat name="Plan" value={catalog.products[0]?.name ?? "Pro"}>
+              Runs included
+            </Stat>
+          )}
+        </Stats>
+        <div className="card">
+          <UsageChart days={days} />
         </div>
       </div>
     </div>

@@ -133,7 +133,7 @@ const GROUPS: Array<{ title: string; commands: Command[] }> = [
           ['--ref <id>', 'clientReferenceId on the event (your user id)'],
         ],
       },
-      { name: 'webhook', args: '<url>', about: "Register your deployed app's webhook", options: [['--key <pk_…>', "Use this key instead of the app's"]] },
+      { name: 'webhook', args: '<url>', about: "Register your deployed app's webhook", options: [['--live', 'With your live sign-in, for real sales'], ['--key <pk_…>', "Use this key instead of the app's"]] },
       {
         name: 'setup',
         about: 'Payment routes for coding agents: offline, no account',

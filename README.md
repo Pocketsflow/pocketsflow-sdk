@@ -8,6 +8,8 @@ Official Node.js/TypeScript SDK for the [Pocketsflow](https://pocketsflow.com) A
 npx pocketsflow create my-app
 ```
 
+<img src="https://cdn.pocketsflow.com/cli/create-1f8a17805f.gif" width="760" alt="A terminal where npx pocketsflow create asks what the app sells and the prices, then makes the app" />
+
 A few questions (what you sell, the prices, monthly or yearly, a free trial)
 and you have an app that takes payments: Next.js with sign-in
 ([Better Auth](https://www.better-auth.com)), a landing page, the app behind it,

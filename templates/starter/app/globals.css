@@ -8,10 +8,11 @@
   --line: light-dark(#e6e6e9, #26262a);
   --text: light-dark(#111113, #f4f4f5);
   --quiet: light-dark(#62626b, #a0a0aa);
-  --brand: light-dark(#111113, #f4f4f5);
-  --on-brand: light-dark(#ffffff, #0a0a0b);
+  --brand: light-dark(#2563eb, #2f6bf0);
+  --on-brand: #ffffff;
   --good: light-dark(#0a7d45, #4cc38a);
   --bad: light-dark(#c42525, #ff7b72);
+  --warn: light-dark(#9a5b00, #f0b04a);
 }
 
 @theme inline {
@@ -24,6 +25,7 @@
   --color-on-brand: var(--on-brand);
   --color-good: var(--good);
   --color-bad: var(--bad);
+  --color-warn: var(--warn);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -73,6 +75,25 @@
   .card {
     @apply rounded-xl border p-6;
     background: var(--page);
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+    &::before {
+      content: "";
+      @apply size-1.5 rounded-full;
+      background: currentColor;
+    }
+  }
+  .table {
+    @apply w-full text-left text-sm;
+    & th {
+      @apply px-4 py-2.5 text-xs font-medium sm:px-5;
+      color: var(--quiet);
+      background: var(--panel);
+    }
+    & td {
+      @apply border-t px-4 py-3.5 sm:px-5;
+    }
   }
   .field {
     @apply h-10 w-full rounded-lg border px-3 text-sm;

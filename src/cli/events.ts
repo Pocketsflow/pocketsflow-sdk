@@ -22,6 +22,7 @@ export type TriggerEvent = (typeof TRIGGER_EVENTS)[number];
 /** Events a new webhook endpoint subscribes to. */
 export const ENDPOINT_EVENTS: import('../types').WebhookEvent[] = [
   ...TRIGGER_EVENTS, 'customer.subscription.pause', 'customer.subscription.resumed',
+  'invoice.payment_succeeded',
 ];
 
 export function testEventBody(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "./icons";
 
 export type Offer = {
   key: string;
@@ -34,7 +35,7 @@ export function Pricing({ offers, free }: { offers: Offer[]; free?: string }) {
           ))}
         </div>
       )}
-      <div className={`grid gap-4 ${count === 1 ? "max-w-sm" : count === 2 ? "max-w-3xl sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+      <div className={`grid gap-4 ${count === 1 ? "" : count === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
         {free && (
           <Card
             name="Free"
@@ -62,6 +63,7 @@ export function Pricing({ offers, free }: { offers: Offer[]; free?: string }) {
               // A plain link: the route sends signed-out visitors to sign up first.
               href={`/checkout/${offer.key}${picked === "once" ? "" : `?every=${picked}`}`}
               action={offer.action}
+              wide={count === 1}
             />
           );
         })}
@@ -79,28 +81,37 @@ function Card(props: {
   href: string;
   action: string;
   quiet?: boolean;
+  /** The only card: what it costs on the left, what is in it on the right. */
+  wide?: boolean;
 }) {
   return (
-    <div className="card flex flex-col">
-      <h3 className="font-medium">{props.name}</h3>
-      <p className="mt-1 text-sm text-quiet">{props.description}</p>
-      <p className="mt-6 flex items-baseline gap-2">
-        <span className="font-mono text-3xl font-medium tracking-tight">{props.amount}</span>
-        <span className="text-sm text-quiet">{props.note}</span>
-      </p>
-      <ul className="mt-6 mb-8 space-y-2.5 text-sm">
+    <div className={`card flex flex-col gap-6 ${props.wide ? "sm:grid sm:grid-cols-2 sm:gap-10 sm:p-8" : ""}`}>
+      <div className="flex flex-col">
+        <h3 className="font-medium">{props.name}</h3>
+        <p className="mt-1 text-sm text-quiet">{props.description}</p>
+        <p className="mt-6 flex items-baseline gap-2">
+          <span className="text-4xl font-semibold tracking-tight tabular-nums">{props.amount}</span>
+          <span className="text-sm text-quiet">{props.note}</span>
+        </p>
+        {props.wide && <Buy {...props} className="mt-8" />}
+      </div>
+      <ul className={`space-y-2.5 text-sm ${props.wide ? "self-center sm:border-l sm:py-4 sm:pl-10" : ""}`}>
         {props.features.map((feature) => (
           <li key={feature} className="flex gap-2.5">
-            <svg aria-hidden viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Icon name="check" className="mt-0.5 size-4 text-brand" />
             {feature}
           </li>
         ))}
       </ul>
-      <a href={props.href} className={`mt-auto ${props.quiet ? "button-quiet" : "button"}`}>
-        {props.action}
-      </a>
+      {!props.wide && <Buy {...props} className="mt-auto" />}
     </div>
+  );
+}
+
+function Buy({ href, action, quiet, className }: { href: string; action: string; quiet?: boolean; className: string }) {
+  return (
+    <a href={href} className={`${className} ${quiet ? "button-quiet" : "button"}`}>
+      {action}
+    </a>
   );
 }

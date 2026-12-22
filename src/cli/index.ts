@@ -13,7 +13,7 @@ import * as path from 'node:path';
 import { Pocketsflow } from '../client';
 import { PocketsflowError } from '../types';
 import { getKey, login, logout, whoami } from './account';
-import { type Flags, KEY_PATTERN, NotSignedIn, checkApiUrl, dashboardUrl, DEFAULT_API_URL, str } from './config';
+import { type Flags, KEY_PATTERN, NotSignedIn, checkApiUrl, dashboardUrl, DEFAULT_API_URL, openSession, str } from './config';
 import { create } from './create';
 import {
   ENDPOINT_EVENTS,
@@ -511,12 +511,18 @@ async function webhook(appUrl: string | undefined, flags: Flags): Promise<number
     return 1;
   }
   const env = loadEnv(project);
-  const apiKey = str(flags.key) ?? env.POCKETSFLOW_API_KEY;
-  if (!apiKey || !KEY_PATTERN.test(apiKey)) {
-    fail(`No POCKETSFLOW_API_KEY in ${project.envFile}. Run npx pocketsflow init first.`);
-    return 1;
+  let client: Pocketsflow;
+  if (flags.live || flags.test) {
+    // The app's .env holds one key, usually the test one: a side asked for by name never falls back to it.
+    client = openSession(flags).client;
+  } else {
+    const apiKey = str(flags.key) ?? env.POCKETSFLOW_API_KEY;
+    if (!apiKey || !KEY_PATTERN.test(apiKey)) {
+      fail(`No POCKETSFLOW_API_KEY in ${project.envFile}. Run npx pocketsflow init first.`);
+      return 1;
+    }
+    client = new Pocketsflow({ apiKey, baseUrl: apiUrlFrom(flags, env) });
   }
-  const client = new Pocketsflow({ apiKey, baseUrl: apiUrlFrom(flags, env) });
   if (interactive()) intro('pocketsflow webhook');
   else log();
   const secret = await registerEndpoint(client, appUrl);
@@ -558,7 +564,7 @@ export { fillEnv } from './account';
 export { openSession, readConfig, writeConfig, configPath } from './config';
 export { scaffold, envFile, callerPackageManager, nodeIsOld } from './create';
 export { describe, displayName, keyFor, productFromFlags, productsFromJson } from './catalog';
-export { localTarget, pickEvents, Seen } from './listen';
+export { forward, localTarget, pickEvents, Seen } from './listen';
 export { renderReply, sse, tokensFor } from './flowy';
 export { productUrl } from './store';
 export { clean, fit, width, wrap, bar } from './ui';

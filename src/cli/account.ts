@@ -20,7 +20,7 @@ import {
   str,
   writeConfig,
 } from './config';
-import { isGitIgnored } from './project';
+import { isGitIgnored, isUntracked } from './project';
 import { ask, c, clean, gap, info, interactive, intro, maskKey, note, ok, outro, select, spin, text } from './ui';
 
 /** Gets a key through the browser, or by pasting one where that is not available. */
@@ -96,7 +96,7 @@ export async function signIn(flags: Flags): Promise<{ user: User; mode: Mode }> 
 /** Puts the key in an app that is waiting for one: `POCKETSFLOW_API_KEY=` left empty in its .env. */
 export function fillEnv(dir: string, apiKey: string): boolean {
   const file = path.join(dir, '.env');
-  if (!fs.existsSync(file) || !isGitIgnored(dir, '.env')) return false;
+  if (!fs.existsSync(file) || !isGitIgnored(dir, '.env') || !isUntracked(dir, '.env')) return false;
   const before = fs.readFileSync(file, 'utf8');
   const after = before.replace(/^POCKETSFLOW_API_KEY=[ \t]*$/m, `POCKETSFLOW_API_KEY=${apiKey}`);
   if (after === before) return false;

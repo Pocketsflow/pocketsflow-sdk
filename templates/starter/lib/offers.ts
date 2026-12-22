@@ -26,7 +26,7 @@ export function offers(products: Product[] = catalog.products): Offer[] {
       const credits = product.credits.toLocaleString("en-US");
       return {
         ...base,
-        description: product.description ?? `${credits} credits, ready right after you pay.`,
+        description: product.description ?? (product.name.includes(credits) ? "Ready right after you pay." : `${credits} credits, ready right after you pay.`),
         features: product.features ?? [`${credits} credits`, "They don't expire", "No subscription"],
         prices: once("one payment"),
         action: "Buy credits",

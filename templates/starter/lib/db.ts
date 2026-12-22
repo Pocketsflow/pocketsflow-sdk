@@ -6,7 +6,7 @@ import { Pool } from "pg";
 
 /** Your payment tables. Better Auth keeps user, session, account and verification next to them. */
 export interface Tables {
-  /** One row per paid order. */
+  /** One row per payment: an order, or a charge of a plan. */
   purchases: {
     id: string;
     userId: string;
@@ -17,6 +17,8 @@ export interface Tables {
     currency: string;
     credits: number;
     licenseKey: string | null;
+    /** Such as "Visa 4242", when they paid by card. */
+    card: string | null;
     refunded: number;
     createdAt: string;
   };
@@ -26,6 +28,8 @@ export interface Tables {
     userId: string;
     product: string;
     every: string;
+    /** The offer they joined, which keeps its price when yours changes. */
+    offer: string;
     status: string;
     /** 1 while the user has access. */
     active: number;
@@ -36,6 +40,8 @@ export interface Tables {
     createdAt: string;
   };
   credits: { userId: string; balance: number };
+  /** One row each time someone uses the paid feature. */
+  uses: { id: string; userId: string; name: string; credits: number; createdAt: string };
 }
 
 /** Postgres when DATABASE_URL is set, otherwise a file in .data. */

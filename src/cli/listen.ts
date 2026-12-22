@@ -181,25 +181,39 @@ export async function listen(flags: Flags): Promise<number> {
       const key = delivery.eventId ?? delivery._id;
       if (seen.has(key) || !delivery.webhookData) continue;
       seen.add(key);
-      await forward(delivery, target, secret);
+      await deliver(delivery, target, secret);
     }
   }
   return 0;
 }
 
-async function forward(delivery: WebhookDelivery, target: string, secret: string): Promise<void> {
+/** Seconds between tries, long enough for an app to start or restart. */
+const RETRIES = [2, 5, 10, 20, 40];
+
+/** An event the app could not take is sent again, next to the new ones. */
+async function deliver(delivery: WebhookDelivery, target: string, secret: string, tried = 0): Promise<void> {
+  const wait = RETRIES[tried];
+  if ((await forward(delivery, target, secret, wait)) || wait === undefined) return;
+  setTimeout(() => void deliver(delivery, target, secret, tried + 1), wait * 1000);
+}
+
+/** False when sending it again can help: the app is down or failed. A refusal (4xx) is an answer. */
+export async function forward(delivery: WebhookDelivery, target: string, secret: string, wait?: number): Promise<boolean> {
   const name = pad(clean(delivery.event), 30);
+  const again = wait === undefined ? '' : c.dim(`, again in ${wait} s`);
   try {
     const { status, body } = await sendTestEvent(target, secret, delivery.webhookData!, {
       type: delivery.event,
       id: delivery.eventId ?? delivery._id,
     });
     const good = status >= 200 && status < 300;
-    text(`${c.dim(time())}  ${good ? c.green('✓') : c.red('✗')} ${name} ${good ? c.green(String(status)) : c.red(String(status))}`);
+    text(`${c.dim(time())}  ${good ? c.green('✓') : c.red('✗')} ${name} ${good ? c.green(String(status)) : c.red(String(status))}${status >= 500 ? again : ''}`);
     if (status === 400 && /signature/i.test(body)) info('The app has another POCKETSFLOW_WEBHOOK_SECRET. Restart it after changing its .env.');
-    else if (!good && body) info(clean(body));
+    else if (!good && body && wait === undefined) info(clean(body));
+    return status < 500;
   } catch {
-    text(`${c.dim(time())}  ${c.red('✗')} ${name} ${c.red('app not running')}`);
-    info(`Nothing answers on ${target}. Start your app, then: npx pocketsflow trigger ${clean(delivery.event)}`);
+    text(`${c.dim(time())}  ${c.red('✗')} ${name} ${c.red('app not running')}${again}`);
+    if (wait === undefined) info(`Nothing answers on ${target}. Start your app, then: npx pocketsflow trigger ${clean(delivery.event)}`);
+    return false;
   }
 }

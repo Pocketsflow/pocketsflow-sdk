@@ -15,5 +15,11 @@ export async function requireUser(next: string) {
 }
 
 /** Only paths of this app, so a link can't send people to another site after they sign in. */
-export const safeNext = (next: unknown): string =>
-  typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/dashboard";
+export function safeNext(next: unknown): string {
+  if (typeof next !== "string" || !next.startsWith("/")) return "/dashboard";
+  // Read it the way a browser does: "/<tab>/site.com" and "/\\site.com" are other sites.
+  const here = "http://app.invalid";
+  const url = URL.canParse(next, here) ? new URL(next, here) : undefined;
+  if (url?.origin !== here || url.pathname.startsWith("//")) return "/dashboard";
+  return url.pathname + url.search + url.hash;
+}

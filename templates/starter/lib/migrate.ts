@@ -17,6 +17,7 @@ export async function migrate(): Promise<void> {
     .addColumn("currency", "text", (c) => c.notNull())
     .addColumn("credits", "integer", (c) => c.notNull())
     .addColumn("licenseKey", "text")
+    .addColumn("card", "text")
     .addColumn("refunded", "integer", (c) => c.notNull())
     .addColumn("createdAt", "text", (c) => c.notNull())
     .execute();
@@ -29,6 +30,7 @@ export async function migrate(): Promise<void> {
     .addColumn("userId", "text", (c) => c.notNull())
     .addColumn("product", "text", (c) => c.notNull())
     .addColumn("every", "text", (c) => c.notNull())
+    .addColumn("offer", "text", (c) => c.notNull())
     .addColumn("status", "text", (c) => c.notNull())
     .addColumn("active", "integer", (c) => c.notNull())
     .addColumn("cancelAtPeriodEnd", "integer", (c) => c.notNull())
@@ -44,4 +46,15 @@ export async function migrate(): Promise<void> {
     .addColumn("userId", "text", (c) => c.primaryKey())
     .addColumn("balance", "integer", (c) => c.notNull())
     .execute();
+
+  await db.schema
+    .createTable("uses")
+    .ifNotExists()
+    .addColumn("id", "text", (c) => c.primaryKey())
+    .addColumn("userId", "text", (c) => c.notNull())
+    .addColumn("name", "text", (c) => c.notNull())
+    .addColumn("credits", "integer", (c) => c.notNull())
+    .addColumn("createdAt", "text", (c) => c.notNull())
+    .execute();
+  await db.schema.createIndex("uses_user").ifNotExists().on("uses").columns(["userId", "createdAt"]).execute();
 }

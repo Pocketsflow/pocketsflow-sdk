@@ -182,6 +182,16 @@ export function upsertEnv(file: string, values: Record<string, string>, comment:
   fs.writeFileSync(file, `${lines.join('\n')}\n`, { mode: 0o600 });
 }
 
+/** False when git tracks the file, and when git can't say. A folder without git has nothing to leak into. */
+export function isUntracked(dir: string, file: string): boolean {
+  const result = spawnSync('git', ['ls-files', '--', file], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, LC_ALL: 'C' },
+  });
+  return result.status === 0 ? !result.stdout.trim() : !!result.stderr?.includes('not a git repository');
+}
+
 /**
  * True when git would ignore the file: a .gitignore line covering it
  * (`.env.local`, `.env*`, `.env*.local`, `*.local`). A simple check that

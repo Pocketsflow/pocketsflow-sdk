@@ -1,5 +1,5 @@
 import { constructWebhookEvent, type WebhookEventPayload } from "pocketsflow";
-import { recordPurchase, refundPurchase, saveSubscription } from "@/lib/billing";
+import { recordPurchase, refundPlanPayment, refundPurchase, saveSubscription } from "@/lib/billing";
 import { productForId } from "@/lib/catalog";
 
 type Event = WebhookEventPayload & {
@@ -12,12 +12,17 @@ type Event = WebhookEventPayload & {
   subscription?: { id: string; customerId?: string | null };
   subscriptionCustomer?: { status: string; active: boolean; cancelAtPeriodEnd: boolean };
   portalUrl?: string;
+  paymentId?: string;
+  paymentMethod?: { brand?: string | null; last4?: string | null } | null;
 };
+
+const cardOf = ({ paymentMethod: card }: Event) =>
+  card?.last4 ? `${(card.brand ?? "card").replace(/^./, (first) => first.toUpperCase())} ${card.last4}` : undefined;
 
 /**
  * Pocketsflow calls this when someone pays, renews, cancels or gets a refund.
  * On your computer `npm run dev` brings the events in. Once deployed:
- * npx pocketsflow webhook https://yourapp.com/api/pocketsflow/webhook
+ * npx pocketsflow webhook https://yourapp.com --live
  */
 export async function POST(req: Request) {
   const raw = await req.text(); // the exact bytes, before any JSON parsing
@@ -40,11 +45,29 @@ export async function POST(req: Request) {
         amount: event.amount ?? 0,
         currency: event.currency ?? "usd",
         licenseKey: event.licenseKey?.key,
+        card: cardOf(event),
       });
     }
   }
 
-  if (event.type === "order.refunded" && event.order) {
+  // Every charge of a plan, for the list of payments. This amount is in whole units, not cents.
+  if (event.type === "invoice.payment_succeeded" && event.paymentId && userId) {
+    const match = productForId(event.subscription?.id);
+    if (match) {
+      await recordPurchase({
+        id: event.paymentId,
+        userId,
+        product: match.product,
+        amount: (event.amount ?? 0) * 100,
+        currency: event.currency ?? "usd",
+        card: cardOf(event),
+      });
+    }
+  }
+
+  if (event.type === "order.refunded" && !event.product?.id && userId) {
+    await refundPlanPayment({ userId, amount: event.amount ?? 0 });
+  } else if (event.type === "order.refunded" && event.order) {
     await refundPurchase({
       id: event.order.id,
       userId,
@@ -63,6 +86,7 @@ export async function POST(req: Request) {
         userId,
         product: match.product,
         every: match.every,
+        offer: event.subscription!.id,
         status: ended ? "canceled" : (event.subscriptionCustomer?.status ?? "active"),
         active: !ended && (event.subscriptionCustomer?.active ?? true),
         cancelAtPeriodEnd: !ended && (event.subscriptionCustomer?.cancelAtPeriodEnd ?? false),
