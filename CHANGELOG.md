@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.30.0
+
+### Added
+
+- `marketing`: write posts, carousels and reels for your products
+  (`marketing.generate()`), edit and schedule them (`marketing.update()`),
+  make AI pictures and videos (`marketing.media`), and read clicks, sales and
+  what each network answered (`marketing.get()`). Social accounts are
+  connected in the dashboard. The Free plan has a 14-day trial of posting to X,
+  in `x.trial`.
+- `Plan.xPostsPerMonth`: Marketing posts to X included each month.
+
 ## 3.29.0
 
 ### Added

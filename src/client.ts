@@ -282,6 +282,13 @@ import {
   PennyDecideParams,
   PennyDecision,
   PennyUsage,
+  MarketingState,
+  MarketingPost,
+  GenerateMarketingPostsParams,
+  GenerateMarketingPostsResponse,
+  UpdateMarketingPostParams,
+  MarketingMediaParams,
+  MarketingMediaCatalog,
   MigrationReport,
   MigrationRowsPage,
   ModerateCommunityThreadParams,
@@ -532,6 +539,8 @@ export class Pocketsflow {
   public plans: PlansResource;
   /** The Monday growth report email: preview and settings. */
   public weeklyReport: WeeklyReportResource;
+  /** Posts, carousels and reels for your products: write, schedule, track. */
+  public marketing: MarketingResource;
   /** Short links that count clicks, visitors and sales (Starter plan). */
   public trackedLinks: TrackedLinksResource;
   /** The "Powered by Pocketsflow" badge and its referral rewards. */
@@ -701,6 +710,7 @@ export class Pocketsflow {
     this.migrations = new MigrationsResource(this);
     this.search = new SearchResource(this);
     this.penny = new PennyResource(this);
+    this.marketing = new MarketingResource(this);
     this.credits = new CreditsResource(this);
     this.enterprise = new EnterpriseResource(this);
   }
@@ -3851,6 +3861,86 @@ class PennyResource {
   /** Free decisions used and left this month, credits left and a link to buy more. */
   async usage(): Promise<PennyUsage> {
     return this.client.request<PennyUsage>('GET', '/v1/penny/usage');
+  }
+}
+
+/** AI pictures and videos for Marketing posts (paid plans, bought Flowy tokens). */
+class MarketingMediaResource {
+  constructor(private client: Pocketsflow) {}
+
+  /** The models with their public rank and price in tokens, and the styles. */
+  async catalog(): Promise<MarketingMediaCatalog> {
+    return this.client.request<MarketingMediaCatalog>('GET', '/marketing-studio/media/catalog');
+  }
+
+  /**
+   * Start a picture or video for a post. It takes seconds (pictures) to
+   * minutes (videos): call `get()` until `post.media.status` isn't `pending`.
+   * Tokens come back when the model fails.
+   */
+  async create(postId: string, params: MarketingMediaParams): Promise<MarketingPost> {
+    const res = await this.client.request<unknown>(
+      'POST',
+      `/marketing-studio/posts/${seg(postId)}/media`,
+      { body: params }
+    );
+    return unwrap<MarketingPost>(res, 'post');
+  }
+
+  /** The post with its media status: check again in about 10 seconds while `pending`. */
+  async get(postId: string): Promise<MarketingPost> {
+    const res = await this.client.request<unknown>(
+      'GET',
+      `/marketing-studio/posts/${seg(postId)}/media`
+    );
+    return unwrap<MarketingPost>(res, 'post');
+  }
+}
+
+/**
+ * Marketing: Flowy writes posts, carousels and reels for your products, you
+ * schedule them, and each one counts its own clicks and sales. Accounts are
+ * connected in the dashboard, and only a post whose files were made there
+ * (`filesReady`) is posted for you; the rest are reminders.
+ */
+class MarketingResource {
+  /** AI pictures and videos for posts. */
+  public media: MarketingMediaResource;
+
+  constructor(private client: Pocketsflow) {
+    this.media = new MarketingMediaResource(client);
+  }
+
+  /** Your posts with their results, products, accounts, X posts left and token costs. */
+  async get(): Promise<MarketingState> {
+    return this.client.request<MarketingState>('GET', '/marketing-studio');
+  }
+
+  /**
+   * Write 1 to 3 drafts for a product. Costs Flowy tokens per post
+   * (`costs` in `get()`). Nothing is scheduled: use `update()` for that.
+   */
+  async generate(params: GenerateMarketingPostsParams): Promise<GenerateMarketingPostsResponse> {
+    return this.client.request<GenerateMarketingPostsResponse>(
+      'POST',
+      '/marketing-studio/generate',
+      { body: params }
+    );
+  }
+
+  /** Change the words, look or networks, schedule a post or mark it posted. */
+  async update(postId: string, params: UpdateMarketingPostParams): Promise<MarketingPost> {
+    const res = await this.client.request<unknown>(
+      'PATCH',
+      `/marketing-studio/posts/${seg(postId)}`,
+      { body: params }
+    );
+    return unwrap<MarketingPost>(res, 'post');
+  }
+
+  /** Delete a post and archive its tracked link. */
+  async delete(postId: string): Promise<void> {
+    await this.client.request<unknown>('DELETE', `/marketing-studio/posts/${seg(postId)}`);
   }
 }
 

@@ -2792,6 +2792,8 @@ export interface Plan {
    * are sold as packs in the dashboard.
    */
   flowyTokensPerMonth?: number;
+  /** Marketing posts to X included each calendar month. Present while Marketing is on. */
+  xPostsPerMonth?: number;
 }
 
 // ----------------------------------------------------------------------------
@@ -8257,4 +8259,210 @@ export interface RefundRequestsResponse {
   /** Requests waiting for the seller's approval. */
   pendingCount: number;
   pagination: Pagination;
+}
+
+// ----------------------------------------------------------------------------
+// Marketing
+// ----------------------------------------------------------------------------
+
+export type MarketingPlatform =
+  | 'instagram'
+  | 'tiktok'
+  | 'youtube'
+  | 'facebook'
+  | 'x'
+  | 'linkedin'
+  | 'threads'
+  | 'pinterest';
+
+export type MarketingFormat = 'post' | 'carousel' | 'reel';
+export type MarketingStyle = 'photo' | 'ink' | 'paper' | 'blue';
+/** `auto` lets Flowy pick a different angle per post. */
+export type MarketingAngle = 'auto' | 'problem' | 'result' | 'story' | 'tips' | 'offer';
+export type MarketingMediaKind = 'image' | 'video';
+
+export interface MarketingSlide {
+  heading: string;
+  body?: string;
+  imageUrl?: string;
+}
+
+/** What one connected network answered. */
+export interface MarketingPostResult {
+  platform: MarketingPlatform;
+  /** `sent` = it waits in that network's app (TikTok's inbox), where you post it yourself. */
+  status: 'posting' | 'posted' | 'sent' | 'failed';
+  url?: string;
+  /** It's up, but only the account's owner can see it for now. */
+  onlyMe?: boolean;
+  error?: string;
+}
+
+/** The last AI picture or video job for a post. */
+export interface MarketingMediaJob {
+  kind: MarketingMediaKind;
+  model: string;
+  status: 'pending' | 'done' | 'failed';
+  tokens: number;
+  error?: string;
+}
+
+export interface MarketingPost {
+  id: string;
+  productId: string;
+  productName: string;
+  format: MarketingFormat;
+  style: MarketingStyle;
+  angle: MarketingAngle;
+  hook: string;
+  caption: string;
+  hashtags: string[];
+  slides: MarketingSlide[];
+  channels: MarketingPlatform[];
+  /**
+   * `scheduled`: at `scheduledAt` it goes to connected accounts (when
+   * `filesReady`) and you are reminded about the rest. `posted`: it's up on
+   * every network of the post, or you marked it posted.
+   */
+  status: 'draft' | 'scheduled' | 'posted';
+  scheduledAt?: string | null;
+  postedAt?: string | null;
+  /** The finished files are made in the dashboard. False = a reminder, nothing is posted for you. */
+  filesReady?: boolean;
+  results?: MarketingPostResult[];
+  /** The post's own tracked link: its clicks and sales are counted. */
+  link?: string;
+  /** The AI video, when one was made. */
+  videoUrl?: string;
+  media?: MarketingMediaJob | null;
+  clicks: number;
+  sales: number;
+  revenue: number;
+  createdAt: string;
+}
+
+export interface MarketingAccount {
+  platform: MarketingPlatform;
+  /**
+   * `reconnect`: sign in again in the dashboard. `available`: you can connect
+   * it there. `approval`: the network hasn't approved us yet, so posts are
+   * reminders with the file to download.
+   */
+  status: 'connected' | 'reconnect' | 'available' | 'approval';
+  handle?: string;
+  /** Not on this plan and no free trial running (X): nothing is posted there. */
+  locked?: boolean;
+}
+
+/** The Free plan's trial of posting to X. It starts when you connect X in the dashboard. */
+export interface MarketingTrial {
+  status: 'available' | 'active' | 'used';
+  days: number;
+  xPosts: number;
+  daysLeft?: number;
+  endsAt?: string;
+}
+
+/** Posting to X, the one network that charges for every post. */
+export interface MarketingXPosts {
+  allowed: boolean;
+  /** X posts included each month, or in the trial. */
+  limit: number;
+  used: number;
+  left: number;
+  /** Null on the Free plan. */
+  renewsAt: string | null;
+  /** Bought Flowy tokens for one more post, and for a post with a link. */
+  tokens: { post: number; link: number };
+  /** Only on the Free plan. */
+  trial?: MarketingTrial;
+}
+
+/** `marketing.get()`. */
+export interface MarketingState {
+  /** Newest first. */
+  posts: MarketingPost[];
+  /** The products you can post about. `price` is in minor units. */
+  products: Array<{ id: string; name: string; price: number; currency: string }>;
+  accounts: MarketingAccount[];
+  x?: MarketingXPosts;
+  /** The last 30 days. */
+  stats: { clicks: number; sales: number; revenue: number };
+  /** Flowy tokens per post, by format. */
+  costs: Record<MarketingFormat, number>;
+}
+
+export interface MarketingMediaParams {
+  kind: MarketingMediaKind;
+  /** A model id from `marketing.media.catalog()`. */
+  model?: string;
+  styleId?: string;
+  /** Video length in seconds. */
+  seconds?: number;
+  /** What to show (up to 600 characters); Flowy imagines a scene otherwise. */
+  prompt?: string;
+  /** Video only: start from a fresh AI picture, even if the post has one. */
+  newPicture?: boolean;
+  /** Video only: the model for that first picture. */
+  pictureModel?: string;
+}
+
+export interface GenerateMarketingPostsParams {
+  productId: string;
+  format: MarketingFormat;
+  channels: MarketingPlatform[];
+  angle?: MarketingAngle;
+  /** 1 to 3 (default 1). */
+  count?: number;
+  /** What the post is about, in your words (up to 400 characters). */
+  idea?: string;
+  /** Also make an AI picture or video for every post (paid plans, bought tokens). */
+  media?: MarketingMediaParams;
+}
+
+export interface GenerateMarketingPostsResponse {
+  posts: MarketingPost[];
+  /** False when the AI writer was down: the drafts are plain templates and cost no tokens. */
+  written: boolean;
+}
+
+export interface UpdateMarketingPostParams {
+  hook?: string;
+  caption?: string;
+  hashtags?: string[];
+  style?: MarketingStyle;
+  channels?: MarketingPlatform[];
+  slides?: Array<{ heading: string; body?: string }>;
+  /** Put the tracked link in the X post too (costs `x.tokens.link` bought tokens). */
+  xLink?: boolean;
+  /** ISO time in the future to schedule, `null` to unschedule. */
+  scheduledAt?: string | null;
+  status?: 'draft' | 'scheduled' | 'posted';
+}
+
+export interface MarketingMediaModel {
+  id: string;
+  name: string;
+  kind: MarketingMediaKind;
+  /** Place on the public Artificial Analysis board; null = not on it. */
+  rank: number | null;
+  score: number | null;
+  bestFor: string;
+  /** Bought tokens per picture, or per 5-second video. */
+  tokens: number;
+  audio?: boolean;
+}
+
+export interface MarketingMediaStyle {
+  id: string;
+  name: string;
+  previewUrl?: string;
+}
+
+export interface MarketingMediaCatalog {
+  enabled: boolean;
+  /** False = not on a paid plan. */
+  allowed: boolean;
+  models: MarketingMediaModel[];
+  styles: MarketingMediaStyle[];
 }

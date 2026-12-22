@@ -986,6 +986,32 @@ const settings = await pocketsflow.weeklyReport.getSettings(); // { enabled, tim
 await pocketsflow.weeklyReport.updateSettings({ enabled: false });
 ```
 
+### Marketing
+
+Posts, carousels and reels for your products, written by Flowy. Connect your
+social accounts in the dashboard first.
+
+```typescript
+const { products, accounts, x, costs } = await pocketsflow.marketing.get();
+
+const { posts } = await pocketsflow.marketing.generate({
+  productId: products[0].id,
+  format: 'reel', // 'post' | 'carousel' | 'reel'
+  channels: ['x'],
+  count: 3,
+  idea: 'The mistake most beginners make',
+});
+
+// An AI picture for the first one (paid plans, bought tokens)
+await pocketsflow.marketing.media.create(posts[0].id, { kind: 'image' });
+const post = await pocketsflow.marketing.media.get(posts[0].id); // post.media.status
+
+await pocketsflow.marketing.update(posts[0].id, { scheduledAt: '2027-01-04T18:00:00Z' });
+```
+
+A scheduled post goes out by itself only to connected accounts, once its files
+were made in the dashboard (`filesReady`). Otherwise you get a reminder.
+
 ### Tracked links
 
 short links on your pages (`https://<you>.pocketsflow.com/go/<slug>`) that
