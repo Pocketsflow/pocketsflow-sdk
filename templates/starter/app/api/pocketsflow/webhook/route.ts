@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   }
 
   if (event.type === "order.refunded" && !event.product?.id && userId) {
-    await refundPlanPayment({ userId, amount: event.amount ?? 0 });
+    await refundPlanPayment({ event: event.id, userId, amount: event.amount ?? 0 });
   } else if (event.type === "order.refunded" && event.order) {
     await refundPurchase({
       id: event.order.id,

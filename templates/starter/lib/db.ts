@@ -20,6 +20,8 @@ export interface Tables {
     /** Such as "Visa 4242", when they paid by card. */
     card: string | null;
     refunded: number;
+    /** The refund event that took back a charge of a plan, so a repeated one changes nothing. */
+    refundedBy: string | null;
     createdAt: string;
   };
   /** One row per subscriber, kept up to date by the webhook. */

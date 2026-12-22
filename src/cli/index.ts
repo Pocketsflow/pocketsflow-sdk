@@ -564,7 +564,7 @@ export { fillEnv } from './account';
 export { openSession, readConfig, writeConfig, configPath } from './config';
 export { scaffold, envFile, callerPackageManager, nodeIsOld } from './create';
 export { describe, displayName, keyFor, productFromFlags, productsFromJson } from './catalog';
-export { forward, localTarget, pickEvents, Seen } from './listen';
+export { forward, localTarget, missed, pickEvents, Seen } from './listen';
 export { renderReply, sse, tokensFor } from './flowy';
 export { productUrl } from './store';
 export { clean, fit, width, wrap, bar } from './ui';

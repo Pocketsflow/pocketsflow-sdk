@@ -91,6 +91,20 @@ export class Seen {
   }
 }
 
+/** The log is newest first: read back to what already arrived, then hand it over oldest first. */
+export async function missed(read: (page: number) => Promise<WebhookDelivery[]>, seen: Pick<Seen, 'after' | 'ids'>): Promise<WebhookDelivery[]> {
+  const from = Date.parse(seen.after());
+  const had = new Set(seen.ids());
+  const at = (delivery: WebhookDelivery) => Date.parse(delivery.sentDate ?? '') || Infinity;
+  const found = new Map<string, WebhookDelivery>();
+  for (let page = 1; ; page++) {
+    const batch = await read(page);
+    for (const delivery of batch) if (!had.has(delivery._id) && at(delivery) >= from) found.set(delivery._id, delivery);
+    const oldest = batch[batch.length - 1];
+    if (batch.length < 50 || at(oldest) < from) return [...found.values()].reverse();
+  }
+}
+
 /** Waits up to 25 seconds for new deliveries, or reads the log on an API that cannot wait. */
 async function next(client: Pocketsflow, id: string, seen: Seen, signal: { waits: boolean }): Promise<WebhookDelivery[]> {
   if (signal.waits) {
@@ -105,8 +119,7 @@ async function next(client: Pocketsflow, id: string, seen: Seen, signal: { waits
     }
   }
   await new Promise((resolve) => setTimeout(resolve, 3000));
-  const page = await client.webhooks.deliveries.list({ webhookId: id, pageSize: 50 });
-  return page.deliveredWebhooks.reverse();
+  return missed(async (page) => (await client.webhooks.deliveries.list({ webhookId: id, page, pageSize: 50 })).deliveredWebhooks, seen);
 }
 
 const time = () => new Date().toLocaleTimeString('en-GB');

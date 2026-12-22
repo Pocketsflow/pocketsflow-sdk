@@ -133,6 +133,16 @@ test('webhook --live never registers with the test key of the app', async () => 
   assert.equal(calls.length, 0);
 });
 
+test('listen: the log is read back to what already arrived', async () => {
+  const start = Date.parse('2026-12-22T10:00:00Z');
+  const log = Array.from({ length: 130 }, (_, i) => ({ _id: `d${i}`, sentDate: new Date(start + i * 1000).toISOString() })).reverse();
+  const seen = new cli.Seen(start + 10_000);
+  const pages = [];
+  const found = await cli.missed(async (page) => (pages.push(page), log.slice((page - 1) * 50, page * 50)), seen);
+  assert.deepEqual([found.length, found[0]._id, found.at(-1)._id], [120, 'd10', 'd129']);
+  assert.deepEqual(pages, [1, 2, 3]);
+});
+
 test('listen: an event the app could not take is worth another try, a refusal is not', async () => {
   let status = 500;
   const app = http.createServer((req, res) => res.writeHead(status).end());

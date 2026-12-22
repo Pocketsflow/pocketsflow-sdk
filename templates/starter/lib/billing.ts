@@ -59,6 +59,7 @@ export async function recordPurchase(order: {
         licenseKey: order.licenseKey ?? null,
         card: order.card ?? null,
         refunded: 0,
+        refundedBy: null,
         createdAt: new Date().toISOString(),
       })
       .onConflict((oc) => oc.column("id").doNothing())
@@ -75,11 +76,12 @@ export async function recordPurchase(order: {
 /** Takes the access or the credits back, once. The balance never goes below 0. */
 export async function refundPurchase(refund: { id: string; userId?: string; product?: Product; currency: string }): Promise<void> {
   await db.transaction().execute(async (tx) => {
-    const order = await tx.selectFrom("purchases").selectAll().where("id", "=", refund.id).executeTakeFirst();
+    const find = () => tx.selectFrom("purchases").selectAll().where("id", "=", refund.id).executeTakeFirst();
+    let order = await find();
     if (!order) {
       // The refund came first. Remember it, so the order adds nothing when it arrives.
       if (!refund.userId || !refund.product) return;
-      await tx
+      const added = await tx
         .insertInto("purchases")
         .values({
           id: refund.id,
@@ -91,11 +93,15 @@ export async function refundPurchase(refund: { id: string; userId?: string; prod
           licenseKey: null,
           card: null,
           refunded: 1,
+          refundedBy: null,
           createdAt: new Date().toISOString(),
         })
         .onConflict((oc) => oc.column("id").doNothing())
-        .execute();
-      return;
+        .executeTakeFirst();
+      if (Number(added.numInsertedOrUpdatedRows) === 1) return;
+      // The order was saved in the same moment: take that one back.
+      order = await find();
+      if (!order) return;
     }
     const changed = await tx.updateTable("purchases").set({ refunded: 1 }).where("id", "=", order.id).where("refunded", "=", 0).executeTakeFirst();
     if (!order.credits || Number(changed.numUpdatedRows) !== 1) return;
@@ -110,20 +116,32 @@ export async function refundPurchase(refund: { id: string; userId?: string; prod
   });
 }
 
-/** A refunded charge of a plan comes without its id: it is the newest one of that amount. */
-export async function refundPlanPayment(refund: { userId: string; amount: number }): Promise<void> {
+/** A refunded charge of a plan comes without its id: it is the newest one of that amount. Each refund event counts once. */
+export async function refundPlanPayment(refund: { event: string; userId: string; amount: number }): Promise<void> {
   const plans = catalog.products.filter((p) => p.type === "subscription").map((p) => p.key);
   if (!plans.length) return;
-  const payment = await db
-    .selectFrom("purchases")
-    .select("id")
-    .where("userId", "=", refund.userId)
-    .where("product", "in", plans)
-    .where("amount", "=", Math.round(refund.amount))
-    .where("refunded", "=", 0)
-    .orderBy("createdAt", "desc")
-    .executeTakeFirst();
-  if (payment) await db.updateTable("purchases").set({ refunded: 1 }).where("id", "=", payment.id).execute();
+  for (;;) {
+    const done = await db.selectFrom("purchases").select("id").where("refundedBy", "=", refund.event).executeTakeFirst();
+    if (done) return;
+    const payment = await db
+      .selectFrom("purchases")
+      .select("id")
+      .where("userId", "=", refund.userId)
+      .where("product", "in", plans)
+      .where("amount", "=", Math.round(refund.amount))
+      .where("refunded", "=", 0)
+      .orderBy("createdAt", "desc")
+      .executeTakeFirst();
+    if (!payment) return;
+    // Another refund can take this charge first; then the next one is ours.
+    const taken = await db
+      .updateTable("purchases")
+      .set({ refunded: 1, refundedBy: refund.event })
+      .where("id", "=", payment.id)
+      .where("refunded", "=", 0)
+      .executeTakeFirst();
+    if (Number(taken.numUpdatedRows) === 1) return;
+  }
 }
 
 /** Keeps a subscription in step with Pocketsflow. An event older than the last one is ignored. */
