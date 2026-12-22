@@ -1,0 +1,140 @@
+import { type Every, findProduct, type Product } from "./catalog";
+import { db } from "./db";
+
+/** What this user has paid for. */
+export async function billingFor(userId: string) {
+  const [subscriptions, purchases, wallet] = await Promise.all([
+    db.selectFrom("subscriptions").selectAll().where("userId", "=", userId).orderBy("createdAt", "desc").execute(),
+    db.selectFrom("purchases").selectAll().where("userId", "=", userId).orderBy("createdAt", "desc").execute(),
+    db.selectFrom("credits").select("balance").where("userId", "=", userId).executeTakeFirst(),
+  ]);
+  const subscription = subscriptions.find((s) => s.active === 1);
+  const owned = purchases.filter((p) => !p.refunded && ["one-time", "license"].includes(findProduct(p.product)?.type ?? ""));
+  return {
+    subscription,
+    subscriptions,
+    purchases,
+    credits: wallet?.balance ?? 0,
+    /** True with an active plan, or something bought once. Check this before paid work. */
+    paid: !!subscription || owned.length > 0,
+  };
+}
+
+export async function hasPaid(userId: string): Promise<boolean> {
+  return (await billingFor(userId)).paid;
+}
+
+/** Takes credits for one piece of work. False when the balance is too low, and nothing is taken. */
+export async function spendCredits(userId: string, amount: number): Promise<boolean> {
+  const result = await db
+    .updateTable("credits")
+    .set((eb) => ({ balance: eb("balance", "-", amount) }))
+    .where("userId", "=", userId)
+    .where("balance", ">=", amount)
+    .executeTakeFirst();
+  return Number(result.numUpdatedRows) === 1;
+}
+
+/** A paid order. The order id makes a repeated webhook add nothing. */
+export async function recordPurchase(order: {
+  id: string;
+  userId: string;
+  product: Product;
+  amount: number;
+  currency: string;
+  licenseKey?: string;
+}): Promise<void> {
+  const credits = order.product.type === "credits" ? order.product.credits : 0;
+  await db.transaction().execute(async (tx) => {
+    const added = await tx
+      .insertInto("purchases")
+      .values({
+        id: order.id,
+        userId: order.userId,
+        product: order.product.key,
+        amount: Math.round(order.amount),
+        currency: order.currency,
+        credits,
+        licenseKey: order.licenseKey ?? null,
+        refunded: 0,
+        createdAt: new Date().toISOString(),
+      })
+      .onConflict((oc) => oc.column("id").doNothing())
+      .executeTakeFirst();
+    if (!credits || Number(added.numInsertedOrUpdatedRows) !== 1) return;
+    await tx
+      .insertInto("credits")
+      .values({ userId: order.userId, balance: credits })
+      .onConflict((oc) => oc.column("userId").doUpdateSet((eb) => ({ balance: eb("credits.balance", "+", credits) })))
+      .execute();
+  });
+}
+
+/** Takes the access or the credits back, once. The balance never goes below 0. */
+export async function refundPurchase(refund: { id: string; userId?: string; product?: Product; currency: string }): Promise<void> {
+  await db.transaction().execute(async (tx) => {
+    const order = await tx.selectFrom("purchases").selectAll().where("id", "=", refund.id).executeTakeFirst();
+    if (!order) {
+      // The refund came first. Remember it, so the order adds nothing when it arrives.
+      if (!refund.userId || !refund.product) return;
+      await tx
+        .insertInto("purchases")
+        .values({
+          id: refund.id,
+          userId: refund.userId,
+          product: refund.product.key,
+          amount: 0,
+          currency: refund.currency,
+          credits: 0,
+          licenseKey: null,
+          refunded: 1,
+          createdAt: new Date().toISOString(),
+        })
+        .onConflict((oc) => oc.column("id").doNothing())
+        .execute();
+      return;
+    }
+    const changed = await tx.updateTable("purchases").set({ refunded: 1 }).where("id", "=", order.id).where("refunded", "=", 0).executeTakeFirst();
+    if (!order.credits || Number(changed.numUpdatedRows) !== 1) return;
+    const wallet = await tx.selectFrom("credits").select("balance").where("userId", "=", order.userId).executeTakeFirst();
+    await tx
+      .updateTable("credits")
+      .set({ balance: Math.max(0, (wallet?.balance ?? 0) - order.credits) })
+      .where("userId", "=", order.userId)
+      .execute();
+  });
+}
+
+/** Keeps a subscription in step with Pocketsflow. An event older than the last one is ignored. */
+export async function saveSubscription(sub: {
+  id: string;
+  userId?: string;
+  product: Product;
+  every: Every;
+  status: string;
+  active: boolean;
+  cancelAtPeriodEnd: boolean;
+  portalUrl?: string;
+  eventAt: number;
+}): Promise<void> {
+  await db.transaction().execute(async (tx) => {
+    const known = await tx.selectFrom("subscriptions").selectAll().where("id", "=", sub.id).executeTakeFirst();
+    const userId = known?.userId ?? sub.userId;
+    if (!userId || (known && known.eventAt > sub.eventAt)) return;
+    const row = {
+      userId,
+      product: sub.product.key,
+      every: sub.every,
+      status: sub.status,
+      active: sub.active ? 1 : 0,
+      cancelAtPeriodEnd: sub.cancelAtPeriodEnd ? 1 : 0,
+      portalUrl: sub.portalUrl ?? known?.portalUrl ?? null,
+      eventAt: sub.eventAt,
+    };
+    await tx
+      .insertInto("subscriptions")
+      .values({ id: sub.id, ...row, createdAt: new Date().toISOString() })
+      .onConflict((oc) => oc.column("id").doUpdateSet(row))
+      .execute();
+  });
+}

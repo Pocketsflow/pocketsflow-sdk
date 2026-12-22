@@ -96,7 +96,8 @@ function detectPackageManager(dir: string, pkg: Record<string, any>): PackageMan
 }
 
 export function runCommand(pm: PackageManager, script: string): string {
-  return pm === 'npm' ? `npm run ${script}` : `${pm} ${script}`;
+  // `pnpm setup` is pnpm's own command.
+  return pm === 'npm' || script === 'setup' ? `${pm} run ${script}` : `${pm} ${script}`;
 }
 
 export function installCommand(pm: PackageManager): string[] {

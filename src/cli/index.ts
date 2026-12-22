@@ -2,15 +2,19 @@
 /**
  * The Pocketsflow CLI.
  *
+ *   npx pocketsflow                  everything, in one menu
+ *   npx pocketsflow create [folder]  a new app that already sells
  *   npx pocketsflow init             set up payments in this app
- *   npx pocketsflow trigger [event]  send a signed test event to the app
- *   npx pocketsflow webhook <url>    register the deployed app's webhook
+ *   npx pocketsflow listen           real events, delivered to localhost
+ *   npx pocketsflow stats | orders | products | link   the everyday commands
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { Pocketsflow } from '../client';
 import { PocketsflowError } from '../types';
-import { browserSignInAvailable, signInWithBrowser } from './auth';
+import { getKey, login, logout, whoami } from './account';
+import { type Flags, KEY_PATTERN, NotSignedIn, checkApiUrl, dashboardUrl, DEFAULT_API_URL, str } from './config';
+import { create } from './create';
 import {
   ENDPOINT_EVENTS,
   TRIGGER_EVENTS,
@@ -19,6 +23,10 @@ import {
   sendTestEvent,
   testEventBody,
 } from './events';
+import { COMMANDS, help } from './help';
+import { home } from './home';
+import { flowy, topup } from './flowy';
+import { listen } from './listen';
 import {
   CHECKOUT_PATH,
   FRAMEWORK_LABEL,
@@ -33,6 +41,7 @@ import {
   readPackageJson,
   upsertEnv,
 } from './project';
+import { balance, catalog, customers, describeProduct, link, open, orders, products, saveProduct, stats, toItems } from './store';
 import { generate } from './templates';
 import { setup } from './setup';
 import { connect } from './connect';
@@ -41,23 +50,27 @@ import {
   type Choice,
   ask,
   c,
+  clean,
+  endRail,
   fail,
+  gap,
   info,
   interactive,
+  intro,
   log,
   maskKey,
+  note,
   ok,
+  outro,
   select,
+  showBanner,
   step,
+  text,
   warn,
 } from './ui';
 
-type Flags = Record<string, string | boolean>;
-
-const DEFAULT_API_URL = 'https://api.pocketsflow.com';
-const KEY_PATTERN = /^pk_(test|live)_[A-Za-z0-9]+$/;
 /** Flags that never take a value, so `--yes order.completed` keeps the event. */
-const BOOLEAN_FLAGS = new Set(['yes', 'live', 'force', 'help', 'version', 'install', 'agent', 'dry-run', 'json', 'alongside']);
+const BOOLEAN_FLAGS = new Set(['yes', 'live', 'test', 'draft', 'agents', 'git', 'force', 'help', 'version', 'install', 'agent', 'dry-run', 'json', 'alongside', 'quiet']);
 
 function parseArgs(argv: string[]): { command: string; positional: string[]; flags: Flags } {
   const positional: string[] = [];
@@ -79,9 +92,6 @@ function parseArgs(argv: string[]): { command: string; positional: string[]; fla
   return { command: positional.shift() ?? '', positional, flags };
 }
 
-const str = (value: string | boolean | undefined): string | undefined =>
-  typeof value === 'string' && value.trim() ? value.trim() : undefined;
-
 function version(): string {
   try {
     return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).version;
@@ -91,72 +101,43 @@ function version(): string {
 }
 
 function apiUrlFrom(flags: Flags, env: Record<string, string>): string {
-  return (str(flags['api-url']) ?? env.POCKETSFLOW_API_URL ?? DEFAULT_API_URL).replace(/\/$/, '');
+  return checkApiUrl(str(flags['api-url']) ?? env.POCKETSFLOW_API_URL ?? DEFAULT_API_URL);
 }
 
-/** The dashboard that goes with an API host (api.x → app.x). */
-function dashboardUrl(apiUrl: string): string {
-  try {
-    const url = new URL(apiUrl);
-    if (url.hostname.startsWith('api.')) return `https://app.${url.hostname.slice(4)}`;
-  } catch {
-    // fall through
-  }
-  return 'https://app.pocketsflow.com';
-}
-
-const HELP = `
-  ${c.bold('pocketsflow')} ${c.dim('· Pocketsflow CLI')}
-
-  ${c.bold('Usage')}
-    npx pocketsflow setup             Offline agent setup, no key or account
-    npx pocketsflow init --agent      Alias for setup
-    npx pocketsflow connect --product <id>   Developer sign-in for an existing test product
-    npx pocketsflow init              Interactive account and product wizard
-    npx pocketsflow trigger [event]   Send a signed test event to your webhook route
-    npx pocketsflow webhook <url>     Register your deployed app's webhook
-
-  ${c.bold('setup options')}
-    --model <once|subscription|credits>     Default: once
-    --credits <count>     Whole credits per purchase (default: 500 for credits)
-    --name <name>         Display name (default: Pro or Credit pack)
-    --price <amount>      Preview only, USD (monthly for subscriptions)
-    --dry-run             Inspect and simulate without writing
-    --json                Structured report for coding agents
-    --alongside           Allow separate routes beside another payment dependency
-
-  ${c.bold('init options')}
-    --key <pk_…>          Use this API key instead of signing in
-    --live                Get a live key (default: a test key)
-    --product <id>        Use this product or subscription plan
-    --name <name>         Name of the product to create
-    --price <amount>      Its price
-    --billing <once|monthly|yearly>
-    --url <https://…>     Your deployed app: registers the webhook there
-    --no-install          Don't install the pocketsflow package
-    --force               Overwrite route files that already exist
-    -y, --yes             No questions: take the defaults
-
-  ${c.bold('trigger options')}
-    event                 ${TRIGGER_EVENTS.join(', ')}
-    --port <3000>         Where your dev server listens
-    --url <url>           Full webhook URL (instead of --port)
-    --ref <id>            clientReferenceId on the event (your user id)
-
-  Docs: https://docs.pocketsflow.com/developers/cli
-`;
-
-async function main(): Promise<number> {
-  const { command, positional, flags } = parseArgs(process.argv.slice(2));
-  if (flags.version) {
-    log(version());
-    return 0;
-  }
-  if (flags.help || !command || command === 'help') {
-    log(HELP);
-    return command || flags.help ? 0 : 1;
-  }
+/** One command. `positional` and `flags` are what followed its name. */
+async function run(command: string, positional: string[], flags: Flags): Promise<number> {
   switch (command) {
+    case 'create':
+    case 'new':
+      return create(flags, positional[0], version());
+    case 'login':
+      return login(flags);
+    case 'logout':
+      return logout();
+    case 'whoami':
+      return whoami(flags);
+    case 'stats':
+      return stats(flags);
+    case 'orders':
+    case 'sales':
+      return orders(flags);
+    case 'products':
+      return products(flags, positional[0]);
+    case 'customers':
+      return customers(flags);
+    case 'balance':
+      return balance(flags);
+    case 'link':
+      return link(flags, positional[0]);
+    case 'open':
+      return open(flags, positional[0]);
+    case 'flowy':
+    case 'ask':
+      return flowy(flags, positional.join(' ') || undefined);
+    case 'topup':
+      return topup(flags);
+    case 'listen':
+      return listen(flags);
     case 'setup':
       return setup(flags, positional);
     case 'connect':
@@ -172,11 +153,39 @@ async function main(): Promise<number> {
     case 'webhook':
     case 'webhooks':
       return webhook(positional[0] ?? str(flags.url), flags);
-    default:
-      fail(`Unknown command "${command}".`);
-      log(HELP);
+    default: {
+      fail(`Unknown command "${clean(command)}".`);
+      const near = COMMANDS.find((name) => name.startsWith(command.slice(0, 3)));
+      info(near ? `Did you mean npx pocketsflow ${near}?` : 'See every command: npx pocketsflow help');
       return 1;
+    }
   }
+}
+
+/** Commands that open with the wordmark: the ones you start from. */
+const WITH_BANNER = new Set(['create', 'new', 'init', 'login', 'flowy']);
+
+async function main(): Promise<number> {
+  const { command, positional, flags } = parseArgs(process.argv.slice(2));
+  if (flags.version) {
+    log(version());
+    return 0;
+  }
+  if (flags.help || command === 'help') {
+    await showBanner(version());
+    log(help(command === 'help' ? positional[0] : command));
+    return 0;
+  }
+  if (!command) {
+    if (!interactive()) {
+      log(help());
+      return 1;
+    }
+    await showBanner(version());
+    return home(run);
+  }
+  if (WITH_BANNER.has(command) && !flags.json) await showBanner(version());
+  return run(command, positional, flags);
 }
 
 function requireProject(): Project | null {
@@ -193,24 +202,23 @@ function requireProject(): Project | null {
 // ---------------------------------------------------------------------------
 
 async function init(flags: Flags): Promise<number> {
-  log();
-  log(`  ${c.bold('Pocketsflow')} ${c.dim('· set up payments in this app')}`);
-  log();
-
   const project = requireProject();
   if (!project) return 1;
   const auto = !!flags.yes || !interactive();
-  ok(
-    `${FRAMEWORK_LABEL[project.framework]} ${c.dim('·')} ${project.typescript ? 'TypeScript' : 'JavaScript'} ${c.dim('·')} ${project.packageManager}`
-  );
+  const found = `${FRAMEWORK_LABEL[project.framework]} · ${project.typescript ? 'TypeScript' : 'JavaScript'} · ${project.packageManager}`;
+  if (interactive()) intro('pocketsflow init', found);
+  else ok(found);
 
   const env = loadEnv(project);
   const apiUrl = apiUrlFrom(flags, env);
   const app = dashboardUrl(apiUrl);
   const wantMode: 'test' | 'live' = flags.live ? 'live' : 'test';
 
+  // A question says what the step is about; without one, a title does.
+  const title = (name: string) => (auto ? step(name) : gap());
+
   // 1. Account -------------------------------------------------------------
-  step('Connect your account');
+  title('Connect your account');
   let apiKey = str(flags.key);
   if (apiKey && !KEY_PATTERN.test(apiKey)) {
     fail('That is not a Pocketsflow API key (pk_test_… or pk_live_…).');
@@ -229,47 +237,30 @@ async function init(flags: Flags): Promise<number> {
       fail('No API key. Pass --key pk_test_… or set POCKETSFLOW_API_KEY.');
       return 1;
     }
-    const browser = await browserSignInAvailable(apiUrl);
-    const how = browser
-      ? await select('How do you want to connect?', [
-          { label: 'Sign in with the browser', value: 'browser', hint: 'recommended' },
-          { label: 'Paste an API key', value: 'paste' },
-        ])
-      : 'paste';
-    if (how === 'browser') {
-      const result = await signInWithBrowser({
-        apiUrl,
-        mode: wantMode,
-        onOpen: (url) => {
-          info('Opening your browser to sign in. If it does not open, use this link:');
-          log(`    ${c.cyan(url)}`);
-          info('Waiting for you to allow access…');
-        },
-      });
-      apiKey = result.apiKey;
-      ok('Signed in', `new ${result.mode} key ${maskKey(apiKey)}`);
-    } else {
-      info(`Create a ${wantMode} key at ${app}/developers/api-keys/add`);
-      apiKey = await ask('API key', {
-        secret: true,
-        validate: (value) => (KEY_PATTERN.test(value) ? null : 'Paste a key that starts with pk_test_ or pk_live_'),
-      });
-    }
+    // Each app gets its own key, so one can be switched off without the others.
+    apiKey = await getKey(apiUrl, wantMode, 'How do you want to connect?');
+    ok('Connected', `new ${wantMode} key ${maskKey(apiKey)}`);
   }
   const client = new Pocketsflow({ apiKey, baseUrl: apiUrl });
   const testKey = apiKey.startsWith('pk_test_');
+  let currency = 'USD';
   try {
     const me = await client.users.me();
-    ok(me.email || 'Connected', testKey ? 'test mode' : 'live mode');
+    currency = me.currency || currency;
+    ok(clean(me.email) || 'Connected', testKey ? 'test mode' : 'live mode');
   } catch (error) {
     fail(`That key did not work: ${messageOf(error)}`);
     return 1;
   }
 
+  gap();
+
   // 2. Product -------------------------------------------------------------
-  step('What buyers pay for');
-  const product = await pickProduct(client, flags, auto);
+  title('What buyers pay for');
+  const product = await pickProduct(client, flags, auto, currency);
   if (!product) return 1;
+
+  gap();
 
   // 3. Files ---------------------------------------------------------------
   step('Add it to your app');
@@ -294,8 +285,10 @@ async function init(flags: Flags): Promise<number> {
     } else ok(installCommand(project.packageManager).join(' '));
   }
 
+  gap();
+
   // 4. Webhook -------------------------------------------------------------
-  step('Webhook');
+  title('Webhook');
   let secret = env.POCKETSFLOW_WEBHOOK_SECRET;
   let deployedUrl = str(flags.url);
   if (!deployedUrl && !auto) {
@@ -337,6 +330,8 @@ async function init(flags: Flags): Promise<number> {
     }
   }
 
+  gap();
+
   // 5. Try it --------------------------------------------------------------
   step('Try it');
   const local = `http://localhost:${project.devPort}`;
@@ -365,17 +360,22 @@ async function init(flags: Flags): Promise<number> {
     }
   }
 
-  for (const line of generated.wiring ?? []) log(`  ${line}`);
+  if (generated.wiring?.length) {
+    gap();
+    step('Finish by hand');
+    for (const line of generated.wiring) text(line);
+  }
 
-  log();
-  log(`  ${c.bold('Done.')} Take a ${testKey ? 'test ' : ''}payment:`);
-  log(`    1. ${c.cyan(project.devCommand)}`);
-  log(`    2. Open ${c.cyan(`${local}${CHECKOUT_PATH}`)}`);
-  if (testKey) log(`    3. Pay with ${c.cyan('4242 4242 4242 4242')}, any future date, any CVC`);
-  log();
-  info(`Webhook without paying: npx pocketsflow trigger (while ${project.devCommand} runs)`);
-  info(`Deploying: add the 3 POCKETSFLOW_ variables to your host, then npx pocketsflow webhook https://your-app.com`);
-  log();
+  const next: Array<[string, string]> = [
+    [project.devCommand, 'start your app'],
+    [`open ${local}${CHECKOUT_PATH}`, testKey ? 'pay with 4242 4242 4242 4242' : 'a real checkout'],
+    ['npx pocketsflow listen', 'payments reach your app live'],
+    ['npx pocketsflow webhook https://…', 'once it is deployed'],
+  ];
+  const size = Math.max(...next.map(([command]) => command.length));
+  note('Next steps', next.map(([command, why]) => `${c.accent(command)}${' '.repeat(size - command.length + 2)}${c.dim(`# ${why}`)}`));
+  info('Deploying: add the 3 POCKETSFLOW_ variables to your host.');
+  outro(`Ready. Take a ${testKey ? 'test ' : ''}payment.`);
   return 0;
 }
 
@@ -384,20 +384,17 @@ interface PickedProduct {
   label: string;
 }
 
-const money = (price: number) => (Number.isInteger(price) ? `$${price}` : `$${price.toFixed(2)}`);
-const per: Record<string, string> = { weekly: '/week', monthly: '/month', yearly: '/year' };
-
-async function pickProduct(client: Pocketsflow, flags: Flags, auto: boolean): Promise<PickedProduct | null> {
+async function pickProduct(client: Pocketsflow, flags: Flags, auto: boolean, currency: string): Promise<PickedProduct | null> {
   const wanted = str(flags.product);
   if (wanted) {
     try {
       const product = await client.products.get(wanted);
-      ok(`${product.name}`, `${money(product.price)} · ${wanted}`);
+      ok(clean(product.name), wanted);
       return { id: wanted, label: product.name };
     } catch {
       try {
         const offer = await client.subscriptionOffers.get(wanted);
-        ok(`${offer.name}`, `${money(offer.price)}${per[offer.frequency] ?? ''} · ${wanted}`);
+        ok(clean(offer.name), wanted);
         return { id: wanted, label: offer.name };
       } catch (error) {
         fail(`No product or plan ${wanted} for this key: ${messageOf(error)}`);
@@ -408,54 +405,22 @@ async function pickProduct(client: Pocketsflow, flags: Flags, auto: boolean): Pr
 
   const choices: Choice<PickedProduct | null>[] = [{ label: 'Create a new product', value: null }];
   if (!auto && !str(flags.name)) {
-    const [products, offers] = await Promise.all([
-      client.products.list().catch(() => []),
-      client.subscriptionOffers.list().catch(() => []),
-    ]);
-    for (const p of Array.isArray(products) ? products.slice(0, 8) : [])
-      choices.push({ label: p.name, value: { id: p._id, label: p.name }, hint: `${money(p.price)} one-time` });
-    for (const o of Array.isArray(offers) ? offers.slice(0, 8) : [])
-      choices.push({ label: o.name, value: { id: o._id, label: o.name }, hint: `${money(o.price)}${per[o.frequency] ?? ''}` });
+    const items = await catalog(client).then((all) => toItems(all, currency), () => []);
+    for (const item of items) choices.push({ label: item.name, value: { id: item.id, label: item.name }, hint: item.price });
   }
-  const existing = choices.length > 1 ? await select('Which product?', choices) : null;
+  const existing = choices.length > 1 ? await select('Which product?', choices, { hints: 'all' }) : null;
   if (existing) return existing;
 
-  const name = str(flags.name) ?? (auto ? 'Pro' : await ask('Product name', { default: 'Pro', validate: (v) => (v.trim() ? null : 'Give it a name') }));
-  const priceText =
-    str(flags.price) ??
-    (auto ? '19' : await ask('Price in USD', { default: '19', validate: (v) => (validPrice(v) ? null : 'A price like 19 or 9.99') }));
-  if (!validPrice(priceText)) {
-    fail(`"${priceText}" is not a price.`);
-    return null;
-  }
-  const price = Number(priceText);
-  const billingFlag = str(flags.billing);
-  const billing: 'once' | 'monthly' | 'yearly' =
-    billingFlag === 'monthly' || billingFlag === 'yearly' || billingFlag === 'once'
-      ? billingFlag
-      : auto
-        ? 'once'
-        : await select<'once' | 'monthly' | 'yearly'>('Billing', [
-            { label: 'One-time payment', value: 'once' },
-            { label: 'Monthly subscription', value: 'monthly' },
-            { label: 'Yearly subscription', value: 'yearly' },
-          ]);
+  const product = await describeProduct(flags, currency, auto);
   try {
-    if (billing === 'once') {
-      const product = await client.products.create({ name, price, published: true });
-      ok(`Created "${name}"`, `${money(price)} one-time · ${product._id}`);
-      return { id: product._id, label: name };
-    }
-    const offer = await client.subscriptionOffers.create({ name, price, frequency: billing, published: true });
-    ok(`Created "${name}"`, `${money(price)}${per[billing]} · ${offer._id}`);
-    return { id: offer._id, label: name };
+    const saved = await saveProduct(client, product);
+    ok(`Created "${clean(product.name)}"`, saved._id);
+    return { id: saved._id, label: product.name };
   } catch (error) {
     fail(`Could not create the product: ${messageOf(error)}`);
     return null;
   }
 }
-
-const validPrice = (value: string) => /^\d+(\.\d{1,2})?$/.test(value.trim()) && Number(value) > 0;
 
 /** Creates the endpoint, sends Pocketsflow's own test event to it. Returns its secret. */
 async function registerEndpoint(client: Pocketsflow, appUrl: string): Promise<string | null> {
@@ -512,15 +477,20 @@ async function trigger(eventArg: string | undefined, flags: Flags): Promise<numb
   }
   const port = str(flags.port) ?? String(project.devPort);
   const url = str(flags.url) ?? `http://localhost:${port}${WEBHOOK_PATH}`;
+  if (interactive()) intro('pocketsflow trigger');
   const event = testEventBody(type, { productId: env.POCKETSFLOW_PRODUCT_ID, ref: str(flags.ref) });
   try {
     const result = await sendTestEvent(url, secret, event);
     const good = result.status >= 200 && result.status < 300;
     (good ? ok : fail)(`${type} → ${url}`, `HTTP ${result.status}`);
-    if (result.body) info(result.body);
+    if (result.body) info(clean(result.body));
     if (result.status === 400 && /signature/i.test(result.body))
       info(`Your server has another POCKETSFLOW_WEBHOOK_SECRET: restart it after changing ${project.envFile}.`);
     if (result.status === 404) info(`No route at ${WEBHOOK_PATH}. Run npx pocketsflow init, or pass --url.`);
+    if (good && interactive()) {
+      gap();
+      outro('Your webhook works.');
+    }
     return good ? 0 : 1;
   } catch (error) {
     fail(`Could not reach ${url}: ${messageOf(error)}`);
@@ -547,15 +517,28 @@ async function webhook(appUrl: string | undefined, flags: Flags): Promise<number
     return 1;
   }
   const client = new Pocketsflow({ apiKey, baseUrl: apiUrlFrom(flags, env) });
-  log();
+  if (interactive()) intro('pocketsflow webhook');
+  else log();
   const secret = await registerEndpoint(client, appUrl);
   if (!secret) return 1;
   upsertEnv(path.join(project.dir, project.envFile), { POCKETSFLOW_WEBHOOK_SECRET: secret }, 'Pocketsflow');
   ok(project.envFile, 'POCKETSFLOW_WEBHOOK_SECRET updated');
-  log();
+  gap();
   info('Copy POCKETSFLOW_WEBHOOK_SECRET from the local configuration to your host’s secret manager, then redeploy.');
-  log();
+  gap();
+  outro('Registered.');
   return 0;
+}
+
+/** What went wrong and what to do about it. */
+function explain(error: unknown): string {
+  if (error instanceof PocketsflowError) {
+    if (error.status === 401) return 'That key no longer works. Sign in again: npx pocketsflow login';
+    if (error.status === 402 && error.code === 'FLOWY_TOKENS_OUT') return 'You are out of Flowy tokens. Get more: npx pocketsflow topup';
+    if (error.status === 403) return `This key is not allowed to do that: ${clean(error.message)}`;
+    if (error.status === undefined && error.code !== 'TIMEOUT') return `Could not reach Pocketsflow (${clean(error.message)}). Check your connection.`;
+  }
+  return clean(messageOf(error));
 }
 
 function messageOf(error: unknown): string {
@@ -571,6 +554,16 @@ export { generate } from './templates';
 export { testEventBody, sendTestEvent } from './events';
 export { signInWithBrowser } from './auth';
 export { linkTestProduct } from './connect';
+export { fillEnv } from './account';
+export { openSession, readConfig, writeConfig, configPath } from './config';
+export { scaffold, envFile, callerPackageManager, nodeIsOld } from './create';
+export { describe, displayName, keyFor, productFromFlags, productsFromJson } from './catalog';
+export { localTarget, pickEvents, Seen } from './listen';
+export { renderReply, sse, tokensFor } from './flowy';
+export { productUrl } from './store';
+export { clean, fit, width, wrap, bar } from './ui';
+export { wordmark, banner } from './theme';
+export { COMMANDS, help } from './help';
 
 if (require.main === module) {
   const [major] = process.versions.node.split('.').map(Number);
@@ -579,15 +572,22 @@ if (require.main === module) {
     process.exit(1);
   }
   main().then(
-    (code) => process.exit(code),
+    (code) => {
+      if (code) endRail();
+      process.exit(code);
+    },
     (error) => {
       if (error instanceof Cancelled) {
-        log();
-        info('Cancelled.');
+        endRail('Cancelled. Nothing else was changed.');
         process.exit(130);
       }
-      log();
-      fail(messageOf(error));
+      if (process.argv.includes('--json')) {
+        process.stderr.write(`${explain(error)}\n`);
+        process.exit(1);
+      }
+      fail(explain(error));
+      if (error instanceof NotSignedIn) info('No account yet? It is free: https://app.pocketsflow.com/signup');
+      endRail();
       process.exit(1);
     }
   );

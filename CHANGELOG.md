@@ -1,5 +1,29 @@
 # Changelog
 
+## 3.29.0
+
+### Added
+
+- `npx pocketsflow create [folder]`: a new Next.js app with sign-in (Better
+  Auth), a landing page, the app, a billing page and payments. It asks what you
+  sell (subscriptions, credits, one-time products, license keys), the prices,
+  monthly or yearly and the free trial, then creates the products in your
+  account in test mode. Every answer is also a flag, for scripts and agents.
+- `npx pocketsflow` on its own opens a menu with everything the CLI does.
+- `flowy`: chat with Flowy in the terminal. It answers from your sales and
+  products, and changes something only after you say yes. `topup` buys more
+  tokens.
+- `listen`: real payment events from your account, delivered to localhost and
+  signed with your app's own secret. No tunnel, and nothing left behind.
+- `stats`, `orders`, `customers`, `balance`, `products` and `link`, with
+  `--json` for scripts.
+- `login`, `logout` and `whoami`: sign in once, in test or live mode.
+
+### Changed
+
+- The CLI has a new look: one connected line of steps, lists you can filter by
+  typing, and plain text when it is piped.
+
 ## 3.28.1
 
 ### Added

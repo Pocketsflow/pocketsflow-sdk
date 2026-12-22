@@ -71,16 +71,19 @@ export interface SendResult {
 export async function sendTestEvent(
   url: string,
   secret: string,
-  event: Record<string, unknown>
+  event: Record<string, unknown> | string,
+  /** For a body that is already text: sent byte for byte, with these headers. */
+  sent: { type?: string; id?: string } = {}
 ): Promise<SendResult> {
-  const body = JSON.stringify(event);
+  const body = typeof event === 'string' ? event : JSON.stringify(event);
+  const { type, id } = typeof event === 'string' ? sent : event;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       'user-agent': 'Pocketsflow-CLI',
-      [WEBHOOK_EVENT_HEADER]: String(event.type),
-      [WEBHOOK_EVENT_ID_HEADER]: String(event.id),
+      [WEBHOOK_EVENT_HEADER]: String(type),
+      [WEBHOOK_EVENT_ID_HEADER]: String(id),
       [WEBHOOK_SIGNATURE_V2_HEADER]: generateWebhookSignatureHeader(body, secret),
     },
     body,

@@ -30,7 +30,8 @@ test('package.json exposes the pocketsflow bin, built with a shebang', () => {
   assert.equal(pkg.bin.pocketsflow, 'dist/cli.js');
   assert.match(fs.readFileSync(BIN, 'utf8'), /^#!\/usr\/bin\/env node\n/);
   const help = execFileSync(process.execPath, [BIN, '--help'], { encoding: 'utf8' });
-  assert.match(help, /npx pocketsflow init/);
+  assert.match(help, /npx pocketsflow \[command\]/);
+  for (const name of cli.COMMANDS) assert.match(help, new RegExp(`^    ${name}\\b`, 'm'));
   assert.equal(execFileSync(process.execPath, [BIN, '-v'], { encoding: 'utf8' }).trim(), pkg.version);
 });
 
