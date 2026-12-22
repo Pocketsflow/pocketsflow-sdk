@@ -302,3 +302,12 @@ test('every command has help, and the wordmark fits 80 columns', () => {
   assert.ok(cli.banner('1.2.3', 40).every((row) => cli.width(row) <= 40));
   assert.deepEqual(cli.wrap('one two three', 7), ['one two', 'three']);
 });
+
+test('flowy: an event split between \\r and \\n still arrives', async () => {
+  const bytes = new TextEncoder().encode('event: done\r\ndata: {"text":"Hé"}\r\n\r\n');
+  for (let cut = 1; cut < bytes.length; cut++) {
+    const got = [];
+    for await (const event of cli.sse((async function* () { yield bytes.slice(0, cut); yield bytes.slice(cut); })())) got.push(event);
+    assert.deepEqual(got, [['done', { text: 'Hé' }]], `cut at ${cut}`);
+  }
+});

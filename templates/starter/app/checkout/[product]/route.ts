@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { appUrl, type Every, findProduct, mode } from "@/lib/catalog";
+import { appUrl, findProduct, mode } from "@/lib/catalog";
 import { pocketsflow } from "@/lib/pocketsflow";
 import { currentUser } from "@/lib/session";
 
@@ -16,10 +16,14 @@ export async function GET(req: NextRequest, { params }: RouteContext<"/checkout/
   }
 
   const ids = product.ids[mode()];
-  const productId =
-    product.type === "subscription"
-      ? (ids[req.nextUrl.searchParams.get("every") as Every] ?? ids.monthly ?? ids.yearly)
-      : ids.once;
+  let productId = ids.once;
+  if (product.type === "subscription") {
+    // Only what has a price today: an id of a plan you stopped selling stays in the file for the people on it.
+    const asked = req.nextUrl.searchParams.get("every");
+    const sold = (["monthly", "yearly"] as const).filter((every) => product.price[every] !== undefined);
+    const every = sold.find((option) => option === asked) ?? sold[0];
+    productId = every && ids[every];
+  }
   if (!productId || !process.env.POCKETSFLOW_API_KEY) {
     console.error(`"${product.name}" can't be sold yet: add POCKETSFLOW_API_KEY to .env and run npm run setup.`);
     return NextResponse.redirect(`${appUrl()}/billing?problem=setup`);

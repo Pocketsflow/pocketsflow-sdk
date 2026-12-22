@@ -61,7 +61,8 @@ export async function* sse(body: AsyncIterable<Uint8Array>): AsyncGenerator<[str
   const decoder = new TextDecoder();
   let buffer = '';
   for await (const chunk of body) {
-    buffer += decoder.decode(chunk, { stream: true }).replace(/\r\n/g, '\n');
+    // On the whole buffer: a chunk can end between the \r and the \n.
+    buffer = (buffer + decoder.decode(chunk, { stream: true })).replace(/\r\n/g, '\n');
     let end: number;
     while ((end = buffer.indexOf('\n\n')) >= 0) {
       const block = buffer.slice(0, end);
