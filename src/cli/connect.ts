@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { Pocketsflow } from '../client';
 import { signInWithBrowser } from './auth';
-import { detectProject, addToGitignore, loadEnv, upsertEnv } from './project';
+import { detectProject, addToGitignore, loadEnv, upsertEnv, isUntracked } from './project';
 import { localWebhookSecret } from './events';
 import { fail, info, interactive, ok } from './ui';
 
@@ -54,14 +54,7 @@ export async function linkTestProduct(dir: string, product: string, signIn: type
     return 1;
   }
   // Check again after browser approval in case the user staged files while signing in.
-  const untracked = () => {
-    const result = spawnSync('git', ['ls-files', '--', project.envFile], {
-      cwd: dir,
-      encoding: 'utf8',
-      env: { ...process.env, LC_ALL: 'C' },
-    });
-    return result.status === 0 ? !result.stdout.trim() : result.stderr?.includes('not a git repository');
-  };
+  const untracked = () => isUntracked(dir, project.envFile);
   if (!untracked()) {
     fail('Could not confirm an untracked settings file. Configure test credentials manually.');
     return 1;

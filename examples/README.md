@@ -1,5 +1,9 @@
 # Examples: monetize your app with Pocketsflow
 
+Starting a new app? `npx pocketsflow create my-app` gives you sign-in, a landing
+page, your app and payments in one go. The examples here each show one payment
+pattern on its own.
+
 Three runnable templates. Copy one with `npx degit`, add a `pk_test_` key, run
 `npm run setup`, and take a test payment in about 5 minutes.
 

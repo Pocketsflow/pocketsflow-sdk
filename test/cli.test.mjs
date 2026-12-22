@@ -30,7 +30,8 @@ test('package.json exposes the pocketsflow bin, built with a shebang', () => {
   assert.equal(pkg.bin.pocketsflow, 'dist/cli.js');
   assert.match(fs.readFileSync(BIN, 'utf8'), /^#!\/usr\/bin\/env node\n/);
   const help = execFileSync(process.execPath, [BIN, '--help'], { encoding: 'utf8' });
-  assert.match(help, /npx pocketsflow init/);
+  assert.match(help, /npx pocketsflow \[command\]/);
+  for (const name of cli.COMMANDS) assert.match(help, new RegExp(`^    ${name}\\b`, 'm'));
   assert.equal(execFileSync(process.execPath, [BIN, '-v'], { encoding: 'utf8' }).trim(), pkg.version);
 });
 
@@ -200,6 +201,18 @@ test('trigger command: signed event to the app, clear failure without a secret',
     assert.match(okRun.out, /order\.refunded → http:\/\/localhost:\d+\/api\/pocketsflow\/webhook  HTTP 200/);
     assert.equal(got.type, 'order.refunded');
     assert.equal(got.product.id, 'prod_x');
+
+    // An app made with `create` keeps its ids in pocketsflow.json.
+    fs.writeFileSync(path.join(app, '.env.local'), `POCKETSFLOW_WEBHOOK_SECRET=${secret}\n`);
+    const products = [
+      { type: 'subscription', ids: { test: { monthly: 'plan_m' }, live: {} } },
+      { type: 'credits', ids: { test: { once: 'pack' }, live: {} } },
+    ];
+    fs.writeFileSync(path.join(app, 'pocketsflow.json'), JSON.stringify({ products }));
+    await run(['trigger', '--port', port]);
+    assert.equal(got.product.id, 'pack');
+    await run(['trigger', 'customer.subscription.created', '--port', port]);
+    assert.equal(got.subscription.id, 'plan_m');
 
     const noSecret = await run(['trigger'], tempApp({ 'package.json': '{}' }));
     assert.equal(noSecret.code, 1);

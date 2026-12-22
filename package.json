@@ -1,6 +1,6 @@
 {
   "name": "pocketsflow",
-  "version": "3.28.1",
+  "version": "3.29.0",
   "description": "Official Pocketsflow SDK for Node.js and TypeScript",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -17,7 +17,8 @@
   },
   "files": [
     "dist",
-    "templates/verify.cjs"
+    "templates/verify.cjs",
+    "templates/starter"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts --clean && tsup --entry.cli src/cli/index.ts --format cjs --no-dts --target node18",

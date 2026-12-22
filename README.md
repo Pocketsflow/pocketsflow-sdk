@@ -2,6 +2,36 @@
 
 Official Node.js/TypeScript SDK for the [Pocketsflow](https://pocketsflow.com) API.
 
+## Start with the CLI
+
+```bash
+npx pocketsflow create my-app
+```
+
+<img src="https://cdn.pocketsflow.com/cli/create-1f8a17805f.gif" width="760" alt="A terminal where npx pocketsflow create asks what the app sells and the prices, then makes the app" />
+
+A few questions (what you sell, the prices, monthly or yearly, a free trial)
+and you have an app that takes payments: Next.js with sign-in
+([Better Auth](https://www.better-auth.com)), a landing page, the app behind it,
+a billing page and your products, already created in your account in test mode.
+`npm run dev` starts it with test payments arriving live.
+
+| Command | What it does |
+| --- | --- |
+| `npx pocketsflow` | Everything, in one menu |
+| `create [folder]` | A new app with sign-in, a landing page and payments |
+| `init` | Adds checkout and a webhook to the app you have |
+| `flowy` | Ask Flowy about your business, or have it do the work. `topup` buys more tokens |
+| `listen` | Real payment events, delivered to localhost. No tunnel |
+| `trigger [event]` | A signed test event |
+| `stats`, `orders`, `customers`, `balance` | How the business is doing |
+| `products`, `link` | List, create and share what you sell |
+| `login`, `logout`, `whoami` | Your account, in test or live mode |
+
+Every command takes `--help`, and `--json` where there is something to read.
+Refunds and withdrawals stay in the dashboard.
+Guide: https://docs.pocketsflow.com/developers/cli
+
 ## Zero-config setup for coding agents
 
 Run this in a Node app with a package.json, using Node 18 or newer.
@@ -174,7 +204,8 @@ const newProduct = await pocketsflow.products.create({
 
 ## Templates
 
-Runnable apps in [`examples/`](./examples), each ready in about 5 minutes:
+For a new app, use `npx pocketsflow create`. To read one payment pattern on its
+own, these small apps are in [`examples/`](./examples):
 
 | Template | For |
 | --- | --- |

@@ -1,0 +1,15 @@
+{
+  "name": "My app",
+  "tagline": "The faster way to get it done.",
+  "currency": "USD",
+  "products": [
+    {
+      "key": "pro",
+      "type": "subscription",
+      "name": "Pro",
+      "price": { "monthly": 19, "yearly": 190 },
+      "features": ["Everything in Free", "No limits", "Priority support"],
+      "ids": { "test": {}, "live": {} }
+    }
+  ]
+}
