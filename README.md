@@ -1000,6 +1000,7 @@ const { posts } = await pocketsflow.marketing.generate({
   channels: ['x'],
   count: 3,
   idea: 'The mistake most beginners make',
+  language: 'en', // default: your account's language
 });
 
 // An AI picture for the first one (paid plans, bought tokens)
