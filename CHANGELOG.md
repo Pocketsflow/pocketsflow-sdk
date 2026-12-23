@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.31.0
+
+### Added
+
+- `marketing.generate()` takes `language`, to write posts in another language
+  than your account's.
+
 ## 3.30.0
 
 ### Added

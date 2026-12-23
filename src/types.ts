@@ -8416,6 +8416,8 @@ export interface GenerateMarketingPostsParams {
   count?: number;
   /** What the post is about, in your words (up to 400 characters). */
   idea?: string;
+  /** Language to write in, e.g. `en`, `zh` or `zh-Hant` (default: your account's language). */
+  language?: string;
   /** Also make an AI picture or video for every post (paid plans, bought tokens). */
   media?: MarketingMediaParams;
 }
