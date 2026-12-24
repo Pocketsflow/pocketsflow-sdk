@@ -989,8 +989,10 @@ await pocketsflow.weeklyReport.updateSettings({ enabled: false });
 ### Marketing
 
 Posts, carousels and reels for your products, in your words or written by
-Flowy. Start the free trial and connect your social accounts in the dashboard
-first.
+Flowy. Start the 14-day free trial (or have a paid plan) and connect your
+social accounts in the dashboard first. Until then you can only read and delete
+posts: everything else answers `403 MARKETING_PLAN_REQUIRED`, and `offer` in
+`marketing.get()` lists the plans.
 
 ```typescript
 const { products, accounts, x, costs } = await pocketsflow.marketing.get();

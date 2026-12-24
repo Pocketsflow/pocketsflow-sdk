@@ -800,6 +800,7 @@ export type {
   MarketingAccount,
   MarketingTrial,
   MarketingXPosts,
+  MarketingOffer,
   MarketingState,
   MarketingMediaParams,
   CreateMarketingPostParams,

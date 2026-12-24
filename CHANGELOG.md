@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.33.0
+
+### Added
+
+- `marketing.get()` answers `offer` while Marketing isn't on: the plans it
+  starts with, monthly and yearly, and the free days.
+- `x.trial` has `plan`, `interval` and `price`: what the card is charged when
+  the trial ends.
+
+### Changed
+
+- All of Marketing now needs its 14-day free trial (with a card, in the
+  dashboard) or a paid plan, not only posting. Without it you can still read
+  and delete posts; everything else answers `403 MARKETING_PLAN_REQUIRED`.
+- `x.trial.xPosts` and `x.trial.pricePerMonth` are no longer sent. Read
+  `x.limit` and `x.trial.price` instead.
+
 ## 3.32.0
 
 ### Added

@@ -3902,7 +3902,9 @@ class MarketingMediaResource {
  * Marketing: Flowy writes posts, carousels and reels for your products, you
  * schedule them, and each one counts its own clicks and sales. Accounts are
  * connected in the dashboard, and only a post whose files were made there
- * (`filesReady`) is posted for you; the rest are reminders.
+ * (`filesReady`) is posted for you; the rest are reminders. It needs the free
+ * trial, started in the dashboard, or a paid plan: without it everything but
+ * `get()` and `delete()` answers `403 MARKETING_PLAN_REQUIRED`.
  */
 class MarketingResource {
   /** AI pictures and videos for posts. */
