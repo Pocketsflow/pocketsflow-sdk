@@ -8338,6 +8338,8 @@ export interface MarketingPost {
   clicks: number;
   sales: number;
   revenue: number;
+  /** You wrote it (`marketing.create()`): `caption` is the whole post, X only. */
+  own?: boolean;
   createdAt: string;
 }
 
@@ -8350,17 +8352,22 @@ export interface MarketingAccount {
    */
   status: 'connected' | 'reconnect' | 'available' | 'approval';
   handle?: string;
-  /** Not on this plan and no free trial running (X): nothing is posted there. */
+  /** No paid plan and no free trial running: nothing is posted there. */
   locked?: boolean;
 }
 
-/** The Free plan's trial of posting to X. It starts when you connect X in the dashboard. */
+/** Marketing's free trial. It starts in the dashboard, with a card. */
 export interface MarketingTrial {
   status: 'available' | 'active' | 'used';
   days: number;
   xPosts: number;
+  /** What it costs a month after the trial, in dollars. */
+  pricePerMonth?: number;
   daysLeft?: number;
   endsAt?: string;
+  /** A card is on it: charged at `endsAt`, unless `canceled`. */
+  card?: boolean;
+  canceled?: boolean;
 }
 
 /** Posting to X, the one network that charges for every post. */
@@ -8428,6 +8435,20 @@ export interface GenerateMarketingPostsResponse {
   written: boolean;
 }
 
+export interface CreateMarketingPostParams {
+  /** One of your published products. */
+  productId: string;
+  /** The whole post, up to 280 characters as X counts them. Longer is refused, never cut. */
+  text: string;
+  /**
+   * `cover` adds the product's own picture, which is made in the dashboard
+   * before the post can go out by itself (default `none`).
+   */
+  picture?: 'cover' | 'none';
+  /** ISO time in the future. Leave it out to keep a draft. */
+  scheduledAt?: string;
+}
+
 export interface UpdateMarketingPostParams {
   hook?: string;
   caption?: string;
@@ -8440,6 +8461,8 @@ export interface UpdateMarketingPostParams {
   /** ISO time in the future to schedule, `null` to unschedule. */
   scheduledAt?: string | null;
   status?: 'draft' | 'scheduled' | 'posted';
+  /** Only on a post you wrote (`own`). */
+  picture?: 'cover' | 'none';
 }
 
 export interface MarketingMediaModel {

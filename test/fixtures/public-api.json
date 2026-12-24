@@ -2073,6 +2073,11 @@
       "operationId": "generateMarketingPosts"
     },
     {
+      "method": "POST",
+      "path": "/marketing-studio/posts",
+      "operationId": "createMarketingPost"
+    },
+    {
       "method": "PATCH",
       "path": "/marketing-studio/posts/{id}",
       "operationId": "updateMarketingPost"

@@ -802,6 +802,7 @@ export type {
   MarketingXPosts,
   MarketingState,
   MarketingMediaParams,
+  CreateMarketingPostParams,
   GenerateMarketingPostsParams,
   GenerateMarketingPostsResponse,
   UpdateMarketingPostParams,

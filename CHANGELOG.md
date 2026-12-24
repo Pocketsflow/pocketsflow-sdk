@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.32.0
+
+### Added
+
+- `marketing.create()`: save a post in your own words and schedule it. It goes
+  out on X exactly as written, with no AI and no tokens. `own` on a post says
+  you wrote it, and `marketing.update()` takes `picture` for those.
+- `x.trial` has `pricePerMonth`, `card` and `canceled`.
+
+### Changed
+
+- Marketing's free trial now takes a card and starts in the dashboard. Posting
+  and connecting accounts need the trial or a paid plan.
+
 ## 3.31.0
 
 ### Added
