@@ -14,8 +14,8 @@
 - All of Marketing now needs its 14-day free trial (with a card, in the
   dashboard) or a paid plan, not only posting. Without it you can still read
   and delete posts; everything else answers `403 MARKETING_PLAN_REQUIRED`.
-- `x.trial.xPosts` and `x.trial.pricePerMonth` are no longer sent. Read
-  `x.limit` and `x.trial.price` instead.
+- `x.trial.xPosts` and `x.trial.pricePerMonth` are deprecated. Read `x.limit`
+  and `x.trial.price` instead.
 
 ## 3.32.0
 

@@ -8370,9 +8370,9 @@ export interface MarketingTrial {
   interval?: 'month' | 'year';
   /** In dollars. */
   price?: number;
-  /** @deprecated Not sent any more: see `limit` on `MarketingXPosts`. */
+  /** @deprecated Use `limit` on `MarketingXPosts`. */
   xPosts?: number;
-  /** @deprecated Not sent any more: see `price` and `interval`. */
+  /** @deprecated Use `price` and `interval`. */
   pricePerMonth?: number;
 }
 
