@@ -988,11 +988,19 @@ await pocketsflow.weeklyReport.updateSettings({ enabled: false });
 
 ### Marketing
 
-Posts, carousels and reels for your products, written by Flowy. Connect your
-social accounts in the dashboard first.
+Posts, carousels and reels for your products, in your words or written by
+Flowy. Start the free trial and connect your social accounts in the dashboard
+first.
 
 ```typescript
 const { products, accounts, x, costs } = await pocketsflow.marketing.get();
+
+// Your own words, on X exactly as written (no AI, no tokens)
+await pocketsflow.marketing.create({
+  productId: products[0].id,
+  text: "I spent 6 months on this course. It's out today.",
+  scheduledAt: '2027-01-04T09:00:00Z',
+});
 
 const { posts } = await pocketsflow.marketing.generate({
   productId: products[0].id,

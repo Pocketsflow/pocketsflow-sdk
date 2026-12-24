@@ -284,6 +284,7 @@ import {
   PennyUsage,
   MarketingState,
   MarketingPost,
+  CreateMarketingPostParams,
   GenerateMarketingPostsParams,
   GenerateMarketingPostsResponse,
   UpdateMarketingPostParams,
@@ -3926,6 +3927,17 @@ class MarketingResource {
       '/marketing-studio/generate',
       { body: params }
     );
+  }
+
+  /**
+   * Save a post in your own words, and schedule it with `scheduledAt`. It goes
+   * out on X exactly as written, up to 280 characters: no AI, no Flowy tokens.
+   */
+  async create(params: CreateMarketingPostParams): Promise<MarketingPost> {
+    const res = await this.client.request<unknown>('POST', '/marketing-studio/posts', {
+      body: params,
+    });
+    return unwrap<MarketingPost>(res, 'post');
   }
 
   /** Change the words, look or networks, schedule a post or mark it posted. */

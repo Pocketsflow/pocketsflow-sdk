@@ -129,6 +129,7 @@ const SDK = {
   updateSellingProfile: () => pf.users.updateSellingProfile({ sellingSetup: 'code' }),
   getMarketing: () => pf.marketing.get(),
   generateMarketingPosts: () => pf.marketing.generate({ productId: ID, format: 'reel', channels: ['x'] }),
+  createMarketingPost: () => pf.marketing.create({ productId: ID, text: 'Out now.' }),
   updateMarketingPost: () => pf.marketing.update(ID, { scheduledAt: null }),
   deleteMarketingPost: () => pf.marketing.delete(ID),
   listMarketingMediaModels: () => pf.marketing.media.catalog(),
