@@ -8352,37 +8352,69 @@ export interface MarketingAccount {
    */
   status: 'connected' | 'reconnect' | 'available' | 'approval';
   handle?: string;
-  /** No paid plan and no free trial running: nothing is posted there. */
+  /** Marketing isn't on (no free trial running, no paid plan): nothing is posted there. */
   locked?: boolean;
 }
 
-/** Marketing's free trial. It starts in the dashboard, with a card. */
+/** The free trial of all of Marketing. It starts in the dashboard, with a card. */
 export interface MarketingTrial {
   status: 'available' | 'active' | 'used';
   days: number;
-  xPosts: number;
-  /** What it costs a month after the trial, in dollars. */
-  pricePerMonth?: number;
   daysLeft?: number;
   endsAt?: string;
-  /** A card is on it: charged at `endsAt`, unless `canceled`. */
+  /** A card is on it: `price` is charged at `endsAt`, then every `interval`, unless `canceled`. */
   card?: boolean;
   canceled?: boolean;
+  /** The plan you picked, like `tier1`. */
+  plan?: string;
+  interval?: 'month' | 'year';
+  /** In dollars. */
+  price?: number;
+  /** @deprecated Use `limit` on `MarketingXPosts`. */
+  xPosts?: number;
+  /** @deprecated Use `price` and `interval`. */
+  pricePerMonth?: number;
 }
 
-/** Posting to X, the one network that charges for every post. */
+/** Whether Marketing is on, and posting to X, the one network that charges for every post. */
 export interface MarketingXPosts {
+  /**
+   * False: Marketing isn't on, whatever the network. You can read and delete
+   * posts; everything else answers `403 MARKETING_PLAN_REQUIRED` until you
+   * start it in the dashboard (`offer` on `MarketingState`).
+   */
   allowed: boolean;
-  /** X posts included each month, or in the trial. */
+  /** X posts included each month, or once for a whole trial. */
   limit: number;
   used: number;
   left: number;
-  /** Null on the Free plan. */
+  /** Null without a paid month: a trial's posts don't come back. */
   renewsAt: string | null;
   /** Bought Flowy tokens for one more post, and for a post with a link. */
   tokens: { post: number; link: number };
-  /** Only on the Free plan. */
+  /** Not on a plan you pay for. */
   trial?: MarketingTrial;
+}
+
+/** What Marketing starts with, in the dashboard: pick a plan, add a card. */
+export interface MarketingOffer {
+  /** Free days before the first charge. 0: your trial is over. */
+  freeDays: number;
+  /** The name of a plan you already have and keep. */
+  keeps?: string;
+  plans: Array<{
+    plan: string;
+    name: string;
+    /** In dollars. */
+    pricePerMonth: number;
+    pricePerYear?: number;
+    popular?: boolean;
+    /** Posts to X each month. */
+    xPosts: number;
+    /** Email subscribers, and emails a month. */
+    subscribers: number;
+    emails: number;
+  }>;
 }
 
 /** `marketing.get()`. */
@@ -8393,6 +8425,8 @@ export interface MarketingState {
   products: Array<{ id: string; name: string; price: number; currency: string }>;
   accounts: MarketingAccount[];
   x?: MarketingXPosts;
+  /** Only while Marketing isn't on (`x.allowed` is false). */
+  offer?: MarketingOffer;
   /** The last 30 days. */
   stats: { clicks: number; sales: number; revenue: number };
   /** Flowy tokens per post, by format. */
