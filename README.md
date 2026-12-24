@@ -1013,6 +1013,15 @@ const { posts } = await pocketsflow.marketing.generate({
   language: 'en', // default: your account's language
 });
 
+// One of our photos behind the first slide's words (every plan, no tokens)
+const [photo] = (await pocketsflow.marketing.photos()).filter((p) => p.topic === 'desk');
+await pocketsflow.marketing.update(posts[0].id, {
+  style: 'photo',
+  slides: posts[0].slides.map((slide, i) =>
+    i === 0 ? { ...slide, imageUrl: photo.url } : slide
+  ),
+});
+
 // An AI picture for the first one (paid plans, bought tokens)
 await pocketsflow.marketing.media.create(posts[0].id, { kind: 'image' });
 const post = await pocketsflow.marketing.media.get(posts[0].id); // post.media.status
@@ -1021,7 +1030,9 @@ await pocketsflow.marketing.update(posts[0].id, { scheduledAt: '2027-01-04T18:00
 ```
 
 A scheduled post goes out by itself only to connected accounts, once its files
-were made in the dashboard (`filesReady`). Otherwise you get a reminder.
+were made in the dashboard (`filesReady`): open
+[Marketing](https://app.pocketsflow.com/marketing) once after scheduling, and
+they are made for every planned post. Otherwise you get a reminder.
 
 ### Tracked links
 

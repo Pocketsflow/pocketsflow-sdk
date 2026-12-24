@@ -2089,6 +2089,11 @@
     },
     {
       "method": "GET",
+      "path": "/marketing-studio/photos",
+      "operationId": "listMarketingPhotos"
+    },
+    {
+      "method": "GET",
       "path": "/marketing-studio/media/catalog",
       "operationId": "listMarketingMediaModels"
     },

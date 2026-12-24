@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.34.0
+
+### Added
+
+- `marketing.photos()`: our photos by topic, for behind a slide's words. They're
+  on every plan and cost nothing. `marketing.update()` takes one as `imageUrl`
+  on a slide.
+- A slide has `card` when its picture is shown whole, on a card above the words
+  (your product's own). `media.picture` is the last picture AI made for a post.
+- `filesVersion` on a post whose files aren't made yet.
+
+### Changed
+
+- Opening Marketing in the dashboard now makes the files (`filesReady`) of every
+  post scheduled on a connected network, so posts you schedule from code go out
+  by themselves.
+
 ## 3.33.0
 
 ### Added

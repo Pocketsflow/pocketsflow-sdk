@@ -8284,7 +8284,39 @@ export type MarketingMediaKind = 'image' | 'video';
 export interface MarketingSlide {
   heading: string;
   body?: string;
+  /**
+   * The picture behind the words with `style: 'photo'`: the product's own, one
+   * of our photos (`marketing.photos()`), or an AI picture you had made.
+   */
   imageUrl?: string;
+  /** The picture is shown whole, on a card above the words: the product's own. */
+  card?: boolean;
+}
+
+export type MarketingPhotoTopic =
+  | 'desk'
+  | 'phone'
+  | 'study'
+  | 'code'
+  | 'money'
+  | 'home'
+  | 'city'
+  | 'nature'
+  | 'art'
+  | 'music'
+  | 'beauty'
+  | 'food'
+  | 'fitness'
+  | 'travel';
+
+/** One of our photos (`marketing.photos()`): put its `url` on a slide. */
+export interface MarketingPhoto {
+  topic: MarketingPhotoTopic;
+  url: string;
+  /** The same photo for a small tile. */
+  small: string;
+  /** Made with AI: the networks are told, and may say so on the post. */
+  madeWithAi?: boolean;
 }
 
 /** What one connected network answered. */
@@ -8305,6 +8337,8 @@ export interface MarketingMediaJob {
   status: 'pending' | 'done' | 'failed';
   tokens: number;
   error?: string;
+  /** The last picture AI made for this post, also when its slides show another one now. */
+  picture?: string;
 }
 
 export interface MarketingPost {
@@ -8327,8 +8361,14 @@ export interface MarketingPost {
   status: 'draft' | 'scheduled' | 'posted';
   scheduledAt?: string | null;
   postedAt?: string | null;
-  /** The finished files are made in the dashboard. False = a reminder, nothing is posted for you. */
+  /**
+   * The finished files are made. Opening Marketing in the dashboard makes them
+   * for every post scheduled on a connected network. False = a reminder,
+   * nothing is posted for you.
+   */
   filesReady?: boolean;
+  /** While they aren't made: the version of the post they're for (the dashboard's own check). */
+  filesVersion?: string;
   results?: MarketingPostResult[];
   /** The post's own tracked link: its clicks and sales are counted. */
   link?: string;
@@ -8442,7 +8482,10 @@ export interface MarketingMediaParams {
   seconds?: number;
   /** What to show (up to 600 characters); Flowy imagines a scene otherwise. */
   prompt?: string;
-  /** Video only: start from a fresh AI picture, even if the post has one. */
+  /**
+   * Video only: start from a fresh AI picture, even if the post has one. A new
+   * post always gets one, and so does one that opens with the product's own.
+   */
   newPicture?: boolean;
   /** Video only: the model for that first picture. */
   pictureModel?: string;
@@ -8489,7 +8532,15 @@ export interface UpdateMarketingPostParams {
   hashtags?: string[];
   style?: MarketingStyle;
   channels?: MarketingPlatform[];
-  slides?: Array<{ heading: string; body?: string }>;
+  slides?: Array<{
+    heading: string;
+    body?: string;
+    /**
+     * A `url` from `marketing.photos()`, the product's own picture,
+     * `media.picture`, or one already on the post. Any other URL is ignored.
+     */
+    imageUrl?: string;
+  }>;
   /** Put the tracked link in the X post too (costs `x.tokens.link` bought tokens). */
   xLink?: boolean;
   /** ISO time in the future to schedule, `null` to unschedule. */
