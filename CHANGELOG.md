@@ -14,6 +14,8 @@
   you connected, not only X, and `xLink` for the tracked link in the X post.
 - `attachments` on a post you wrote: the photos or the video you put on it in
   the dashboard.
+- `fix` on a network's answer when a post didn't go out: `connect`, `change`,
+  `retry` or `check`.
 
 ### Changed
 

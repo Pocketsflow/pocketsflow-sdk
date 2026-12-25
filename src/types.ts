@@ -8338,7 +8338,14 @@ export interface MarketingPostResult {
   url?: string;
   /** It's up, but only the account's owner can see it for now. */
   onlyMe?: boolean;
+  /** Why it didn't go out, in words for the seller. */
   error?: string;
+  /**
+   * What gets a `failed` post out: `connect` the account again, `change` the
+   * post (the same one would be refused again), `retry` it, or `check` on the
+   * network first (it never answered, so the post may be up).
+   */
+  fix?: 'connect' | 'change' | 'retry' | 'check';
 }
 
 /** The last AI picture or video job for a post. */
