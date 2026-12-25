@@ -8328,9 +8328,14 @@ export interface MarketingAttachment {
   width?: number;
   height?: number;
   seconds?: number;
+  /** A video's size. */
+  bytes?: number;
 }
 
-/** What one connected network answered. */
+/**
+ * What one network answered. One of the post's networks that isn't connected
+ * has a `failed` answer too, once the others get the post.
+ */
 export interface MarketingPostResult {
   platform: MarketingPlatform;
   /** `sent` = it waits in that network's app (TikTok's inbox), where you post it yourself. */
@@ -8341,9 +8346,9 @@ export interface MarketingPostResult {
   /** Why it didn't go out, in words for the seller. */
   error?: string;
   /**
-   * What gets a `failed` post out: `connect` the account again, `change` the
-   * post (the same one would be refused again), `retry` it, or `check` on the
-   * network first (it never answered, so the post may be up).
+   * What gets a `failed` post out: `connect` the account and post it again,
+   * `change` the post (the same one would be refused again), `retry` it, or
+   * `check` on the network first (it never answered, so the post may be up).
    */
   fix?: 'connect' | 'change' | 'retry' | 'check';
 }
