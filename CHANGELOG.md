@@ -24,6 +24,8 @@
   nothing is planned that can't go out.
 - A post you wrote goes out by itself, with or without a picture. For one Flowy
   wrote, opening Marketing in the dashboard makes its files (`filesReady`).
+- `postedAt` is also there on a post that's up on some of its networks while
+  others still have to take it.
 
 ## 3.33.0
 

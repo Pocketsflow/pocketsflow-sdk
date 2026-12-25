@@ -8384,6 +8384,10 @@ export interface MarketingPost {
    */
   status: 'draft' | 'scheduled' | 'posted';
   scheduledAt?: string | null;
+  /**
+   * When it last went out on a network, also while others still have to take
+   * it, or when you marked it posted.
+   */
   postedAt?: string | null;
   /**
    * The finished files are there: always, on a post you wrote. For one Flowy
