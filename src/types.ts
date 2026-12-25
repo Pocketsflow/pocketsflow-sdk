@@ -8319,6 +8319,17 @@ export interface MarketingPhoto {
   madeWithAi?: boolean;
 }
 
+/** A photo or the video on a post you wrote. You add them in the dashboard. */
+export interface MarketingAttachment {
+  type: 'image' | 'video';
+  url: string;
+  /** A video's first picture. */
+  cover?: string;
+  width?: number;
+  height?: number;
+  seconds?: number;
+}
+
 /** What one connected network answered. */
 export interface MarketingPostResult {
   platform: MarketingPlatform;
@@ -8351,19 +8362,20 @@ export interface MarketingPost {
   hook: string;
   caption: string;
   hashtags: string[];
+  /** Empty on a post you wrote: see `attachments`. */
   slides: MarketingSlide[];
   channels: MarketingPlatform[];
   /**
-   * `scheduled`: at `scheduledAt` it goes to connected accounts (when
-   * `filesReady`) and you are reminded about the rest. `posted`: it's up on
-   * every network of the post, or you marked it posted.
+   * `scheduled`: at `scheduledAt` it goes to its connected accounts (when
+   * `filesReady`). `posted`: it's up on every network of the post, or you
+   * marked it posted.
    */
   status: 'draft' | 'scheduled' | 'posted';
   scheduledAt?: string | null;
   postedAt?: string | null;
   /**
-   * The finished files are made. Opening Marketing in the dashboard makes them
-   * for every post scheduled on a connected network. False = a reminder,
+   * The finished files are there: always, on a post you wrote. For one Flowy
+   * wrote, opening Marketing in the dashboard makes them. False = a reminder,
    * nothing is posted for you.
    */
   filesReady?: boolean;
@@ -8378,8 +8390,10 @@ export interface MarketingPost {
   clicks: number;
   sales: number;
   revenue: number;
-  /** You wrote it (`marketing.create()`): `caption` is the whole post, X only. */
+  /** You wrote it (`marketing.create()`): `caption` is the whole post. */
   own?: boolean;
+  /** On a post you wrote: up to 4 photos or one video, in order. */
+  attachments?: MarketingAttachment[];
   createdAt: string;
 }
 
@@ -8387,8 +8401,8 @@ export interface MarketingAccount {
   platform: MarketingPlatform;
   /**
    * `reconnect`: sign in again in the dashboard. `available`: you can connect
-   * it there. `approval`: the network hasn't approved us yet, so posts are
-   * reminders with the file to download.
+   * it there. `approval`: the network hasn't approved us yet, so nothing can be
+   * scheduled there.
    */
   status: 'connected' | 'reconnect' | 'available' | 'approval';
   handle?: string;
@@ -8515,14 +8529,26 @@ export interface GenerateMarketingPostsResponse {
 export interface CreateMarketingPostParams {
   /** One of your published products. */
   productId: string;
-  /** The whole post, up to 280 characters as X counts them. Longer is refused, never cut. */
+  /**
+   * The whole post, sent exactly as written. X takes 280 characters (255 with
+   * `xLink`) and Threads 500: a longer one can't be scheduled there.
+   */
   text: string;
   /**
-   * `cover` adds the product's own picture, which is made in the dashboard
-   * before the post can go out by itself (default `none`).
+   * Where it goes (default `['x']`). X, Threads, Facebook and LinkedIn take
+   * words alone; Instagram and Pinterest need a photo or a video, TikTok and
+   * YouTube a video.
    */
+  channels?: MarketingPlatform[];
+  /** `cover` adds the product's own picture (default `none`). */
   picture?: 'cover' | 'none';
-  /** ISO time in the future. Leave it out to keep a draft. */
+  /** Put the tracked link in the X post too (costs `x.tokens.link` bought tokens). */
+  xLink?: boolean;
+  /**
+   * ISO time in the future. Leave it out to keep a draft. Every network in
+   * `channels` has to be connected in the dashboard first: otherwise the call
+   * answers `409 MARKETING_CONNECT_FIRST`.
+   */
   scheduledAt?: string;
 }
 
@@ -8543,10 +8569,16 @@ export interface UpdateMarketingPostParams {
   }>;
   /** Put the tracked link in the X post too (costs `x.tokens.link` bought tokens). */
   xLink?: boolean;
-  /** ISO time in the future to schedule, `null` to unschedule. */
+  /**
+   * ISO time in the future to schedule on connected networks
+   * (`409 MARKETING_CONNECT_FIRST` when one isn't), `null` to unschedule.
+   */
   scheduledAt?: string | null;
   status?: 'draft' | 'scheduled' | 'posted';
-  /** Only on a post you wrote (`own`). */
+  /**
+   * Only on a post you wrote (`own`): `cover` adds the product's own picture
+   * when it has no photo or video, `none` takes its photos or video off.
+   */
   picture?: 'cover' | 'none';
 }
 

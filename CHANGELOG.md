@@ -10,12 +10,18 @@
 - A slide has `card` when its picture is shown whole, on a card above the words
   (your product's own). `media.picture` is the last picture AI made for a post.
 - `filesVersion` on a post whose files aren't made yet.
+- `marketing.create()` takes `channels`, so your own words go to every network
+  you connected, not only X, and `xLink` for the tracked link in the X post.
+- `attachments` on a post you wrote: the photos or the video you put on it in
+  the dashboard.
 
 ### Changed
 
-- Opening Marketing in the dashboard now makes the files (`filesReady`) of every
-  post scheduled on a connected network, so posts you schedule from code go out
-  by themselves.
+- A post can only be scheduled on connected accounts. `marketing.create()` and
+  `marketing.update()` answer `409 MARKETING_CONNECT_FIRST` when one isn't, so
+  nothing is planned that can't go out.
+- A post you wrote goes out by itself, with or without a picture. For one Flowy
+  wrote, opening Marketing in the dashboard makes its files (`filesReady`).
 
 ## 3.33.0
 

@@ -796,6 +796,7 @@ export type {
   MarketingSlide,
   MarketingPhotoTopic,
   MarketingPhoto,
+  MarketingAttachment,
   MarketingPostResult,
   MarketingMediaJob,
   MarketingPost,
