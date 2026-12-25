@@ -997,10 +997,12 @@ posts: everything else answers `403 MARKETING_PLAN_REQUIRED`, and `offer` in
 ```typescript
 const { products, accounts, x, costs } = await pocketsflow.marketing.get();
 
-// Your own words, on X exactly as written (no AI, no tokens)
+// Your own words, exactly as written (no AI, no tokens), where you're connected
+const connected = accounts.filter((a) => a.status === 'connected').map((a) => a.platform);
 await pocketsflow.marketing.create({
   productId: products[0].id,
   text: "I spent 6 months on this course. It's out today.",
+  channels: connected.filter((id) => ['x', 'threads', 'facebook', 'linkedin'].includes(id)),
   scheduledAt: '2027-01-04T09:00:00Z',
 });
 
@@ -1013,6 +1015,15 @@ const { posts } = await pocketsflow.marketing.generate({
   language: 'en', // default: your account's language
 });
 
+// One of our photos behind the first slide's words (every plan, no tokens)
+const [photo] = (await pocketsflow.marketing.photos()).filter((p) => p.topic === 'desk');
+await pocketsflow.marketing.update(posts[0].id, {
+  style: 'photo',
+  slides: posts[0].slides.map((slide, i) =>
+    i === 0 ? { ...slide, imageUrl: photo.url } : slide
+  ),
+});
+
 // An AI picture for the first one (paid plans, bought tokens)
 await pocketsflow.marketing.media.create(posts[0].id, { kind: 'image' });
 const post = await pocketsflow.marketing.media.get(posts[0].id); // post.media.status
@@ -1020,8 +1031,12 @@ const post = await pocketsflow.marketing.media.get(posts[0].id); // post.media.s
 await pocketsflow.marketing.update(posts[0].id, { scheduledAt: '2027-01-04T18:00:00Z' });
 ```
 
-A scheduled post goes out by itself only to connected accounts, once its files
-were made in the dashboard (`filesReady`). Otherwise you get a reminder.
+A post can only be scheduled on connected accounts: when one isn't, the call
+answers `409 MARKETING_CONNECT_FIRST`. A post you wrote then goes out by itself;
+add your own photos or a video to it in the dashboard (`attachments`). One Flowy
+wrote also needs its files (`filesReady`): open
+[Marketing](https://app.pocketsflow.com/marketing) once after scheduling, and
+they are made for every planned post. Otherwise you get a reminder.
 
 ### Tracked links
 

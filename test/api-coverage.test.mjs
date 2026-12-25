@@ -132,6 +132,7 @@ const SDK = {
   createMarketingPost: () => pf.marketing.create({ productId: ID, text: 'Out now.' }),
   updateMarketingPost: () => pf.marketing.update(ID, { scheduledAt: null }),
   deleteMarketingPost: () => pf.marketing.delete(ID),
+  listMarketingPhotos: () => pf.marketing.photos(),
   listMarketingMediaModels: () => pf.marketing.media.catalog(),
   makeMarketingMedia: () => pf.marketing.media.create(ID, { kind: 'image' }),
   getMarketingMedia: () => pf.marketing.media.get(ID),

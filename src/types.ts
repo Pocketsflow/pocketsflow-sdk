@@ -8284,10 +8284,58 @@ export type MarketingMediaKind = 'image' | 'video';
 export interface MarketingSlide {
   heading: string;
   body?: string;
+  /**
+   * The picture behind the words with `style: 'photo'`: the product's own, one
+   * of our photos (`marketing.photos()`), or an AI picture you had made.
+   */
   imageUrl?: string;
+  /** The picture is shown whole, on a card above the words: the product's own. */
+  card?: boolean;
 }
 
-/** What one connected network answered. */
+export type MarketingPhotoTopic =
+  | 'desk'
+  | 'phone'
+  | 'study'
+  | 'code'
+  | 'money'
+  | 'home'
+  | 'city'
+  | 'nature'
+  | 'art'
+  | 'music'
+  | 'beauty'
+  | 'food'
+  | 'fitness'
+  | 'travel';
+
+/** One of our photos (`marketing.photos()`): put its `url` on a slide. */
+export interface MarketingPhoto {
+  topic: MarketingPhotoTopic;
+  url: string;
+  /** The same photo for a small tile. */
+  small: string;
+  /** Made with AI: the networks are told, and may say so on the post. */
+  madeWithAi?: boolean;
+}
+
+/** A photo or the video on a post you wrote. You add them in the dashboard. */
+export interface MarketingAttachment {
+  type: 'image' | 'video';
+  url: string;
+  /** A video's first picture. */
+  cover?: string;
+  width?: number;
+  height?: number;
+  seconds?: number;
+  /** A video's size. */
+  bytes?: number;
+}
+
+/**
+ * What one network answered. One of the post's networks that isn't connected
+ * has a `failed` answer too, once the others get the post.
+ */
 export interface MarketingPostResult {
   platform: MarketingPlatform;
   /** `sent` = it waits in that network's app (TikTok's inbox), where you post it yourself. */
@@ -8295,7 +8343,14 @@ export interface MarketingPostResult {
   url?: string;
   /** It's up, but only the account's owner can see it for now. */
   onlyMe?: boolean;
+  /** Why it didn't go out, in words for the seller. */
   error?: string;
+  /**
+   * What gets a `failed` post out: `connect` the account and post it again,
+   * `change` the post (the same one would be refused again), `retry` it, or
+   * `check` on the network first (it never answered, so the post may be up).
+   */
+  fix?: 'connect' | 'change' | 'retry' | 'check';
 }
 
 /** The last AI picture or video job for a post. */
@@ -8305,6 +8360,8 @@ export interface MarketingMediaJob {
   status: 'pending' | 'done' | 'failed';
   tokens: number;
   error?: string;
+  /** The last picture AI made for this post, also when its slides show another one now. */
+  picture?: string;
 }
 
 export interface MarketingPost {
@@ -8317,18 +8374,29 @@ export interface MarketingPost {
   hook: string;
   caption: string;
   hashtags: string[];
+  /** Empty on a post you wrote: see `attachments`. */
   slides: MarketingSlide[];
   channels: MarketingPlatform[];
   /**
-   * `scheduled`: at `scheduledAt` it goes to connected accounts (when
-   * `filesReady`) and you are reminded about the rest. `posted`: it's up on
-   * every network of the post, or you marked it posted.
+   * `scheduled`: at `scheduledAt` it goes to its connected accounts (when
+   * `filesReady`). `posted`: it's up on every network of the post, or you
+   * marked it posted.
    */
   status: 'draft' | 'scheduled' | 'posted';
   scheduledAt?: string | null;
+  /**
+   * When it last went out on a network, also while others still have to take
+   * it, or when you marked it posted.
+   */
   postedAt?: string | null;
-  /** The finished files are made in the dashboard. False = a reminder, nothing is posted for you. */
+  /**
+   * The finished files are there: always, on a post you wrote. For one Flowy
+   * wrote, opening Marketing in the dashboard makes them. False = a reminder,
+   * nothing is posted for you.
+   */
   filesReady?: boolean;
+  /** While they aren't made: the version of the post they're for (the dashboard's own check). */
+  filesVersion?: string;
   results?: MarketingPostResult[];
   /** The post's own tracked link: its clicks and sales are counted. */
   link?: string;
@@ -8338,8 +8406,10 @@ export interface MarketingPost {
   clicks: number;
   sales: number;
   revenue: number;
-  /** You wrote it (`marketing.create()`): `caption` is the whole post, X only. */
+  /** You wrote it (`marketing.create()`): `caption` is the whole post. */
   own?: boolean;
+  /** On a post you wrote: up to 4 photos or one video, in order. */
+  attachments?: MarketingAttachment[];
   createdAt: string;
 }
 
@@ -8347,8 +8417,8 @@ export interface MarketingAccount {
   platform: MarketingPlatform;
   /**
    * `reconnect`: sign in again in the dashboard. `available`: you can connect
-   * it there. `approval`: the network hasn't approved us yet, so posts are
-   * reminders with the file to download.
+   * it there. `approval`: the network hasn't approved us yet, so nothing can be
+   * scheduled there.
    */
   status: 'connected' | 'reconnect' | 'available' | 'approval';
   handle?: string;
@@ -8442,7 +8512,10 @@ export interface MarketingMediaParams {
   seconds?: number;
   /** What to show (up to 600 characters); Flowy imagines a scene otherwise. */
   prompt?: string;
-  /** Video only: start from a fresh AI picture, even if the post has one. */
+  /**
+   * Video only: start from a fresh AI picture, even if the post has one. A new
+   * post always gets one, and so does one that opens with the product's own.
+   */
   newPicture?: boolean;
   /** Video only: the model for that first picture. */
   pictureModel?: string;
@@ -8472,14 +8545,26 @@ export interface GenerateMarketingPostsResponse {
 export interface CreateMarketingPostParams {
   /** One of your published products. */
   productId: string;
-  /** The whole post, up to 280 characters as X counts them. Longer is refused, never cut. */
+  /**
+   * The whole post, sent exactly as written. X takes 280 characters (255 with
+   * `xLink`) and Threads 500: a longer one can't be scheduled there.
+   */
   text: string;
   /**
-   * `cover` adds the product's own picture, which is made in the dashboard
-   * before the post can go out by itself (default `none`).
+   * Where it goes (default `['x']`). X, Threads, Facebook and LinkedIn take
+   * words alone; Instagram and Pinterest need a photo or a video, TikTok and
+   * YouTube a video.
    */
+  channels?: MarketingPlatform[];
+  /** `cover` adds the product's own picture (default `none`). */
   picture?: 'cover' | 'none';
-  /** ISO time in the future. Leave it out to keep a draft. */
+  /** Put the tracked link in the X post too (costs `x.tokens.link` bought tokens). */
+  xLink?: boolean;
+  /**
+   * ISO time in the future. Leave it out to keep a draft. Every network in
+   * `channels` has to be connected in the dashboard first: otherwise the call
+   * answers `409 MARKETING_CONNECT_FIRST`.
+   */
   scheduledAt?: string;
 }
 
@@ -8489,13 +8574,27 @@ export interface UpdateMarketingPostParams {
   hashtags?: string[];
   style?: MarketingStyle;
   channels?: MarketingPlatform[];
-  slides?: Array<{ heading: string; body?: string }>;
+  slides?: Array<{
+    heading: string;
+    body?: string;
+    /**
+     * A `url` from `marketing.photos()`, the product's own picture,
+     * `media.picture`, or one already on the post. Any other URL is ignored.
+     */
+    imageUrl?: string;
+  }>;
   /** Put the tracked link in the X post too (costs `x.tokens.link` bought tokens). */
   xLink?: boolean;
-  /** ISO time in the future to schedule, `null` to unschedule. */
+  /**
+   * ISO time in the future to schedule on connected networks
+   * (`409 MARKETING_CONNECT_FIRST` when one isn't), `null` to unschedule.
+   */
   scheduledAt?: string | null;
   status?: 'draft' | 'scheduled' | 'posted';
-  /** Only on a post you wrote (`own`). */
+  /**
+   * Only on a post you wrote (`own`): `cover` adds the product's own picture
+   * when it has no photo or video, `none` takes its photos or video off.
+   */
   picture?: 'cover' | 'none';
 }
 

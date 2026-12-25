@@ -284,6 +284,7 @@ import {
   PennyUsage,
   MarketingState,
   MarketingPost,
+  MarketingPhoto,
   CreateMarketingPostParams,
   GenerateMarketingPostsParams,
   GenerateMarketingPostsResponse,
@@ -3899,12 +3900,14 @@ class MarketingMediaResource {
 }
 
 /**
- * Marketing: Flowy writes posts, carousels and reels for your products, you
- * schedule them, and each one counts its own clicks and sales. Accounts are
- * connected in the dashboard, and only a post whose files were made there
- * (`filesReady`) is posted for you; the rest are reminders. It needs the free
- * trial, started in the dashboard, or a paid plan: without it everything but
- * `get()` and `delete()` answers `403 MARKETING_PLAN_REQUIRED`.
+ * Marketing: your own posts, or ones Flowy writes for your products, on your
+ * social accounts at the time you pick, each counting its own clicks and
+ * sales. Connect the accounts in the dashboard first: a post can only be
+ * scheduled on connected ones. One you wrote then goes out by itself; one Flowy
+ * wrote also needs its files (`filesReady`: open Marketing once after
+ * scheduling). It needs the free trial, started in the dashboard, or a paid
+ * plan: without it everything but `get()`, `delete()` and `photos()` answers
+ * `403 MARKETING_PLAN_REQUIRED`.
  */
 class MarketingResource {
   /** AI pictures and videos for posts. */
@@ -3933,7 +3936,8 @@ class MarketingResource {
 
   /**
    * Save a post in your own words, and schedule it with `scheduledAt`. It goes
-   * out on X exactly as written, up to 280 characters: no AI, no Flowy tokens.
+   * out on `channels` exactly as written: no AI, no Flowy tokens. Your own
+   * photos and videos are added in the dashboard.
    */
   async create(params: CreateMarketingPostParams): Promise<MarketingPost> {
     const res = await this.client.request<unknown>('POST', '/marketing-studio/posts', {
@@ -3955,6 +3959,15 @@ class MarketingResource {
   /** Delete a post and archive its tracked link. */
   async delete(postId: string): Promise<void> {
     await this.client.request<unknown>('DELETE', `/marketing-studio/posts/${seg(postId)}`);
+  }
+
+  /**
+   * Our photos by topic, for behind a slide's words. They're on every plan and
+   * cost nothing: put one's `url` on a slide with `update()`.
+   */
+  async photos(): Promise<MarketingPhoto[]> {
+    const res = await this.client.request<unknown>('GET', '/marketing-studio/photos');
+    return unwrap<MarketingPhoto[]>(res, 'photos');
   }
 }
 
