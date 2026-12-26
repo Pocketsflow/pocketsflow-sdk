@@ -1579,6 +1579,8 @@ class SubscribersResource {
   /**
    * Resume a paused membership, or undo a pending cancel-at-period-end.
    * `id` is the subscriber `_id` or `mem_…` id.
+   * Throws a `502` `PocketsflowError` (`SUBSCRIPTION_RESUME_FAILED`) when it
+   * couldn't be done; nothing changed then, so it's safe to call again.
    */
   async resume(id: string): Promise<MembershipActionResult> {
     return this.client.request<MembershipActionResult>(

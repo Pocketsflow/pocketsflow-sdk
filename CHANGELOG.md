@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.34.1
+
+### Changed
+
+- `subscribers.resume()` documents the API's new answer when a resume can't be
+  done: `502 SUBSCRIPTION_RESUME_FAILED`, with nothing changed. The API used to
+  answer `200` there while the subscription was still set to cancel.
+
 ## 3.34.0
 
 ### Added
