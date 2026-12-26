@@ -168,7 +168,8 @@ MCP server connected:
 ```
 
 Cursor: install **Pocketsflow** from the plugin marketplace. Details:
-[`plugins/pocketsflow`](./plugins/pocketsflow).
+[`plugins/pocketsflow-claude`](./plugins/pocketsflow-claude) (Claude Code),
+[`plugins/pocketsflow`](./plugins/pocketsflow) (Cursor).
 
 ## Installation
 

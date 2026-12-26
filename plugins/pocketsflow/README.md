@@ -1,4 +1,4 @@
-# Pocketsflow plugin for Claude Code and Cursor
+# Pocketsflow plugin for Cursor
 
 Ask your coding agent to "add payments" and it wires up
 [Pocketsflow](https://www.pocketsflow.com): checkout, subscriptions, credit
