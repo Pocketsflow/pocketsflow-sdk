@@ -910,12 +910,21 @@ class ProductsResource {
     return this.client.request<Product>('GET', `/products/${id}`);
   }
 
-  /** Create a new product */
+  /**
+   * Create a new product.
+   * Throws a `400` `PocketsflowError` (`price_below_minimum`) when a published
+   * product is priced over 0 and under 1.00 in its currency: a checkout can't
+   * charge less. Use 0 for a free product.
+   */
   async create(params: CreateProductParams): Promise<Product> {
     return this.client.request<Product>('POST', '/products', { body: params });
   }
 
-  /** Update a product */
+  /**
+   * Update a product.
+   * Throws a `400` `PocketsflowError` (`price_below_minimum`) when it would
+   * leave a published product priced over 0 and under 1.00.
+   */
   async update(id: string, params: UpdateProductParams): Promise<Product> {
     return this.client.request<Product>('POST', `/products/update/${id}`, { body: params });
   }
