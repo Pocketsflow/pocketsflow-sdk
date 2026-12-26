@@ -7789,14 +7789,32 @@ export interface EnterpriseWorkspace {
   [key: string]: unknown;
 }
 
+/** Whose activity `enterprise.audit.list()` returns. */
+export type EnterpriseAuditWho = 'team' | 'subaccounts' | 'all';
+
+/** `enterprise.audit.list()` parameters. */
+export interface EnterpriseAuditListParams {
+  page?: number;
+  pageSize?: number;
+  /**
+   * `team` (default): your admins, API keys and Pocketsflow. `subaccounts`:
+   * what your sub-accounts do in your app. `all`: both.
+   */
+  who?: EnterpriseAuditWho;
+  /** One sub-account's own activity. */
+  userId?: string;
+}
+
 /** One line of your audit log. */
 export interface EnterpriseAuditRow {
   id: string;
   createdAt: string;
-  actor: { type: 'admin' | 'api_key' | 'pocketsflow'; id: string; label?: string };
-  /** e.g. `withdrawal.approve`, `fees.update`, `webhook.create`. */
+  actor: { type: 'admin' | 'api_key' | 'pocketsflow' | 'subaccount'; id: string; label?: string };
+  /** e.g. `withdrawal.approve`, `fees.update`, `auth.sign_in`, `product.create`. */
   action: string;
   target: string | null;
+  /** The target's name (a product, a discount) when there is one. */
+  targetLabel?: string | null;
   details: Record<string, unknown> | null;
 }
 
