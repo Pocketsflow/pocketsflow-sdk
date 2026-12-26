@@ -433,6 +433,7 @@ import {
   EnterpriseOverview,
   EnterpriseOverviewRange,
   EnterpriseWorkspace,
+  EnterpriseAuditListParams,
   EnterpriseAuditRow,
   EnterpriseBrand,
   EnterpriseSeo,
@@ -4394,11 +4395,11 @@ class EnterpriseWorkspaceResource {
   }
 }
 
-/** Pocketsflow Enterprise, the audit log: every change, newest first. */
+/** Pocketsflow Enterprise, the audit log: every change and, with `who`, what your sub-accounts do, newest first. */
 class EnterpriseAuditResource {
   constructor(private client: Pocketsflow) {}
 
-  async list(params: { page?: number; pageSize?: number } = {}): Promise<EnterprisePage<EnterpriseAuditRow>> {
+  async list(params: EnterpriseAuditListParams = {}): Promise<EnterprisePage<EnterpriseAuditRow>> {
     return this.client.request<EnterprisePage<EnterpriseAuditRow>>('GET', '/v1/enterprise/audit', { params });
   }
 }

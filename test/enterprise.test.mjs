@@ -319,7 +319,7 @@ test('3.13.0 reads: workspace, overview, audit, transaction, customers, withdraw
   const client = pf();
   await client.enterprise.workspace.get();
   await client.enterprise.workspace.overview({ range: '90d' });
-  await client.enterprise.audit.list({ page: 2 });
+  await client.enterprise.audit.list({ page: 2, who: 'subaccounts' });
   await client.enterprise.transactions.get('s/1');
   await client.enterprise.customers.list({ userId: 'auth0|u1', search: 'b@', from: '2026-11-01' });
   await client.enterprise.customers.get('c1');
@@ -330,7 +330,7 @@ test('3.13.0 reads: workspace, overview, audit, transaction, customers, withdraw
     [
       'GET /v1/enterprise/workspace',
       'GET /v1/enterprise/overview?range=90d',
-      'GET /v1/enterprise/audit?page=2',
+      'GET /v1/enterprise/audit?page=2&who=subaccounts',
       'GET /v1/enterprise/transactions/s%2F1',
       'GET /v1/enterprise/customers?userId=auth0%7Cu1&search=b%40&from=2026-11-01',
       'GET /v1/enterprise/customers/c1',

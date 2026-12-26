@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.35.0
+
+### Added
+
+- `enterprise.audit.list()` takes `who` (`team`, `subaccounts`, `all`) and
+  `userId`: what your sub-accounts do in your app (sign-ups, sign-ins,
+  products, refunds, withdrawals) beside your team's changes. Their rows have
+  the actor type `subaccount`, and `targetLabel` names what they touched.
+  Without `who` the answer is your team's log, as before.
+
 ## 3.34.1
 
 ### Changed
