@@ -36,12 +36,13 @@ npm start -- deactivate
 
 ## What the answers mean
 
-Every call answers `{ valid, code, message, activations, activationLimit }`.
+Every call answers `{ valid, code, message, activations, activationLimit, expiresAt }`.
 
 | `code` | Tell the user |
 | --- | --- |
 | `license_not_found` | Wrong key (or a key of another product) |
 | `license_disabled` | Refunded, disputed, or disabled by you |
+| `license_expired` | The key ran out: renew it (`licenses.extend()`) |
 | `activation_limit_reached` | Too many devices: deactivate one |
 | `instance_not_found` | This device isn't activated |
 

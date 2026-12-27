@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.36.0
+
+### Added
+
+- License keys that expire. `licenseKeys.validDays` on a product is how many
+  days each key works after the purchase (a 30-day pass, a one-year license);
+  `null` means it never expires.
+- `licenses.extend(id, { days })` gives a key with an end date more time.
+  Without `days` it adds the length the key was sold with.
+- `expiresAt`, `expired` and `validDays` on your keys, and `expiresAt` on
+  `licenses.import()` rows.
+- `licenses.validate()` and `licenses.activate()` answer `expiresAt`, the status
+  `expired` and the code `license_expired`.
+- `licenseKey` is typed on webhook events (`OrderLicenseKey`), with its
+  `expiresAt`.
+
 ## 3.35.2
 
 ### Changed

@@ -533,6 +533,35 @@ test('licenses creator methods', async () => {
   assert.deepEqual(query(calls[0]), { productId: 'p1', status: 'active', page: '2', pageSize: '50' });
 });
 
+test('licenses.extend sends the days, or none for the length it was sold with', async () => {
+  const client = pf();
+  reply(
+    { body: { id: 'k1', expiresAt: '2027-01-26T00:00:00.000Z', expired: false, validDays: 30 } },
+    { body: { id: 'k1' } },
+    { status: 400, body: { code: 'license_never_expires', message: 'This license key has no end date, so there is nothing to extend.' } }
+  );
+  const key = await client.licenses.extend('k1', { days: 30 });
+  await client.licenses.extend('k1');
+  await assert.rejects(client.licenses.extend('k2'), (err) => err.status === 400 && err.code === 'license_never_expires');
+  assert.deepEqual(calls.map(route), [
+    'POST /licenses/k1/extend',
+    'POST /licenses/k1/extend',
+    'POST /licenses/k2/extend',
+  ]);
+  assert.deepEqual(json(calls[0]), { days: 30 });
+  assert.deepEqual(json(calls[1]), {});
+  assert.equal(key.expiresAt, '2027-01-26T00:00:00.000Z');
+});
+
+test('an expired license key resolves with license_expired', async () => {
+  const client = pf();
+  const expired = { valid: false, status: 'expired', code: 'license_expired', expiresAt: '2026-12-01T00:00:00.000Z' };
+  reply({ status: 200, body: expired }, { status: 403, body: expired });
+  const body = { productId: 'p1', licenseKey: 'K' };
+  assert.equal((await client.licenses.validate(body)).code, 'license_expired');
+  assert.equal((await client.licenses.activate(body)).status, 'expired');
+});
+
 test('licenses.import sends the keys and returns per-row results', async () => {
   const client = pf();
   reply({

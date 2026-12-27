@@ -363,7 +363,7 @@ await pocketsflow.products.setCreditPacks('product_id', {
 
 Products also carry `abandonedCheckoutEnabled` (read-only), `allowGifts`,
 `availability` (`available` | `preorder` | `waitlist`) with `releaseAt`, and
-`licenseKeys` (`{ enabled, activationLimit }`).
+`licenseKeys` (`{ enabled, activationLimit, validDays }`).
 
 ### Product Variants
 
@@ -1182,15 +1182,25 @@ Each new lead fires the `funnel.lead` webhook event.
 
 ### License keys
 
-Products with `licenseKeys.enabled` issue one key per sale.
+Products with `licenseKeys.enabled` issue one key per sale. Set `validDays` to
+sell a 30-day pass or a one-year license: each key stops working that many days
+after the purchase.
 
 ```typescript
+await pocketsflow.products.update('product_id', {
+  licenseKeys: { enabled: true, activationLimit: 3, validDays: 365 }, // validDays: null = never expires
+});
+
 // Your keys (paginated: page / pageSize, maximum 100)
 const { data: keys, pagination } = await pocketsflow.licenses.list({ productId: 'product_id' });
 const key = await pocketsflow.licenses.get(keys[0].id);
 await pocketsflow.licenses.disable(key.id);
 await pocketsflow.licenses.enable(key.id);
 await pocketsflow.licenses.resetActivations(key.id);
+
+// A key with an end date: `expiresAt`, `expired`. Give it more time on renewal.
+await pocketsflow.licenses.extend(key.id, { days: 30 });
+await pocketsflow.licenses.extend(key.id); // adds the length it was sold with
 
 // In your app (public endpoints: no API key is needed). They resolve with
 // `valid: false` and a `code` for a bad key instead of throwing.
@@ -1199,7 +1209,7 @@ const check = await pocketsflow.licenses.activate({
   licenseKey: '7KQ2M-X9D4R-T3VWB-8HNPC',
   instanceName: 'MacBook Pro', // omit instanceId to get a generated ins_… id
 });
-if (!check.valid) console.log(check.code); // e.g. 'activation_limit_reached'
+if (!check.valid) console.log(check.code); // e.g. 'license_expired', 'activation_limit_reached'
 await pocketsflow.licenses.validate({ productId: 'product_id', licenseKey: '…', instanceId: check.instance?.id });
 await pocketsflow.licenses.deactivate({ productId: 'product_id', licenseKey: '…', instanceId: check.instance!.id });
 
