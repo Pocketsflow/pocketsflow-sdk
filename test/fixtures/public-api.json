@@ -33,6 +33,16 @@
       "operationId": "copyProduct"
     },
     {
+      "method": "GET",
+      "path": "/products/{id}/credit-packs",
+      "operationId": "getProductCreditPacks"
+    },
+    {
+      "method": "PUT",
+      "path": "/products/{id}/credit-packs",
+      "operationId": "setProductCreditPacks"
+    },
+    {
       "method": "PATCH",
       "path": "/products/{id}/abandoned-checkout",
       "operationId": "setProductAbandonedCheckout"
@@ -576,6 +586,11 @@
       "method": "POST",
       "path": "/licenses/{id}/enable",
       "operationId": "enableLicenseKey"
+    },
+    {
+      "method": "POST",
+      "path": "/licenses/{id}/extend",
+      "operationId": "extendLicenseKey"
     },
     {
       "method": "POST",

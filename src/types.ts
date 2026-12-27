@@ -171,7 +171,6 @@ export interface Product {
  */
 export type ProductAvailability = 'available' | 'preorder' | 'waitlist';
 
-/** License key settings of a product. */
 /**
  * Credit packs (an AI app's 100 / 500 / 2,000 credits): the app credits the
  * product's own price grants. Each pack is a variant with its own `credits`.
@@ -222,11 +221,31 @@ export interface OrderCredits {
   source: 'variant' | 'product';
 }
 
+/** License key settings of a product. */
 export interface ProductLicenseKeySettings {
   /** Every sale of this product gets one key. */
   enabled?: boolean;
   /** Activations per key (1 – 10,000), or null for unlimited. */
   activationLimit?: number | null;
+  /**
+   * How many days a key works after the purchase (1 – 3,650): 30 for a 30-day
+   * pass, 365 for a one-year license. Null = never expires. Left out of an
+   * update, the stored value stays. Keys already sold keep their end date.
+   */
+  validDays?: number | null;
+}
+
+/** The license key a sale issued (`order.completed` `licenseKey`). */
+export interface OrderLicenseKey {
+  id: string;
+  key: string;
+  status: 'active' | 'disabled';
+  /** Null = unlimited. */
+  activationLimit: number | null;
+  /** When the key stops working; null = never. */
+  expiresAt?: string | null;
+  /** Credit packs: the credits the order bought. */
+  credits?: number;
 }
 
 /** What a product or subscription offer delivers. */
@@ -1874,6 +1893,8 @@ export interface WebhookEventPayload {
   metadata?: Record<string, unknown>;
   /** Credit packs: how many credits the order bought (`order.completed`). */
   credits?: OrderCredits;
+  /** The key the order issued (`order.completed`, products with license keys on). */
+  licenseKey?: OrderLicenseKey;
   [key: string]: unknown;
 }
 
@@ -3500,10 +3521,21 @@ export interface LicenseKey {
   activationLimit: number | null;
   activationsCount: number;
   activations: Array<{ instanceId: string; instanceName?: string; createdAt: string }>;
+  /** When the key stops working; null = never. Move it with `licenses.extend()`. */
+  expiresAt?: string | null;
+  /** Past its end date. `status` stays `active` or `disabled`: read both. */
+  expired?: boolean;
+  /** The length it was sold with, in days; null = no fixed length. */
+  validDays?: number | null;
   testMode: boolean;
   lastValidatedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ExtendLicenseKeyParams {
+  /** Days to add (1 – 3,650). Omitted: the length the key was sold with (`validDays`). */
+  days?: number;
 }
 
 export interface ListLicenseKeysParams {
@@ -3574,6 +3606,8 @@ export interface ImportLicenseKeyParams {
   status?: 'active' | 'disabled';
   /** When the key was originally issued (ISO date). */
   createdAt?: string;
+  /** When the key stops working (ISO date). Omitted or null: never. */
+  expiresAt?: string | null;
   /** Id of one of your imported purchases (migration import) to link. */
   importedOrderId?: string;
   /** Id of one of your customers to link. */
@@ -3609,12 +3643,13 @@ export interface ImportLicenseKeysResponse {
  */
 export interface LicenseValidation {
   valid: boolean;
-  status?: 'active' | 'disabled' | 'not_found';
+  status?: 'active' | 'disabled' | 'expired' | 'not_found';
   /** Why `valid` is false; null when it is true. */
   code?:
     | 'invalid_request'
     | 'license_not_found'
     | 'license_disabled'
+    | 'license_expired'
     | 'activation_limit_reached'
     | 'instance_not_found'
     | (string & {})
@@ -3629,6 +3664,8 @@ export interface LicenseValidation {
   /** Masked, e.g. `a***@example.com`. */
   buyerEmail?: string | null;
   createdAt?: string | null;
+  /** When the key stops working (`license_expired` from then on); null = never. */
+  expiresAt?: string | null;
   testMode?: boolean;
   /** Credit packs: the credits the key was sold with. Grant them on the activate that answers 201. */
   credits?: number;

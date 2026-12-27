@@ -10,6 +10,7 @@ const [command, key] = process.argv.slice(2);
 const MESSAGES = {
   license_not_found: "That key doesn't exist for this product. Check for typos.",
   license_disabled: "This key was disabled (refund, dispute or by the seller).",
+  license_expired: "This key has expired. Renew it to keep using the app.",
   activation_limit_reached: "This key is active on too many devices. Deactivate one first.",
   instance_not_found: "This device isn't activated. Run activate again.",
 };

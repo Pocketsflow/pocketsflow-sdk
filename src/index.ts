@@ -44,6 +44,7 @@ export type {
   CopyCatalogItemParams,
   ProductAvailability,
   ProductLicenseKeySettings,
+  OrderLicenseKey,
   ProductCreditPack,
   CreditPack,
   CreditPacks,
@@ -303,6 +304,7 @@ export type {
 
   // License keys
   LicenseKey,
+  ExtendLicenseKeyParams,
   ListLicenseKeysParams,
   LicenseKeysResponse,
   LicenseKeyCheckParams,

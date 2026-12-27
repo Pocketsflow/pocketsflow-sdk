@@ -145,6 +145,7 @@ import {
   FunnelAnalytics,
   CreateFunnelParams,
   LicenseKey,
+  ExtendLicenseKeyParams,
   ListLicenseKeysParams,
   LicenseKeysResponse,
   LicenseKeyCheckParams,
@@ -2473,6 +2474,20 @@ class LicensesResource {
   /** Enable a disabled key. */
   async enable(id: string): Promise<LicenseKey> {
     return this.client.request<LicenseKey>('POST', `/licenses/${seg(id)}/enable`);
+  }
+
+  /**
+   * Give a key with an end date more time, e.g. when the buyer renews. The
+   * days are added to its end date, or to today when it has already expired.
+   * Without `days`, the length the key was sold with is added.
+   *
+   * Throws `400 license_never_expires` on a key with no end date,
+   * `400 invalid_days` when `days` is out of range (or left out on a key sold
+   * without a length), and `409 license_changed` when the key was changed at
+   * the same moment: read it and try again.
+   */
+  async extend(id: string, params: ExtendLicenseKeyParams = {}): Promise<LicenseKey> {
+    return this.client.request<LicenseKey>('POST', `/licenses/${seg(id)}/extend`, { body: params });
   }
 
   /** Free every activation of a key. */
