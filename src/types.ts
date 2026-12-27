@@ -1581,7 +1581,7 @@ export interface DeletedSubscriptionOffer {
 export interface CreateSubscriptionOfferParams {
   /** Subscription offer name (required) */
   name: string;
-  /** Price per billing period, in your account currency (required). A published offer needs at least 1.00. */
+  /** Price per billing period, in your account currency (required). A published paid offer charges at least 1.00 per period (price times the minimum seats on per-seat offers). */
   price: number;
   /** Billing frequency (required) */
   frequency: 'weekly' | 'monthly' | 'yearly';
