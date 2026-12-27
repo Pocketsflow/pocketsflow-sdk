@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.35.2
+
+### Changed
+
+- `subscriptionOffers.create()` and `subscriptions.updateUsagePricing()`
+  document the API's new answer for a price that can't be charged:
+  `400 price_below_minimum` when a published offer is priced over 0 and under
+  1.00 per period. On per-seat offers the price times the minimum seats
+  counts.
+
 ## 3.35.1
 
 ### Changed

@@ -1511,7 +1511,11 @@ class SubscriptionsResource {
     );
   }
 
-  /** Set the seats and meters of a subscription offer (Pro plan). */
+  /**
+   * Set the seats and meters of a subscription offer (Pro plan).
+   * Throws a `400` `PocketsflowError` (`price_below_minimum`) when it would
+   * take a published offer's price times its minimum seats under 1.00.
+   */
   async updateUsagePricing(offerId: string, params: UsagePricing): Promise<UpdateUsagePricingResponse> {
     return this.client.request<UpdateUsagePricingResponse>(
       'PUT',
@@ -1656,7 +1660,12 @@ class SubscriptionOffersResource {
     return this.client.request<SubscriptionOffer>('GET', `/subscriptions/${id}`);
   }
 
-  /** Create a subscription offer */
+  /**
+   * Create a subscription offer.
+   * Throws a `400` `PocketsflowError` (`price_below_minimum`) when a published
+   * offer is priced over 0 and under 1.00 per period: a checkout can't charge
+   * less. On per-seat offers the price times the minimum seats counts.
+   */
   async create(params: CreateSubscriptionOfferParams): Promise<SubscriptionOffer> {
     return this.client.request<SubscriptionOffer>('POST', '/subscriptions', { body: params });
   }
