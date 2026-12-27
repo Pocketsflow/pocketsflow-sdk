@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.35.1
+
+### Changed
+
+- `products.create()` and `products.update()` document the API's new answer for
+  a price that can't be charged: `400 price_below_minimum` when a published
+  product is priced over 0 and under 1.00 in its currency. Such a product used
+  to go live and fail at the checkout. Use 0 for a free product.
+
 ## 3.35.0
 
 ### Added
