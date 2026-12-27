@@ -1581,7 +1581,7 @@ export interface DeletedSubscriptionOffer {
 export interface CreateSubscriptionOfferParams {
   /** Subscription offer name (required) */
   name: string;
-  /** Recurring price in USD (required) */
+  /** Price per billing period, in your account currency (required). A published offer needs at least 1.00. */
   price: number;
   /** Billing frequency (required) */
   frequency: 'weekly' | 'monthly' | 'yearly';
