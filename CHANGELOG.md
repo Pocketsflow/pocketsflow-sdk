@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.37.0
+
+### Added
+
+- `pageFacts` on products and subscriptions: the short lines next to the Buy
+  button. `hidden` leaves out lines we write from the product, `custom` adds
+  your own (6 at most, 60 characters each).
+- `design` on products: the page's look, 1 to 39.
+- `ctaCustomText` on products and subscriptions.
+
+### Fixed
+
+- `design` on subscriptions is a number, not an object.
+
 ## 3.36.0
 
 ### Added
