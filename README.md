@@ -830,6 +830,7 @@ Supported pixel fields: `facebookPixel`, `googlePixel`, `googleTagManager`,
 const session = await pocketsflow.checkout.create({
   productId: 'product_id', // the only required field
   variantId: 'variant_id', // optional: only for a product with variants
+  // amount: 37.5, // instead of variantId: any amount ($37.50) on a pay-what-you-want product
   successUrl: 'https://your-site.com/success',
   cancelUrl: 'https://your-site.com/cancel',
   customerEmail: 'customer@example.com', // optional
