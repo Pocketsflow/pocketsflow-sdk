@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.40.0
+
+### Added
+
+- `amount` on `checkout.create()`: charge any amount on one pay-what-you-want
+  product, for example a $37.50 top-up. It is in the product's currency, not
+  cents.
+
 ## 3.39.0
 
 ### Added

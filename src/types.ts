@@ -2412,6 +2412,15 @@ export interface CreateCheckoutParams {
    * subscription offer.
    */
   variantId?: string;
+  /**
+   * Charge this amount instead of the product's own price, in the product's
+   * currency (`37.5` for $37.50, not cents). Only for a one-time product with
+   * pay what you want (`payWant`) on. Refused with a 400 whose `code` is
+   * `INVALID_AMOUNT`, `AMOUNT_NOT_ALLOWED` (fixed price, a variant, a
+   * subscription offer) or `AMOUNT_BELOW_MINIMUM`. The buyer can lower it to
+   * the product's minimum, so grant from what the webhook says was paid.
+   */
+  amount?: number;
   /** Where the buyer lands after paying. */
   successUrl?: string;
   /** Where the buyer lands if they leave the checkout. */
