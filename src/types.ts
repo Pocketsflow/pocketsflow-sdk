@@ -149,6 +149,11 @@ export interface Product {
   design?: number;
   /** The short lines next to the Buy button */
   pageFacts?: PageFacts;
+  /**
+   * The name on the buyer's card statement, 17 characters at most, letters
+   * A to Z and numbers. Empty uses the business's name.
+   */
+  statementDescriptor?: string;
   checkoutText?: string;
   thankYouText?: string;
   /** Credits products only: automatic top-off settings. */
@@ -373,6 +378,11 @@ export interface ProductFields {
   design?: number;
   /** The short lines next to the Buy button */
   pageFacts?: PageFacts;
+  /**
+   * The name on the buyer's card statement, 17 characters at most, letters
+   * A to Z and numbers. Empty uses the business's name.
+   */
+  statementDescriptor?: string;
   /** Checkout page copy */
   checkoutText?: string;
   /** Thank-you page copy */
@@ -1670,6 +1680,11 @@ export interface CreateSubscriptionOfferParams {
   design?: number;
   /** The short lines next to the Buy button */
   pageFacts?: PageFacts;
+  /**
+   * The name on the buyer's card statement, 17 characters at most, letters
+   * A to Z and numbers. Empty uses the business's name.
+   */
+  statementDescriptor?: string;
   thankYouText?: string;
   hasProductPage?: boolean;
   showSales?: boolean;

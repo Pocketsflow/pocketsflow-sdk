@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.39.0
+
+### Added
+
+- `statementDescriptor` on products and subscriptions: the name the buyer sees
+  on their card statement (17 characters at most). Leave it empty to use the
+  business's name.
+
 ## 3.38.0
 
 ### Added
