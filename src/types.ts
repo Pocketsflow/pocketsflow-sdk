@@ -6390,7 +6390,19 @@ export type CheckoutLayoutId =
   | 'sidebar'
   | 'gallery'
   | 'sheet'
-  | 'frame';
+  | 'frame'
+  | 'duo'
+  | 'window'
+  | 'drawer'
+  | 'spotlight'
+  | 'ticket'
+  | 'receipt'
+  | 'ledger'
+  | 'poster'
+  | 'magazine'
+  | 'story'
+  | 'bento'
+  | 'express';
 
 export interface AbTestVariant {
   _id: string;

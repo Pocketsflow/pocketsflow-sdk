@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.38.0
+
+### Added
+
+- Checkout layout A/B tests take 12 more layouts: `duo`, `window`, `drawer`,
+  `spotlight`, `ticket`, `receipt`, `ledger`, `poster`, `magazine`, `story`,
+  `bento` and `express`.
+
 ## 3.37.0
 
 ### Added
