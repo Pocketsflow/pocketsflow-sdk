@@ -83,6 +83,17 @@ export interface DateRangeParams {
 // Products
 // ----------------------------------------------------------------------------
 
+/**
+ * The short lines next to the Buy button of a product or subscription page.
+ * We write most of them from the product itself ("2 files (PDF)").
+ */
+export interface PageFacts {
+  /** Ids of our own lines to leave out. */
+  hidden?: string[];
+  /** Your own lines, plain text: 6 at most, 60 characters each. */
+  custom?: string[];
+}
+
 export interface Product {
   _id: string;
   userId: string;
@@ -132,6 +143,12 @@ export interface Product {
   hasFirstName?: boolean;
   hasLastName?: boolean;
   ctaText?: string;
+  /** The Buy button's own text when `ctaText` is `custom` (24 characters at most) */
+  ctaCustomText?: string;
+  /** The page's look: its layout, 1 to 39 */
+  design?: number;
+  /** The short lines next to the Buy button */
+  pageFacts?: PageFacts;
   checkoutText?: string;
   thankYouText?: string;
   /** Credits products only: automatic top-off settings. */
@@ -350,6 +367,12 @@ export interface ProductFields {
   url?: string;
   /** Call to action text */
   ctaText?: string;
+  /** The Buy button's own text when `ctaText` is `custom` (24 characters at most) */
+  ctaCustomText?: string;
+  /** The page's look: its layout, 1 to 39 */
+  design?: number;
+  /** The short lines next to the Buy button */
+  pageFacts?: PageFacts;
   /** Checkout page copy */
   checkoutText?: string;
   /** Thank-you page copy */
@@ -1641,13 +1664,18 @@ export interface CreateSubscriptionOfferParams {
   privacyPolicy?: string;
   termsOfService?: string;
   ctaText?: string;
+  /** The Buy button's own text when `ctaText` is `custom` (24 characters at most) */
+  ctaCustomText?: string;
+  /** The page's look: its layout, 1 to 39 */
+  design?: number;
+  /** The short lines next to the Buy button */
+  pageFacts?: PageFacts;
   thankYouText?: string;
   hasProductPage?: boolean;
   showSales?: boolean;
   showReviews?: boolean;
   maxPrice?: number;
   minPrice?: number;
-  design?: Record<string, unknown>;
   colors?: Record<string, unknown>;
   pageStyle?: Record<string, unknown>;
   checkoutStyle?: Record<string, unknown>;
