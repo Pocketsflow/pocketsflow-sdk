@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.41.0
+
+### Added
+
+- `brandName` on products and subscriptions: the business name buyers read on
+  its page, checkout, receipts and thank-you page (60 characters at most).
+  Leave it empty to use the business's name.
+
 ## 3.40.0
 
 ### Added
