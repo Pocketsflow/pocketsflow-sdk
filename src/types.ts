@@ -159,6 +159,11 @@ export interface Product {
    * thank-you page (60 characters at most). Empty = the business's name.
    */
   brandName?: string;
+  /**
+   * The email its buyers write to: on receipts, invoices and checkout
+   * reminders. Empty = the business's support email.
+   */
+  supportEmail?: string;
   checkoutText?: string;
   thankYouText?: string;
   /** Credits products only: automatic top-off settings. */
@@ -393,6 +398,11 @@ export interface ProductFields {
    * thank-you page (60 characters at most). Empty = the business's name.
    */
   brandName?: string;
+  /**
+   * The email its buyers write to: on receipts, invoices and checkout
+   * reminders. Empty = the business's support email.
+   */
+  supportEmail?: string;
   /** Checkout page copy */
   checkoutText?: string;
   /** Thank-you page copy */
@@ -1700,6 +1710,11 @@ export interface CreateSubscriptionOfferParams {
    * thank-you page (60 characters at most). Empty = the business's name.
    */
   brandName?: string;
+  /**
+   * The email its buyers write to: on receipts, invoices and checkout
+   * reminders. Empty = the business's support email.
+   */
+  supportEmail?: string;
   thankYouText?: string;
   hasProductPage?: boolean;
   showSales?: boolean;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.42.0
+
+### Added
+
+- `supportEmail` on products and subscriptions: the email its buyers write to,
+  on receipts, invoices and checkout reminders. Leave it empty to use the
+  business's support email.
+
 ## 3.41.0
 
 ### Added
