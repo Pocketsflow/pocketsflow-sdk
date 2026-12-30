@@ -138,13 +138,14 @@ function tryRun(cmd, args, opts) {
 
 /**
  * Right after "Publish to npm", the registry can still answer without the
- * new version for a minute or two: 3.16.0 was published at 11:19:49 and the
- * sync that started at 11:19:54 saw 3.15.0 as latest, so its GitHub release
- * waited for the next scheduled run. Waits (up to `tries` x `delayMs`) until
+ * new version for minutes: 3.16.0 was published at 11:19:49 and the sync that
+ * started at 11:19:54 saw 3.15.0 as latest; 3.41.0 took 5 minutes to show and
+ * a 4 minute wait missed it. Each GitHub release then waited hours for the next
+ * scheduled run. Waits about 15 minutes (`tries` x `delayMs`) until
  * `view(version)` sees it. Never fails: on timeout the sync goes on and the
  * next run catches up.
  */
-export async function waitForNpmVersion(version, { view, tries = 12, delayMs = 20_000, log = () => {} }) {
+export async function waitForNpmVersion(version, { view, tries = 45, delayMs = 20_000, log = () => {} }) {
   for (let i = 1; i <= tries; i++) {
     if (view(version)) return true;
     if (i < tries) {
