@@ -164,6 +164,11 @@ export interface Product {
    * reminders. Empty = the business's support email.
    */
   supportEmail?: string;
+  /**
+   * The subdomain of its buyer links (page, checkout, emails): one of the
+   * extra subdomains you claimed, e.g. `secondbrand`. Empty = your main one.
+   */
+  subdomain?: string;
   checkoutText?: string;
   thankYouText?: string;
   /** Credits products only: automatic top-off settings. */
@@ -403,6 +408,11 @@ export interface ProductFields {
    * reminders. Empty = the business's support email.
    */
   supportEmail?: string;
+  /**
+   * The subdomain of its buyer links (page, checkout, emails): one of the
+   * extra subdomains you claimed, e.g. `secondbrand`. Empty = your main one.
+   */
+  subdomain?: string;
   /** Checkout page copy */
   checkoutText?: string;
   /** Thank-you page copy */
@@ -1715,6 +1725,11 @@ export interface CreateSubscriptionOfferParams {
    * reminders. Empty = the business's support email.
    */
   supportEmail?: string;
+  /**
+   * The subdomain of its buyer links (page, checkout, emails): one of the
+   * extra subdomains you claimed, e.g. `secondbrand`. Empty = your main one.
+   */
+  subdomain?: string;
   thankYouText?: string;
   hasProductPage?: boolean;
   showSales?: boolean;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.43.0
+
+### Added
+
+- `subdomain` on products and subscriptions: the subdomain of its buyer links,
+  on its page, checkout, receipts and emails. One of the extra subdomains you
+  claimed in Settings → Domains; leave it empty to use your main one.
+
 ## 3.42.0
 
 ### Added
