@@ -154,6 +154,11 @@ export interface Product {
    * A to Z and numbers. Empty uses the business's name.
    */
   statementDescriptor?: string;
+  /**
+   * The business name buyers read for it: its page, checkout, receipts and
+   * thank-you page (60 characters at most). Empty = the business's name.
+   */
+  brandName?: string;
   checkoutText?: string;
   thankYouText?: string;
   /** Credits products only: automatic top-off settings. */
@@ -383,6 +388,11 @@ export interface ProductFields {
    * A to Z and numbers. Empty uses the business's name.
    */
   statementDescriptor?: string;
+  /**
+   * The business name buyers read for it: its page, checkout, receipts and
+   * thank-you page (60 characters at most). Empty = the business's name.
+   */
+  brandName?: string;
   /** Checkout page copy */
   checkoutText?: string;
   /** Thank-you page copy */
@@ -1685,6 +1695,11 @@ export interface CreateSubscriptionOfferParams {
    * A to Z and numbers. Empty uses the business's name.
    */
   statementDescriptor?: string;
+  /**
+   * The business name buyers read for it: its page, checkout, receipts and
+   * thank-you page (60 characters at most). Empty = the business's name.
+   */
+  brandName?: string;
   thankYouText?: string;
   hasProductPage?: boolean;
   showSales?: boolean;
