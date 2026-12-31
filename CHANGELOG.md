@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.44.0
+
+### Added
+
+- `pageSections` on products and subscriptions: the sections of the page under
+  the offer. Reasons to buy (`benefits`), a before and after slider
+  (`compare`), pictures with text (`stories`), what the buyer gets (`inside`),
+  a few words about you (`about`) and questions (`faq`), all plain text.
+  Sending it replaces every section, `null` removes them all.
+
 ## 3.43.1
 
 ### Changed

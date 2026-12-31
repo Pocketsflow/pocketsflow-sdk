@@ -94,6 +94,34 @@ export interface PageFacts {
   custom?: string[];
 }
 
+/** One line of a page section, plain text. */
+export interface PageSectionLine {
+  /** 80 characters at most. */
+  title: string;
+  /** 300 characters at most. */
+  text?: string;
+}
+
+/**
+ * The sections of a product or subscription page under the offer, plain text.
+ * A section you leave out isn't shown. Pictures are the item's own, by their
+ * place in `images` (1 is the first).
+ */
+export interface PageSections {
+  /** Short reasons to buy, 4 at most. */
+  benefits?: PageSectionLine[];
+  /** Two pictures under one before and after slider. */
+  compare?: { before: number; after: number };
+  /** Pictures with a headline and a few words, 4 at most. */
+  stories?: (PageSectionLine & { picture?: number })[];
+  /** What the buyer gets, 12 lines at most. */
+  inside?: PageSectionLine[];
+  /** A few words about who made it, 400 characters at most. */
+  about?: string;
+  /** 10 questions at most: 120 characters each, 600 for the answer. */
+  faq?: { question: string; answer: string }[];
+}
+
 export interface Product {
   _id: string;
   userId: string;
@@ -149,6 +177,11 @@ export interface Product {
   design?: number;
   /** The short lines next to the Buy button */
   pageFacts?: PageFacts;
+  /**
+   * The page's sections under the offer. Sending it replaces every section,
+   * `null` removes them all.
+   */
+  pageSections?: PageSections | null;
   /**
    * The name on the buyer's card statement, 17 characters at most, letters
    * A to Z and numbers. Empty uses the business's name.
@@ -393,6 +426,11 @@ export interface ProductFields {
   design?: number;
   /** The short lines next to the Buy button */
   pageFacts?: PageFacts;
+  /**
+   * The page's sections under the offer. Sending it replaces every section,
+   * `null` removes them all.
+   */
+  pageSections?: PageSections | null;
   /**
    * The name on the buyer's card statement, 17 characters at most, letters
    * A to Z and numbers. Empty uses the business's name.
@@ -1710,6 +1748,11 @@ export interface CreateSubscriptionOfferParams {
   design?: number;
   /** The short lines next to the Buy button */
   pageFacts?: PageFacts;
+  /**
+   * The page's sections under the offer. Sending it replaces every section,
+   * `null` removes them all.
+   */
+  pageSections?: PageSections | null;
   /**
    * The name on the buyer's card statement, 17 characters at most, letters
    * A to Z and numbers. Empty uses the business's name.
