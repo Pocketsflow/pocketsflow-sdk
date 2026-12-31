@@ -174,7 +174,7 @@ export interface Product {
   /** Credits products only: automatic top-off settings. */
   creditAutoRefill?: CreditAutoRefill;
   /**
-   * Abandoned checkout recovery (Growth plan): a buyer who leaves this
+   * Abandoned checkout recovery (Pro plan): a buyer who leaves this
    * product's checkout gets one recovery email. On by default. Read-only
    * here — change it with `products.setAbandonedCheckout()`.
    */
@@ -191,11 +191,11 @@ export interface Product {
   licenseKeys?: ProductLicenseKeySettings;
   /** Credit packs: the credits the product's own price grants. */
   creditPack?: ProductCreditPack;
-  /** Limited drop (Starter). Read-only here — change it with `products.updateLimitedDrop()`. */
+  /** Limited drop. Read-only here — change it with `products.updateLimitedDrop()`. */
   limitedDrop?: Partial<LimitedDrop>;
-  /** PDF stamping (Starter). Read-only here — change it with `products.updatePdfStamping()`. */
+  /** PDF stamping. Read-only here — change it with `products.updatePdfStamping()`. */
   pdfStamping?: PdfStamping;
-  /** Download limits (Growth). Read-only here — change them with `products.updateDownloadLimits()`. */
+  /** Download limits. Read-only here — change them with `products.updateDownloadLimits()`. */
   downloadLimits?: DownloadLimits;
   testMode: boolean;
   createdAt: string;
@@ -560,7 +560,7 @@ export interface OrderFees {
   platformFee?: number;
   /**
    * The rate `platformFee` was charged at, as a proportion: `0.02` (2%),
-   * `0.01` on Volume, `0.005` on Volume Max. `0.02` when `platformFeeSource`
+   * `0.01` on Volume, `0` on Zero. `0.02` when `platformFeeSource`
    * is `estimated`, null when it is `none`.
    */
   platformFeeRate?: number | null;
@@ -1136,9 +1136,9 @@ export interface PostFields {
   /** Product audiences to send to. */
   productIds?: string[];
   tags?: string[];
-  /** Send to an audience segment (Growth plan). */
+  /** Send to an audience segment. */
   segmentId?: string | null;
-  /** `free` / `paid` need the paid newsletter (Growth plan). Defaults to `everyone`. */
+  /** `free` / `paid` need the paid newsletter (Pro plan). Defaults to `everyone`. */
   audience?: PostAudience;
   /** Paid posts: email free subscribers the preview and an upgrade link (default true). */
   sendPreviewToFree?: boolean;
@@ -1749,7 +1749,7 @@ export interface CreateSubscriptionOfferParams {
    * Checkout theme. `system` follows the buyer's device. Default `system`.
    */
   checkoutTheme?: BuyerThemeMode;
-  /** Per-seat and metered pricing (Pro plan). */
+  /** Per-seat and metered pricing. */
   usagePricing?: UsagePricing;
 }
 
@@ -2428,8 +2428,7 @@ export type TrackingPixelsUpdate = {
 };
 
 /**
- * Params of `users.updateTrackingPixels()`. Adding or changing a pixel needs
- * the Starter plan (`adPixels`, else `FeatureLockedError`); `''` or `null`
+ * Params of `users.updateTrackingPixels()`. `''` or `null`
  * removes one. A malformed id is a 400 whose `body.field` names the field.
  */
 export type UpdateTrackingPixelsParams = TrackingPixelsUpdate;
@@ -2773,8 +2772,9 @@ export interface ReferralRegistration {
 // ----------------------------------------------------------------------------
 
 /**
- * A Pocketsflow plan id: `tier1` is Starter, `tier2` Growth, `tier3` Pro,
- * `tier4` Scale. `enterprise` is contact-us and never listed by `plans.list()`.
+ * A Pocketsflow plan id: `tier2` is Pro, `tier3` Business, `volume` Volume and
+ * `volume_max` Zero. `tier1` (Starter) and `tier4` (Scale) are no longer sold;
+ * sellers on them keep them. `enterprise` is contact-us and never listed by `plans.list()`.
  */
 export type PlanId =
   | 'free'
@@ -2849,7 +2849,7 @@ export interface FeatureEntitlement {
   allowed: boolean;
   /** The cheapest plan that includes the feature. */
   requiredPlan: PlanId;
-  /** Display name of `requiredPlan`, e.g. `Growth`. */
+  /** Display name of `requiredPlan`, e.g. `Pro`. */
   requiredPlanName: string;
   /**
    * `plan`: included in the plan. `grandfathered`: kept for a while after
@@ -2866,7 +2866,7 @@ export interface Entitlements {
   plan: PlanId;
   planName: string;
   billingInterval: 'month' | 'year';
-  /** Platform fee on new sales: `0.02`, `0.01` (Volume), `0.005` (Volume Max). */
+  /** Platform fee on new sales: `0.02`, `0.01` (Volume), `0` (Zero). */
   feeRate: number;
   /** Team seats; null = unlimited. */
   seats: number | null;
@@ -2985,7 +2985,7 @@ export interface WeeklyReportNextStep {
   feature?: 'upsells' | 'abandonedCheckout' | 'affiliates';
   /** True when the account's plan doesn't include `feature`. */
   locked?: boolean;
-  /** e.g. `Growth` when locked. */
+  /** e.g. `Pro` when locked. */
   requiredPlanName?: string;
 }
 
@@ -3103,7 +3103,7 @@ export interface ListTrackedLinksParams extends TrackedLinkStatsParams {
   archived?: boolean;
 }
 
-/** A listed link: stats and the daily sparkline are null below Starter. */
+/** A listed link: stats and the daily sparkline are null when `statsLocked`. */
 export interface TrackedLinkWithStats extends TrackedLink {
   stats: TrackedLinkStats | null;
   spark: number[] | null;
@@ -3115,7 +3115,7 @@ export interface TrackedLinkListResponse {
   archivedCount: number;
   /** Short URL prefix, e.g. `https://redmug.pocketsflow.com/go/`. */
   shortBase: string;
-  /** True below Starter: every stats field is null. */
+  /** True when the plan carries no stats: every stats field is null. Every plan carries them today. */
   statsLocked: boolean;
   currency: string | null;
   totals: TrackedLinkStats | null;
@@ -3150,7 +3150,7 @@ export interface CreateTrackedLinkParams {
 
 /**
  * Only the fields you send change. The slug never changes once a link
- * exists. Archiving is free; other edits need the Starter plan.
+ * exists.
  */
 export interface UpdateTrackedLinkParams {
   label?: string;
@@ -3205,20 +3205,20 @@ export interface StoreBadge extends StoreBadgeReferralStats {
   showPoweredBy: boolean;
   /** Whether buyers see the badge now (false only when hidden AND the plan allows it). */
   visible: boolean;
-  /** Whether the current plan may hide it (Starter or higher). */
+  /** Whether the current plan may hide it (Pro or higher). */
   canHide: boolean;
   requiredPlan: PlanId;
-  /** e.g. `Starter`. */
+  /** e.g. `Pro`. */
   requiredPlanName: string;
 }
 
 export interface UpdateStoreBadgeParams {
-  /** `false` needs the Starter plan or higher (`FeatureLockedError` otherwise). */
+  /** `false` needs the Pro plan or higher (`FeatureLockedError` otherwise). */
   showPoweredBy: boolean;
 }
 
 // ----------------------------------------------------------------------------
-// Team (Growth `teams`)
+// Team (Pro `teams`)
 // ----------------------------------------------------------------------------
 
 export type TeamRole = 'owner' | 'admin' | 'member';
@@ -3276,7 +3276,7 @@ export interface TeamOverview {
   store: { storeUserId: string; name: string; subdomain: string | null };
   viewer: { userId: string; role: TeamRole; isPrimaryOwner: boolean };
   plan: { id: PlanId; name: string };
-  /** Whether the plan includes teams (Growth or higher). */
+  /** Whether the plan includes teams (Pro or higher). */
   teamsAllowed: boolean;
   /** `limit` is null for unlimited seats. The owner counts in `used`. */
   seats: { limit: number | null; used: number; pending: number; paused: number };
@@ -3388,7 +3388,7 @@ export interface TeamOk {
 }
 
 // ----------------------------------------------------------------------------
-// Post-purchase offers and social proof (Growth checkout)
+// Post-purchase offers and social proof (free)
 // ----------------------------------------------------------------------------
 
 /** The one-click offer shown after a product's checkout. */
@@ -3401,8 +3401,7 @@ export interface PostPurchaseOffer {
 }
 
 /**
- * Only the fields you send change. Turning it on needs the Growth plan
- * (`FeatureLockedError`). A 400 carries `code`: `same_product`, `other_mode`,
+ * Only the fields you send change. A 400 carries `code`: `same_product`, `other_mode`,
  * `pay_what_you_want`, `credits`, `not_available`, `checkout_disabled` or
  * `too_cheap`.
  */
@@ -3427,7 +3426,7 @@ export interface SocialProofSettings {
   rating: boolean;
 }
 
-/** Only the fields you send change. Turning it on needs the Growth plan. */
+/** Only the fields you send change. */
 export type UpdateSocialProofSettingsParams = Partial<SocialProofSettings>;
 
 /** What the checkout shows (`socialProof.get()`, public). */
@@ -3444,7 +3443,7 @@ export interface SocialProof {
 }
 
 // ----------------------------------------------------------------------------
-// Sales funnels (Growth `salesFunnels`)
+// Sales funnels (`salesFunnels`)
 // ----------------------------------------------------------------------------
 
 export type FunnelTemplateId = 'welcome' | 'minicourse' | 'launch';
@@ -3771,7 +3770,7 @@ export interface LicenseValidation {
 }
 
 // ----------------------------------------------------------------------------
-// Paid newsletter (Growth `paidNewsletter`)
+// Paid newsletter (Pro `paidNewsletter`)
 // ----------------------------------------------------------------------------
 
 /** Who receives a post: everyone (default), free subscribers only, or paying members only. */
@@ -3822,7 +3821,7 @@ export interface PaidNewsletter {
 }
 
 export interface UpdatePaidNewsletterParams {
-  /** `true` needs at least one offer and the Growth plan. */
+  /** `true` needs at least one offer and the Pro plan. */
   enabled?: boolean;
   /** One of your subscription offers with frequency `monthly`. */
   monthlyOfferId?: string | null;
@@ -3851,7 +3850,7 @@ export interface SetPostAudienceParams {
 }
 
 // ----------------------------------------------------------------------------
-// Resends to non-openers and subject tests (Growth `resendNonOpeners`)
+// Resends to non-openers and subject tests (Pro `resendNonOpeners`)
 // ----------------------------------------------------------------------------
 
 export interface ResendToNonOpenersParams {
@@ -3934,7 +3933,7 @@ export interface SubjectTest {
 }
 
 // ----------------------------------------------------------------------------
-// Audience segments (Growth `audienceSegments`)
+// Audience segments (`audienceSegments`)
 // ----------------------------------------------------------------------------
 
 export type SegmentMatch = 'all' | 'any';
@@ -4012,7 +4011,7 @@ export interface SegmentSubscribersResponse {
 }
 
 // ----------------------------------------------------------------------------
-// Usage-based and per-seat pricing (Pro `usagePricing`)
+// Usage-based and per-seat pricing (`usagePricing`)
 // ----------------------------------------------------------------------------
 
 export type MeterPricing = 'per_unit' | 'graduated' | 'volume';
@@ -4167,7 +4166,7 @@ export interface UpdateUsagePricingResponse {
 }
 
 // ----------------------------------------------------------------------------
-// Payment plans and exit offers (Growth `paymentPlans`, `exitOffers`)
+// Payment plans and exit offers (`paymentPlans`, `exitOffers`)
 // ----------------------------------------------------------------------------
 
 export interface PaymentPlanSettings {
@@ -4220,7 +4219,7 @@ export interface CheckoutOffers {
 }
 
 // ----------------------------------------------------------------------------
-// Launch pricing (Growth `flashSales`, `fairPricing`, `earlyBirdPricing`)
+// Launch pricing (`flashSales`, `fairPricing`, `earlyBirdPricing`)
 // ----------------------------------------------------------------------------
 
 export type FlashSaleStatus = 'scheduled' | 'live' | 'ended';
@@ -4481,7 +4480,7 @@ export interface PricingRecord {
 }
 
 // ----------------------------------------------------------------------------
-// Drip content, quizzes and certificates (Growth `dripContent`)
+// Drip content, quizzes and certificates (`dripContent`)
 // ----------------------------------------------------------------------------
 
 export type CourseDripRule =
@@ -4577,7 +4576,7 @@ export interface Certificate {
 }
 
 // ----------------------------------------------------------------------------
-// Analytics (Growth `advancedAnalytics`, Pro `mrrReports`)
+// Analytics (`advancedAnalytics`, `mrrReports`)
 // ----------------------------------------------------------------------------
 
 export interface AnalyticsRangeParams {
@@ -4840,7 +4839,7 @@ export interface ExportUniqueCodesParams {
 }
 
 // ----------------------------------------------------------------------------
-// Personal deadlines (Pro `personalDeadlines`)
+// Personal deadlines (`personalDeadlines`)
 // ----------------------------------------------------------------------------
 
 export interface DeadlineOffer {
@@ -4948,7 +4947,7 @@ export interface PersonalOffer {
 }
 
 // ----------------------------------------------------------------------------
-// Subscription retention (Pro `failedPaymentRecovery`, `cancellationSaveOffers`, `introPricing`)
+// Subscription retention (`failedPaymentRecovery`, `cancellationSaveOffers`, `introPricing`)
 // ----------------------------------------------------------------------------
 
 export interface RetentionEntitlement {
@@ -5132,7 +5131,7 @@ export interface UpdateRetentionOfferParams {
 }
 
 // ----------------------------------------------------------------------------
-// Bundles (Growth `bundles`) and "Buy more, save more" (`tieredDiscounts`, every plan)
+// Bundles (`bundles`) and "Buy more, save more" (`tieredDiscounts`, every plan)
 // ----------------------------------------------------------------------------
 
 export interface BundleItem {
@@ -5252,7 +5251,7 @@ export interface OrderDownloads {
 }
 
 // ----------------------------------------------------------------------------
-// Revenue splits (Growth `revenueSplits` to invite)
+// Revenue splits (`revenueSplits` to invite)
 // ----------------------------------------------------------------------------
 
 export type RevenueSplitStatus = 'invited' | 'active' | 'declined' | 'removed' | 'expired';
@@ -5415,7 +5414,7 @@ export interface RevenueSplitEarnings {
 }
 
 // ----------------------------------------------------------------------------
-// Signup forms (Growth `embedForms`)
+// Signup forms (`embedForms`)
 // ----------------------------------------------------------------------------
 
 export type SignupFormType = 'inline' | 'slide_in' | 'popup';
@@ -5526,7 +5525,7 @@ export type SignupFormSubscribeResult =
   | { status: 'confirm_email' };
 
 // ----------------------------------------------------------------------------
-// Testimonials (Growth `testimonials`)
+// Testimonials (`testimonials`)
 // ----------------------------------------------------------------------------
 
 export type TestimonialStatus = 'pending' | 'approved' | 'hidden';
@@ -5610,7 +5609,7 @@ export interface TestimonialWall {
 }
 
 // ----------------------------------------------------------------------------
-// Attribution survey (Growth `attributionSurvey`)
+// Attribution survey (`attributionSurvey`)
 // ----------------------------------------------------------------------------
 
 export interface AttributionSurvey {
@@ -5669,7 +5668,7 @@ export interface AttributionReport {
 }
 
 // ----------------------------------------------------------------------------
-// Customer CRM (Pro `customerCrm`) and benchmarks (Pro `benchmarks`)
+// Customer CRM (`customerCrm`) and benchmarks (`benchmarks`)
 // ----------------------------------------------------------------------------
 
 export type BestCustomersSort = 'ltv' | 'orders' | 'lastPurchase';
@@ -5851,7 +5850,7 @@ export interface Benchmarks {
 }
 
 // ----------------------------------------------------------------------------
-// Memberships and communities (Pro `memberships`)
+// Memberships and communities (`memberships`)
 // ----------------------------------------------------------------------------
 
 export type ReactionKind = 'like' | 'love' | 'insightful';
@@ -6057,7 +6056,7 @@ export interface ModerateCommunityThreadParams {
 }
 
 // ----------------------------------------------------------------------------
-// Creator services (Pro `prioritySupport`, Volume `accountManager`, `disputeCover`)
+// Creator services (Business `prioritySupport`, `accountManager`, Volume `disputeCover`)
 // ----------------------------------------------------------------------------
 
 export interface AccountManager {
@@ -6106,7 +6105,7 @@ export interface DisputeHelpRequest {
   _id: string;
   kind: 'dispute_help';
   status: 'open' | 'in_progress' | 'done' | 'cancelled';
-  /** True on plans with priority support (Pro and above): answered first. */
+  /** True on plans with priority support (Business and above): answered first. */
   priority: boolean;
   saleId: string;
   message: string;
@@ -6157,7 +6156,7 @@ export interface ListDisputeCoversParams {
 }
 
 // ----------------------------------------------------------------------------
-// Google Sheets sync (Pro `sheetsSync`)
+// Google Sheets sync (`sheetsSync`)
 // ----------------------------------------------------------------------------
 
 export interface SheetsConnection {
@@ -6443,7 +6442,7 @@ export interface OkResult {
 }
 
 // ----------------------------------------------------------------------------
-// A/B tests (Pro `abTests`)
+// A/B tests (`abTests`)
 // ----------------------------------------------------------------------------
 
 export type AbTestType = 'price' | 'headline' | 'cover' | 'checkout_layout';
@@ -6617,7 +6616,7 @@ export interface AbAssignment {
 }
 
 // ----------------------------------------------------------------------------
-// Loyalty (Growth `loyalty`) and affiliate tiers (Pro `tieredAffiliates`)
+// Loyalty (`loyalty`) and affiliate tiers (`tieredAffiliates`)
 // ----------------------------------------------------------------------------
 
 export interface LoyaltySettings {
@@ -8224,7 +8223,7 @@ export class FeatureLockedError extends PocketsflowError {
   readonly currentPlan: PlanId;
   /** The cheapest plan that includes the feature, e.g. `tier2`. */
   readonly requiredPlan: PlanId;
-  /** Its display name, e.g. `Growth`. */
+  /** Its display name, e.g. `Pro`. */
   readonly requiredPlanName: string;
   /** Its monthly price in USD, or null when unknown. */
   readonly requiredPlanPrice: number | null;

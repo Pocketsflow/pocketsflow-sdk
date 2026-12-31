@@ -344,7 +344,7 @@ export type {
   AffiliateTierChangedEvent,
   LoyaltyCreditRedeemedEvent,
 
-  // Paid newsletter (Growth `paidNewsletter`)
+  // Paid newsletter (Pro `paidNewsletter`)
   PostAudience,
   PaidNewsletterStats,
   NewsletterMembershipOffer,
@@ -353,7 +353,7 @@ export type {
   PaidNewsletterSyncResult,
   SetPostAudienceParams,
 
-  // Resends to non-openers and subject tests (Growth `resendNonOpeners`)
+  // Resends to non-openers and subject tests (Pro `resendNonOpeners`)
   ResendToNonOpenersParams,
   PostResend,
   StartSubjectTestParams,
@@ -361,7 +361,7 @@ export type {
   SubjectTestState,
   SubjectTest,
 
-  // Audience segments (Growth `audienceSegments`)
+  // Audience segments (`audienceSegments`)
   SegmentMatch,
   SegmentRule,
   SegmentDefinition,
@@ -374,7 +374,7 @@ export type {
   ListSegmentSubscribersParams,
   SegmentSubscribersResponse,
 
-  // Usage-based and per-seat pricing (Pro `usagePricing`)
+  // Usage-based and per-seat pricing (`usagePricing`)
   MeterPricing,
   MeterTier,
   Meter,
@@ -391,7 +391,7 @@ export type {
   UpdateSeatsResponse,
   UpdateUsagePricingResponse,
 
-  // Payment plans and exit offers (Growth `paymentPlans`, `exitOffers`)
+  // Payment plans and exit offers (`paymentPlans`, `exitOffers`)
   PaymentPlanSettings,
   ExitOfferSettings,
   DownsellSettings,
@@ -401,7 +401,7 @@ export type {
   ExitOfferUpdate,
   CheckoutOffers,
 
-  // Launch pricing (Growth `flashSales`, `fairPricing`, `earlyBirdPricing`)
+  // Launch pricing (`flashSales`, `fairPricing`, `earlyBirdPricing`)
   FlashSaleStatus,
   FlashSale,
   ListFlashSalesParams,
@@ -428,7 +428,7 @@ export type {
   PriceQuote,
   PricingRecord,
 
-  // Drip content, quizzes and certificates (Growth `dripContent`)
+  // Drip content, quizzes and certificates (`dripContent`)
   CourseDripRule,
   CourseQuizOption,
   CourseQuizQuestion,
@@ -439,7 +439,7 @@ export type {
   CourseStats,
   Certificate,
 
-  // Analytics (Growth `advancedAnalytics`, Pro `mrrReports`)
+  // Analytics (`advancedAnalytics`, `mrrReports`)
   AnalyticsRangeParams,
   AnalyticsRange,
   AnalyticsComparison,
@@ -468,7 +468,7 @@ export type {
   CreatedUniqueCodes,
   ExportUniqueCodesParams,
 
-  // Personal deadlines (Pro `personalDeadlines`)
+  // Personal deadlines (`personalDeadlines`)
   DeadlineOffer,
   DeadlineFallback,
   DeadlineTrigger,
@@ -483,7 +483,7 @@ export type {
   PersonalOfferParams,
   PersonalOffer,
 
-  // Subscription retention (Pro `failedPaymentRecovery`, `cancellationSaveOffers`, `introPricing`)
+  // Subscription retention (`failedPaymentRecovery`, `cancellationSaveOffers`, `introPricing`)
   RetentionEntitlement,
   MoneyByCurrency,
   RecoverySummaryParams,
@@ -506,7 +506,7 @@ export type {
   RetentionOffersList,
   UpdateRetentionOfferParams,
 
-  // Bundles (Growth `bundles`) and "Buy more, save more" (`tieredDiscounts`, every plan)
+  // Bundles (`bundles`) and "Buy more, save more" (`tieredDiscounts`, every plan)
   BundleItem,
   Bundle,
   UpdateBundleParams,
@@ -522,7 +522,7 @@ export type {
   UpdateDownloadLimitsParams,
   OrderDownloads,
 
-  // Revenue splits (Growth `revenueSplits` to invite)
+  // Revenue splits (`revenueSplits` to invite)
   RevenueSplitStatus,
   RevenueSplitShareStatus,
   CreateRevenueSplitParams,
@@ -538,7 +538,7 @@ export type {
   RevenueSplitEarningsParams,
   RevenueSplitEarnings,
 
-  // Signup forms (Growth `embedForms`)
+  // Signup forms (`embedForms`)
   SignupFormType,
   SignupFormTrigger,
   SignupFormFields,
@@ -551,7 +551,7 @@ export type {
   SignupFormSubscribeParams,
   SignupFormSubscribeResult,
 
-  // Testimonials (Growth `testimonials`)
+  // Testimonials (`testimonials`)
   TestimonialStatus,
   TestimonialVideo,
   Testimonial,
@@ -562,13 +562,13 @@ export type {
   UpdateTestimonialSettingsParams,
   TestimonialWall,
 
-  // Attribution survey (Growth `attributionSurvey`)
+  // Attribution survey (`attributionSurvey`)
   AttributionSurvey,
   UpdateAttributionSurveyParams,
   AttributionReportParams,
   AttributionReport,
 
-  // Customer CRM (Pro `customerCrm`) and benchmarks (Pro `benchmarks`)
+  // Customer CRM (`customerCrm`) and benchmarks (`benchmarks`)
   BestCustomersSort,
   ListCustomerProfilesParams,
   CustomerProfileSummary,
@@ -581,7 +581,7 @@ export type {
   BenchmarkMetric,
   Benchmarks,
 
-  // Memberships and communities (Pro `memberships`)
+  // Memberships and communities (`memberships`)
   ReactionKind,
   Reactions,
   MembershipOfferSummary,
@@ -606,7 +606,7 @@ export type {
   CreateCommunityThreadParams,
   ModerateCommunityThreadParams,
 
-  // Creator services (Pro `prioritySupport`, Volume `accountManager`, `disputeCover`)
+  // Creator services (Business `prioritySupport`, `accountManager`, Volume `disputeCover`)
   AccountManager,
   SlackChannel,
   CreatorServices,
@@ -618,7 +618,7 @@ export type {
   DisputeCover,
   ListDisputeCoversParams,
 
-  // Google Sheets sync (Pro `sheetsSync`)
+  // Google Sheets sync (`sheetsSync`)
   SheetsConnection,
   SheetsSyncState,
   SetSpreadsheetParams,
@@ -651,7 +651,7 @@ export type {
   AgencyPreview,
   OkResult,
 
-  // A/B tests (Pro `abTests`)
+  // A/B tests (`abTests`)
   AbTestType,
   AbTestStatus,
   AbTestEndReason,
@@ -667,7 +667,7 @@ export type {
   AssignAbTestVariantParams,
   AbAssignment,
 
-  // Loyalty (Growth `loyalty`) and affiliate tiers (Pro `tieredAffiliates`)
+  // Loyalty (`loyalty`) and affiliate tiers (`tieredAffiliates`)
   LoyaltySettings,
   UpdateLoyaltySettingsParams,
   LoyaltySummary,

@@ -545,65 +545,65 @@ export class Pocketsflow {
   public weeklyReport: WeeklyReportResource;
   /** Posts, carousels and reels for your products: write, schedule, track. */
   public marketing: MarketingResource;
-  /** Short links that count clicks, visitors and sales (Starter plan). */
+  /** Short links that count clicks, visitors and sales. */
   public trackedLinks: TrackedLinksResource;
   /** The "Powered by Pocketsflow" badge and its referral rewards. */
   public storeBadge: StoreBadgeResource;
   /** Alias of `storeBadge`. */
   public badge: StoreBadgeResource;
-  /** Team members, invites, teams and the activity log (Growth plan). An API key acts as the business owner. */
+  /** Team members, invites, teams and the activity log (Pro plan). An API key acts as the business owner. */
   public team: TeamResource;
-  /** The one-click offer after a product's checkout (Growth plan). */
+  /** The one-click offer after a product's checkout. */
   public postPurchaseOffers: PostPurchaseOffersResource;
-  /** Real-purchase notices on a product's checkout (Growth plan). */
+  /** Real-purchase notices on a product's checkout. */
   public socialProof: SocialProofResource;
-  /** Sales funnels: lead magnet + email sequence + offer (Growth plan). */
+  /** Sales funnels: lead magnet + email sequence + offer. */
   public funnels: FunnelsResource;
   /** License keys issued with your products, and the public check endpoints. */
   public licenses: LicensesResource;
-  /** The paid newsletter: membership offers that unlock paid posts (Growth plan). */
+  /** The paid newsletter: membership offers that unlock paid posts (Pro plan). */
   public paidNewsletter: PaidNewsletterResource;
-  /** Audience segments of your email list (Growth plan). */
+  /** Audience segments of your email list. */
   public segments: SegmentsResource;
-  /** Metered usage on subscriptions with usage pricing (Pro plan). */
+  /** Metered usage on subscriptions with usage pricing. */
   public usage: UsageResource;
   /** What a product's checkout offers: payment plan, exit offer, downsell (public). */
   public checkoutOffers: CheckoutOffersResource;
-  /** Flash sales (Growth plan). */
+  /** Flash sales. */
   public flashSales: FlashSalesResource;
-  /** Prices by the buyer's country (Growth plan). */
+  /** Prices by the buyer's country. */
   public fairPricing: FairPricingResource;
   /** Early-bird price steps and the public price quote. */
   public pricing: PricingResource;
-  /** Course drip rules, quizzes and certificates (Growth plan). */
+  /** Course drip rules, quizzes and certificates. */
   public courses: CoursesResource;
   /** Course certificate verification (public). */
   public certificates: CertificatesResource;
-  /** Analytics: advanced reports (Growth) and MRR (Pro). */
+  /** Analytics: advanced reports and MRR. */
   public analytics: AnalyticsResource;
-  /** Personal deadlines: per-contact countdown offers (Pro plan). */
+  /** Personal deadlines: per-contact countdown offers. */
   public personalDeadlines: PersonalDeadlinesResource;
-  /** Failed payment recovery, save offers and intro pricing (Pro plan). */
+  /** Failed payment recovery, save offers and intro pricing. */
   public retention: RetentionResource;
-  /** Product bundles (Growth plan). */
+  /** Product bundles. */
   public bundles: BundlesResource;
   /** "Buy more, save more" cart discounts (every plan). */
   public tieredDiscounts: TieredDiscountsResource;
-  /** Revenue splits with co-creators (Growth plan to invite). */
+  /** Revenue splits with co-creators. */
   public revenueSplits: RevenueSplitsResource;
-  /** Embeddable email signup forms (Growth plan). */
+  /** Embeddable email signup forms. */
   public signupForms: SignupFormsResource;
-  /** Buyer testimonials (Growth plan). */
+  /** Buyer testimonials. */
   public testimonials: TestimonialsResource;
-  /** The "How did you hear about us?" survey (Growth plan). */
+  /** The "How did you hear about us?" survey. */
   public attributionSurvey: AttributionSurveyResource;
-  /** How your business compares with similar businesses (Pro plan). */
+  /** How your business compares with similar businesses. */
   public benchmarks: BenchmarksResource;
-  /** Memberships: members-only posts and a community (Pro plan). */
+  /** Memberships: members-only posts and a community. */
   public memberships: MembershipsResource;
   /** Priority support, account manager and dispute cover. */
   public creatorServices: CreatorServicesResource;
-  /** Google Sheets sync (Pro plan). */
+  /** Google Sheets sync. */
   public sheetsSync: SheetsSyncResource;
   /** Your referral link and the businesses it brought. */
   public referrals: ReferralsResource;
@@ -613,11 +613,11 @@ export class Pocketsflow {
   public agency: AgencyResource;
   /** The agency that manages your business (client side). */
   public agencyAccess: AgencyAccessResource;
-  /** A/B tests (Pro plan). */
+  /** A/B tests. */
   public abTests: AbTestsResource;
-  /** Loyalty points and store credit (Growth plan). */
+  /** Loyalty points and store credit. */
   public loyalty: LoyaltyResource;
-  /** Tiered affiliate commissions and bonuses (Pro plan). */
+  /** Tiered affiliate commissions and bonuses. */
   public affiliateTiers: AffiliateTiersResource;
   /** Imports from another platform (every plan, including Free). */
   public migrations: MigrationsResource;
@@ -959,7 +959,7 @@ class ProductsResource {
   /**
    * Turn abandoned checkout recovery on or off for a product: a buyer who
    * leaves its checkout gets one recovery email. Turning it on needs the
-   * Growth plan (`FeatureLockedError` otherwise); turning it off never does.
+   * Pro plan (`FeatureLockedError` otherwise); turning it off never does.
    */
   async setAbandonedCheckout(id: string, enabled: boolean): Promise<ProductAbandonedCheckout> {
     return this.client.request<ProductAbandonedCheckout>(
@@ -996,8 +996,7 @@ class ProductsResource {
   }
 
   /**
-   * Set a product's payment plan (only the fields you send change). Turning
-   * it on needs the Growth plan (`FeatureLockedError` otherwise).
+   * Set a product's payment plan (only the fields you send change).
    */
   async updatePaymentPlan(id: string, params: UpdatePaymentPlanParams): Promise<PaymentPlanSettings> {
     const res = await this.client.request<unknown>('PATCH', `/products/${seg(id)}/payment-plan`, {
@@ -1007,8 +1006,7 @@ class ProductsResource {
   }
 
   /**
-   * Set a product's exit offer and downsell. Turning either on needs the
-   * Growth plan (`FeatureLockedError` otherwise).
+   * Set a product's exit offer and downsell.
    */
   async updateExitOffer(id: string, params: UpdateExitOfferParams): Promise<ExitOfferUpdate> {
     return this.client.request<ExitOfferUpdate>('PATCH', `/products/${seg(id)}/exit-offer`, {
@@ -1021,14 +1019,14 @@ class ProductsResource {
     return this.client.request<ProductLaunchPricing>('GET', `/products/${seg(id)}/launch-pricing`);
   }
 
-  /** Set a product's early-bird price steps (Growth plan to turn them on). */
+  /** Set a product's early-bird price steps. */
   async setPriceSteps(id: string, params: SetPriceStepsParams): Promise<ProductPriceStepsUpdate> {
     return this.client.request<ProductPriceStepsUpdate>('PUT', `/products/${seg(id)}/price-steps`, {
       body: params,
     });
   }
 
-  /** Set a product's fair pricing mode (a `custom` table needs the Growth plan). */
+  /** Set a product's fair pricing mode. */
   async setFairPricing(id: string, params: ProductFairPricing): Promise<ProductFairPricingUpdate> {
     return this.client.request<ProductFairPricingUpdate>('PATCH', `/products/${seg(id)}/fair-pricing`, {
       body: params,
@@ -1041,7 +1039,7 @@ class ProductsResource {
     return unwrap<LimitedDrop>(res, 'limitedDrop');
   }
 
-  /** Set a product's limited drop (Starter plan to turn it on). */
+  /** Set a product's limited drop. */
   async updateLimitedDrop(id: string, params: UpdateLimitedDropParams): Promise<LimitedDrop> {
     const res = await this.client.request<unknown>('PATCH', `/products/${seg(id)}/limited-drop`, {
       body: params,
@@ -1060,7 +1058,7 @@ class ProductsResource {
     return unwrap<PdfStamping>(res, 'pdfStamping');
   }
 
-  /** Turn PDF stamping on or off (Starter plan to turn it on). */
+  /** Turn PDF stamping on or off. */
   async updatePdfStamping(id: string, params: PdfStamping): Promise<PdfStamping> {
     const res = await this.client.request<unknown>('PATCH', `/products/${seg(id)}/pdf-stamping`, {
       body: params,
@@ -1074,7 +1072,7 @@ class ProductsResource {
     return unwrap<DownloadLimits>(res, 'downloadLimits');
   }
 
-  /** Set a product's download limits (Growth plan to turn them on). */
+  /** Set a product's download limits. */
   async updateDownloadLimits(id: string, params: UpdateDownloadLimitsParams): Promise<DownloadLimits> {
     const res = await this.client.request<unknown>('PATCH', `/products/${seg(id)}/download-limits`, {
       body: params,
@@ -1273,12 +1271,12 @@ class CustomersResource {
     return this.client.request<CustomerDetail>('GET', `/customers/${id}`);
   }
 
-  /** Your best customers by lifetime value, orders or last purchase (Pro plan). */
+  /** Your best customers by lifetime value, orders or last purchase. */
   async listProfiles(params: ListCustomerProfilesParams = {}): Promise<CustomerProfilesPage> {
     return this.client.request<CustomerProfilesPage>('GET', '/customers/profiles', { params });
   }
 
-  /** Every CRM tag in use (Pro plan). */
+  /** Every CRM tag in use. */
   async listTags(): Promise<string[]> {
     const res = await this.client.request<unknown>('GET', '/customers/profiles/tags');
     return unwrap<string[]>(res, 'tags');
@@ -1286,20 +1284,20 @@ class CustomersResource {
 
   /**
    * A customer's profile: lifetime value, products, subscriptions, email
-   * engagement, segments, tags, notes and timeline (Pro plan). `id` is a
+   * engagement, segments, tags, notes and timeline. `id` is a
    * customer id or a profile id.
    */
   async getProfile(id: string): Promise<CustomerProfile> {
     return this.client.request<CustomerProfile>('GET', `/customers/${seg(id)}/profile`);
   }
 
-  /** A customer's notes, newest first (Pro plan). */
+  /** A customer's notes, newest first. */
   async listNotes(id: string): Promise<CustomerNote[]> {
     const res = await this.client.request<unknown>('GET', `/customers/${seg(id)}/notes`);
     return unwrap<CustomerNote[]>(res, 'data');
   }
 
-  /** Add a note to a customer (at most 2,000 characters; Pro plan). */
+  /** Add a note to a customer (at most 2,000 characters). */
   async addNote(id: string, params: { body: string }): Promise<CustomerNote> {
     return this.client.request<CustomerNote>('POST', `/customers/${seg(id)}/notes`, { body: params });
   }
@@ -1312,7 +1310,7 @@ class CustomersResource {
     );
   }
 
-  /** Replace a customer's CRM tags (at most 20, lower-cased; Pro plan). */
+  /** Replace a customer's CRM tags (at most 20, lower-cased). */
   async setTags(id: string, params: { tags: string[] }): Promise<string[]> {
     const res = await this.client.request<unknown>('PUT', `/customers/${seg(id)}/tags`, {
       body: params,
@@ -1501,7 +1499,7 @@ class SubscriptionsResource {
   }
 
   /**
-   * Change a subscriber's seat count (per-seat offers, Pro plan).
+   * Change a subscriber's seat count (per-seat offers).
    * `subscriberId` is the subscriber `_id` or its `mem_…` id.
    */
   async updateSeats(subscriberId: string, params: UpdateSeatsParams): Promise<UpdateSeatsResponse> {
@@ -1513,7 +1511,7 @@ class SubscriptionsResource {
   }
 
   /**
-   * Set the seats and meters of a subscription offer (Pro plan).
+   * Set the seats and meters of a subscription offer.
    * Throws a `400` `PocketsflowError` (`price_below_minimum`) when it would
    * take a published offer's price times its minimum seats under 1.00.
    */
@@ -1810,8 +1808,7 @@ class UsersResource {
 
   /**
    * Set or remove ad-platform pixel ids (`''` or `null` removes one).
-   * Adding or changing a pixel needs the Starter plan (`FeatureLockedError`
-   * otherwise); a malformed id is a 400 whose `body.field` names the field.
+   * A malformed id is a 400 whose `body.field` names the field.
    */
   async updateTrackingPixels(params: UpdateTrackingPixelsParams): Promise<User> {
     return this.client.request<User>('POST', '/users/update', { body: params });
@@ -1953,7 +1950,7 @@ class PostsResource {
 
   /**
    * Choose who gets a post: `everyone`, `free` or `paid` subscribers.
-   * `free` / `paid` need the paid newsletter (Growth plan).
+   * `free` / `paid` need the paid newsletter (Pro plan).
    */
   async setAudience(id: string, params: SetPostAudienceParams): Promise<Post> {
     return this.client.request<Post>('POST', `/newsletters/posts/${seg(id)}/audience`, {
@@ -1966,7 +1963,7 @@ class PostsResource {
     return this.client.request<PostResend>('GET', `/newsletters/posts/${seg(id)}/resend`);
   }
 
-  /** Resend a sent post to its non-openers with a new subject (Growth plan). */
+  /** Resend a sent post to its non-openers with a new subject (Pro plan). */
   async resendToNonOpeners(id: string, params: ResendToNonOpenersParams): Promise<PostResend> {
     return this.client.request<PostResend>('POST', `/newsletters/posts/${seg(id)}/resend`, {
       body: params,
@@ -1985,7 +1982,7 @@ class PostsResource {
 
   /**
    * Send a draft with a subject test: two subjects go to a slice of the
-   * audience, the winner (most opens) to the rest (Growth plan).
+   * audience, the winner (most opens) to the rest (Pro plan).
    */
   async startSubjectTest(id: string, params: StartSubjectTestParams): Promise<SubjectTest> {
     return this.client.request<SubjectTest>('POST', `/newsletters/posts/${seg(id)}/subject-test`, {
@@ -2173,8 +2170,7 @@ class WeeklyReportResource {
 
 /**
  * Tracked links: short links on your pages that count clicks, visitors and
- * sales. Creating and editing need the Starter plan; reads work on every
- * plan but carry no stats (`statsLocked: true`) below it.
+ * sales.
  */
 class TrackedLinksResource {
   constructor(private client: Pocketsflow) {}
@@ -2189,7 +2185,7 @@ class TrackedLinksResource {
 
   /**
    * Create a link. A taken slug is a 409 whose `body.suggestion` is a free
-   * one; below Starter it throws `FeatureLockedError`.
+   * one.
    */
   async create(params: CreateTrackedLinkParams): Promise<TrackedLink> {
     const res = await this.client.request<unknown>('POST', '/tracked-links', { body: params });
@@ -2205,7 +2201,7 @@ class TrackedLinksResource {
 
   /**
    * Edit or archive a link (only the fields you send change). The slug
-   * never changes. Archiving is free; other edits need the Starter plan.
+   * never changes.
    */
   async update(id: string, params: UpdateTrackedLinkParams): Promise<TrackedLink> {
     const res = await this.client.request<unknown>('PATCH', `/tracked-links/${seg(id)}`, {
@@ -2233,7 +2229,7 @@ class StoreBadgeResource {
 
   /**
    * Show or hide the badge. Hiding it (`showPoweredBy: false`) needs the
-   * Starter plan (`FeatureLockedError` otherwise); showing it is always allowed.
+   * Pro plan (`FeatureLockedError` otherwise); showing it is always allowed.
    */
   async update(params: UpdateStoreBadgeParams): Promise<StoreBadge> {
     return this.client.request<StoreBadge>('PUT', '/powered-by', { body: params });
@@ -2254,8 +2250,8 @@ class TeamInvitesResource {
   constructor(private client: Pocketsflow) {}
 
   /**
-   * Invite someone by email (Growth plan). Throws `SeatLimitError` when
-   * every seat is taken, `FeatureLockedError` below Growth.
+   * Invite someone by email. Throws `SeatLimitError` when
+   * every seat is taken, `FeatureLockedError` below Pro.
    */
   async create(params: InviteTeamMemberParams): Promise<TeamInviteCreated> {
     return this.client.request<TeamInviteCreated>('POST', '/team/invites', { body: params });
@@ -2293,12 +2289,12 @@ class TeamMembersResource {
 class TeamTeamsResource {
   constructor(private client: Pocketsflow) {}
 
-  /** Create a team (Growth plan). */
+  /** Create a team (Pro plan). */
   async create(params: CreateTeamParams): Promise<TeamRecord> {
     return this.client.request<TeamRecord>('POST', '/team/teams', { body: params });
   }
 
-  /** Rename a team or change its areas (Growth plan). */
+  /** Rename a team or change its areas (Pro plan). */
   async update(id: string, params: UpdateTeamParams): Promise<TeamRecord> {
     return this.client.request<TeamRecord>('PATCH', `/team/teams/${seg(id)}`, { body: params });
   }
@@ -2309,7 +2305,7 @@ class TeamTeamsResource {
   }
 }
 
-/** Your business's team (Growth plan). An API key acts as the business owner. */
+/** Your business's team (Pro plan). An API key acts as the business owner. */
 class TeamResource {
   public invites: TeamInvitesResource;
   public members: TeamMembersResource;
@@ -2332,7 +2328,7 @@ class TeamResource {
   }
 }
 
-/** The one-click offer shown after a product's checkout (Growth plan). */
+/** The one-click offer shown after a product's checkout. */
 class PostPurchaseOffersResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2347,7 +2343,6 @@ class PostPurchaseOffersResource {
 
   /**
    * Set a product's post-purchase offer (only the fields you send change).
-   * Turning it on needs the Growth plan (`FeatureLockedError` otherwise).
    */
   async update(productId: string, params: UpdatePostPurchaseOfferParams): Promise<PostPurchaseOffer> {
     const res = await this.client.request<unknown>(
@@ -2359,7 +2354,7 @@ class PostPurchaseOffersResource {
   }
 }
 
-/** Real-purchase notices on a product's checkout (Growth plan). */
+/** Real-purchase notices on a product's checkout. */
 class SocialProofResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2379,7 +2374,7 @@ class SocialProofResource {
 
   /**
    * Change a product's social proof settings (only the fields you send
-   * change). Turning it on needs the Growth plan (`FeatureLockedError` otherwise).
+   * change).
    */
   async updateSettings(
     productId: string,
@@ -2396,7 +2391,6 @@ class SocialProofResource {
 
 /**
  * Sales funnels: a free lead magnet, an email sequence and a paid offer.
- * Creating and activating need the Growth plan (`FeatureLockedError`).
  */
 class FunnelsResource {
   constructor(private client: Pocketsflow) {}
@@ -2436,7 +2430,7 @@ class FunnelsResource {
     return this.client.request<{ message: string }>('DELETE', `/funnels/${seg(id)}`);
   }
 
-  /** Start sending the sequence to new leads (Growth plan). */
+  /** Start sending the sequence to new leads. */
   async activate(id: string): Promise<Funnel> {
     return this.client.request<Funnel>('POST', `/funnels/${seg(id)}/activate`);
   }
@@ -2542,7 +2536,7 @@ class LicensesResource {
   }
 }
 
-/** The paid newsletter: membership offers that unlock paid posts (Growth plan). */
+/** The paid newsletter: membership offers that unlock paid posts (Pro plan). */
 class PaidNewsletterResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2553,7 +2547,7 @@ class PaidNewsletterResource {
 
   /**
    * Change the settings (only the fields you send change). `enabled: true`
-   * needs the Growth plan (`FeatureLockedError` otherwise).
+   * needs the Pro plan (`FeatureLockedError` otherwise).
    */
   async update(params: UpdatePaidNewsletterParams): Promise<PaidNewsletter> {
     return this.client.request<PaidNewsletter>('PUT', '/newsletters/paid', { body: params });
@@ -2570,7 +2564,7 @@ class PaidNewsletterResource {
   }
 }
 
-/** Audience segments: saved rules over your email list (Growth plan). */
+/** Audience segments: saved rules over your email list. */
 class SegmentsResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2624,7 +2618,7 @@ class SegmentsResource {
   }
 }
 
-/** Metered usage on subscriptions with usage pricing (Pro plan). */
+/** Metered usage on subscriptions with usage pricing. */
 class UsageResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2662,7 +2656,7 @@ class CheckoutOffersResource {
   }
 }
 
-/** Flash sales: catalog-wide or per-product discounts for a time window (Growth plan). */
+/** Flash sales: catalog-wide or per-product discounts for a time window. */
 class FlashSalesResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2704,7 +2698,7 @@ class FlashSalesResource {
   }
 }
 
-/** Fair pricing: lower prices by the buyer's country (Growth plan). */
+/** Fair pricing: lower prices by the buyer's country. */
 class FairPricingResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2713,7 +2707,7 @@ class FairPricingResource {
     return this.client.request<FairPricingResponse>('GET', '/fair-pricing');
   }
 
-  /** Change the settings. Turning them on needs the Growth plan. */
+  /** Change the settings. */
   async update(params: UpdateFairPricingParams): Promise<FairPricingResponse> {
     return this.client.request<FairPricingResponse>('PUT', '/fair-pricing', { body: params });
   }
@@ -2745,7 +2739,7 @@ class PricingResource {
   }
 }
 
-/** Course drip rules, quizzes and certificates (Growth plan to change them). */
+/** Course drip rules, quizzes and certificates. */
 class CoursesResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2799,8 +2793,7 @@ class CertificatesResource {
 }
 
 /**
- * Analytics: headline numbers on every plan, advanced reports on Growth and
- * MRR on Pro (`FeatureLockedError` below).
+ * Analytics: headline numbers, advanced reports and MRR, on every plan.
  */
 class AnalyticsResource {
   constructor(private client: Pocketsflow) {}
@@ -2810,38 +2803,38 @@ class AnalyticsResource {
     return this.client.request<AnalyticsPreview>('GET', '/analytics/preview', { params });
   }
 
-  /** Key metrics against the previous period (Growth plan). */
+  /** Key metrics against the previous period. */
   async summary(params: AnalyticsRangeParams = {}): Promise<AnalyticsSummary> {
     return this.client.request<AnalyticsSummary>('GET', '/analytics/advanced/summary', { params });
   }
 
-  /** Visits → product views → checkouts → paid, by source and product (Growth plan). */
+  /** Visits → product views → checkouts → paid, by source and product. */
   async funnel(params: AnalyticsRangeParams = {}): Promise<SalesFunnelReport> {
     return this.client.request<SalesFunnelReport>('GET', '/analytics/advanced/funnel', { params });
   }
 
-  /** Revenue by referrer or UTM tag (Growth plan). */
+  /** Revenue by referrer or UTM tag. */
   async revenueBySource(params: RevenueBySourceParams = {}): Promise<RevenueBySource> {
     return this.client.request<RevenueBySource>('GET', '/analytics/advanced/sources', { params });
   }
 
-  /** Repeat-buyer cohorts by first-purchase month (Growth plan). */
+  /** Repeat-buyer cohorts by first-purchase month. */
   async cohorts(params: RepeatBuyerCohortsParams = {}): Promise<RepeatBuyerCohorts> {
     return this.client.request<RepeatBuyerCohorts>('GET', '/analytics/advanced/cohorts', { params });
   }
 
-  /** Net revenue after refunds by product, country or month (Growth plan). */
+  /** Net revenue after refunds by product, country or month. */
   async netRevenue(params: NetRevenueParams = {}): Promise<NetRevenue> {
     return this.client.request<NetRevenue>('GET', '/analytics/advanced/net-revenue', { params });
   }
 
-  /** MRR, churn, ARPU and LTV (Pro plan). */
+  /** MRR, churn, ARPU and LTV. */
   async mrr(params: MrrParams = {}): Promise<MrrReport> {
     return this.client.request<MrrReport>('GET', '/analytics/mrr', { params });
   }
 }
 
-/** Personal deadlines: an offer with its own countdown per contact (Pro plan). */
+/** Personal deadlines: an offer with its own countdown per contact. */
 class PersonalDeadlinesResource {
   constructor(private client: Pocketsflow) {}
 
@@ -2906,7 +2899,7 @@ class PersonalDeadlinesResource {
 
 /**
  * Subscription retention: failed payment recovery, cancellation save offers
- * and intro pricing (Pro plan to turn them on).
+ * and intro pricing.
  */
 class RetentionResource {
   constructor(private client: Pocketsflow) {}
@@ -2975,7 +2968,7 @@ class RetentionResource {
   }
 }
 
-/** Product bundles (Growth plan). */
+/** Product bundles. */
 class BundlesResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3030,8 +3023,8 @@ class TieredDiscountsResource {
 }
 
 /**
- * Revenue splits: share a product's sales with co-creators. Inviting needs
- * the Growth plan; money fields ending in `Cents` are integer cents.
+ * Revenue splits: share a product's sales with co-creators.
+ * Money fields ending in `Cents` are integer cents.
  */
 class RevenueSplitsResource {
   constructor(private client: Pocketsflow) {}
@@ -3102,7 +3095,7 @@ class RevenueSplitsResource {
   }
 }
 
-/** Embeddable email signup forms (Growth plan to create or edit). */
+/** Embeddable email signup forms. */
 class SignupFormsResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3147,7 +3140,7 @@ class SignupFormsResource {
   }
 }
 
-/** Buyer testimonials: requests, moderation and the public wall (Growth plan). */
+/** Buyer testimonials: requests, moderation and the public wall. */
 class TestimonialsResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3161,7 +3154,7 @@ class TestimonialsResource {
     return this.client.request<Testimonial>('GET', `/testimonials/${seg(id)}`);
   }
 
-  /** Approve, feature or hide a testimonial (approving needs the Growth plan). */
+  /** Approve, feature or hide a testimonial. */
   async moderate(id: string, params: ModerateTestimonialParams): Promise<Testimonial> {
     return this.client.request<Testimonial>('PATCH', `/testimonials/${seg(id)}`, { body: params });
   }
@@ -3172,7 +3165,7 @@ class TestimonialsResource {
     return unwrap<TestimonialSettings>(res, 'settings');
   }
 
-  /** Change the settings (a switch turned on needs the Growth plan). */
+  /** Change the settings. */
   async updateSettings(params: UpdateTestimonialSettingsParams): Promise<TestimonialSettings> {
     const res = await this.client.request<unknown>('PUT', '/testimonials/settings', { body: params });
     return unwrap<TestimonialSettings>(res, 'settings');
@@ -3187,7 +3180,7 @@ class TestimonialsResource {
   }
 }
 
-/** The "How did you hear about us?" question on the thank-you page (Growth plan). */
+/** The "How did you hear about us?" question on the thank-you page. */
 class AttributionSurveyResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3197,7 +3190,7 @@ class AttributionSurveyResource {
     return unwrap<AttributionSurvey>(res, 'survey');
   }
 
-  /** Change the survey (`enabled: true` needs the Growth plan). */
+  /** Change the survey. */
   async update(params: UpdateAttributionSurveyParams): Promise<AttributionSurvey> {
     const res = await this.client.request<unknown>('PUT', '/attribution-survey/settings', {
       body: params,
@@ -3211,7 +3204,7 @@ class AttributionSurveyResource {
   }
 }
 
-/** How your business compares with similar businesses (Pro plan). */
+/** How your business compares with similar businesses. */
 class BenchmarksResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3232,7 +3225,7 @@ class MemberPostsResource {
     });
   }
 
-  /** Write a post (Pro plan). `notify: true` emails members when it is published. */
+  /** Write a post. `notify: true` emails members when it is published. */
   async create(membershipId: string, params: CreateMemberPostParams): Promise<MemberPost> {
     return this.client.request<MemberPost>('POST', `/memberships/${seg(membershipId)}/posts`, {
       body: params,
@@ -3278,7 +3271,7 @@ class CommunityThreadsResource {
     );
   }
 
-  /** Start a thread as the creator (Pro plan). */
+  /** Start a thread as the creator. */
   async create(membershipId: string, params: CreateCommunityThreadParams): Promise<CommunityThread> {
     return this.client.request<CommunityThread>('POST', `/memberships/${seg(membershipId)}/threads`, {
       body: params,
@@ -3319,7 +3312,7 @@ class CommunityThreadsResource {
     );
   }
 
-  /** Reply as the creator (Pro plan). */
+  /** Reply as the creator. */
   async reply(membershipId: string, threadId: string, params: { body: string }): Promise<CommunityReply> {
     return this.client.request<CommunityReply>(
       'POST',
@@ -3353,7 +3346,7 @@ class CommunityRepliesResource {
 
 /**
  * Memberships: subscription offers that unlock products, members-only posts
- * and a community (Pro plan to create or edit).
+ * and a community.
  */
 class MembershipsResource {
   public posts: MemberPostsResource;
@@ -3411,8 +3404,8 @@ class MembershipsResource {
 }
 
 /**
- * Creator services: priority support (Pro), an account manager and dispute
- * cover (Volume). Reads are never locked.
+ * Creator services: priority support and an account manager (Business),
+ * and dispute cover (Volume). Reads are never locked.
  */
 class CreatorServicesResource {
   constructor(private client: Pocketsflow) {}
@@ -3422,12 +3415,12 @@ class CreatorServicesResource {
     return this.client.request<CreatorServices>('GET', '/creator-services');
   }
 
-  /** Your account manager and shared Slack channel (Volume plan). */
+  /** Your account manager and shared Slack channel (Business plan). */
   async getAccountManager(): Promise<AccountManagerView> {
     return this.client.request<AccountManagerView>('GET', '/creator-services/account-manager');
   }
 
-  /** Ask for a shared Slack channel with your account manager (Volume plan). */
+  /** Ask for a shared Slack channel with your account manager (Business plan). */
   async requestSlackChannel(params: RequestSlackChannelParams = {}): Promise<AccountManagerView> {
     return this.client.request<AccountManagerView>(
       'POST',
@@ -3444,7 +3437,7 @@ class CreatorServicesResource {
 
   /**
    * Ask the team to answer a dispute for you. Every plan, Free included; on
-   * plans with priority support (Pro and above) the request is answered
+   * plans with priority support (Business and above) the request is answered
    * first (`priority: true`). One open request per order: a second one is a
    * 409 with `code: "ALREADY_REQUESTED"`.
    */
@@ -3471,7 +3464,7 @@ class CreatorServicesResource {
   }
 }
 
-/** Sync sales and customers to a Google Sheet (Pro plan). */
+/** Sync sales and customers to a Google Sheet. */
 class SheetsSyncResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3623,7 +3616,7 @@ class AgencyAccessResource {
   }
 }
 
-/** A/B tests on a product's price, headline, cover or checkout layout (Pro plan). */
+/** A/B tests on a product's price, headline, cover or checkout layout. */
 class AbTestsResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3668,7 +3661,7 @@ class AbTestsResource {
   }
 }
 
-/** Loyalty points and store credit (Growth plan to turn them on). */
+/** Loyalty points and store credit. */
 class LoyaltyResource {
   constructor(private client: Pocketsflow) {}
 
@@ -3703,7 +3696,7 @@ class LoyaltyResource {
   }
 }
 
-/** Tiered affiliate commissions and milestone bonuses (Pro plan to turn them on). */
+/** Tiered affiliate commissions and milestone bonuses. */
 class AffiliateTiersResource {
   constructor(private client: Pocketsflow) {}
 
