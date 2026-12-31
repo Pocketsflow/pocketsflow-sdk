@@ -7,7 +7,7 @@
 import { PocketsflowError } from '../types';
 import { openBrowser } from './auth';
 import { type Flags, type Session, accountName, dashboardUrl, openSession, str } from './config';
-import { json, money, plural } from './store';
+import { json, money } from './store';
 import { Cancelled, type Choice, ask, c, clean, confirm, endRail, fail, gap, info, interactive, intro, live, note, ok, outro, select, spin, step, text, warn, wrap } from './ui';
 
 export interface Tokens {
@@ -229,7 +229,7 @@ export async function flowy(flags: Flags, question?: string): Promise<number> {
   for (;;) {
     try {
       if (!message) {
-        const left = tokens ? `${plural(tokens.balance, 'token')} left` : '';
+        const left = tokens ? `${tokenCount(tokens.balance)} tokens left` : '';
         message = await ask('You', {
           hint: tokens && low(tokens) ? `${c.yellow(left)} ${c.dim(`· ${COMMANDS}`)}` : c.dim([left, COMMANDS].filter(Boolean).join(' · ')),
           validate: (value) => (value ? (value.length > 4000 ? 'Keep it under 4,000 characters' : null) : 'Write a message, or /exit'),
@@ -280,7 +280,7 @@ export async function flowy(flags: Flags, question?: string): Promise<number> {
       if (!(error instanceof PocketsflowError) || error.status === 401 || error.status === 403) throw error;
       if (error.code === 'FLOWY_TOKENS_OUT') {
         tokens = (error.body?.tokens as Tokens) ?? tokens;
-        warn(`Flowy needs more tokens for that. You have ${count(tokens?.balance ?? 0)}.`);
+        warn(`Flowy needs more tokens for that. You have ${tokenCount(tokens?.balance ?? 0)}.`);
         gap();
         const bought = await buy(session, flags).catch((problem) => {
           if (problem instanceof Cancelled) return null;
@@ -309,14 +309,20 @@ async function pickModel(state: State): Promise<string | undefined> {
     return undefined;
   }
   return select('Which model?', [
-    { label: 'Auto', value: 'auto', hint: `${state.models!.autoMultiplier} tokens a message` },
-    ...models.map((choice) => ({ label: choice.label, value: choice.id, hint: `${plural(choice.multiplier, 'token')} a message` })),
+    { label: 'Auto', value: 'auto', hint: `${tokenCount(state.models!.autoMultiplier)} tokens a message` },
+    ...models.map((choice) => ({ label: choice.label, value: choice.id, hint: `${tokenCount(choice.multiplier)} tokens a message` })),
   ], { hints: 'all' });
 }
 
 // ---------------------------------------------------------------------------
 // topup
 // ---------------------------------------------------------------------------
+
+/**
+ * Tokens as the dashboard shows them: 1,000 times the API's number. Display
+ * only, the API's own fields stay as they are.
+ */
+const tokenCount = (tokens: number): string => count(Math.round(tokens * 1000));
 
 /** Tokens for an amount: more per dollar the more you buy (whole tokens). */
 export function tokensFor(cents: number, custom: NonNullable<Tokens['custom']>): number {
@@ -351,7 +357,7 @@ async function buy(session: Session, flags: Flags): Promise<Tokens | null> {
   else {
     const each = before.costs.message;
     const choices: Choice<Pick | null>[] = before.packs.map((pack) => ({
-      label: `${count(pack.tokens)} tokens`,
+      label: `${tokenCount(pack.tokens)} tokens`,
       value: { pack: pack.id },
       hint: `${money(pack.priceCents / 100)}  about ${count(Math.floor(pack.tokens / each))} messages`,
     }));
@@ -361,7 +367,7 @@ async function buy(session: Session, flags: Flags): Promise<Tokens | null> {
     else {
       const amount = await ask('Amount in USD', { validate: amountProblem });
       picked = { amountCents: amountOf(amount) };
-      info(`${count(tokensFor(picked.amountCents, custom!))} tokens`);
+      info(`${tokenCount(tokensFor(picked.amountCents, custom!))} tokens`);
     }
   }
 
@@ -386,7 +392,7 @@ async function buy(session: Session, flags: Flags): Promise<Tokens | null> {
       }
       return null;
     },
-    (now) => (now ? `Added ${count(now.purchased - before.purchased)} tokens ${c.dim(`${count(now.balance)} left`)}` : '')
+    (now) => (now ? `Added ${tokenCount(now.purchased - before.purchased)} tokens ${c.dim(`${tokenCount(now.balance)} left`)}` : '')
   );
   if (!after) info('No payment yet. The tokens arrive by themselves once it is paid.');
   gap();
@@ -400,8 +406,8 @@ export async function topup(flags: Flags): Promise<number> {
     return 0;
   }
   intro('pocketsflow topup');
-  const now = await spin('Reading your balance', () => readTokens(session), (t) => c.bold(`${count(t.balance)} Flowy tokens left`));
-  info(`Your plan adds ${count(now.monthly)} a month. Tokens you buy never expire.`);
+  const now = await spin('Reading your balance', () => readTokens(session), (t) => c.bold(`${tokenCount(t.balance)} Flowy tokens left`));
+  info(`Your plan adds ${tokenCount(now.monthly)} a month. Tokens you buy never expire.`);
   gap();
   const after = await buy(session, flags);
   if (!after) endRail('No tokens added.');
