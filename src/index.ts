@@ -39,6 +39,8 @@ export type {
   ProductType,
   CreditAutoRefill,
   PageFacts,
+  PageSectionLine,
+  PageSections,
   ProductFields,
   CreateProductParams,
   UpdateProductParams,
