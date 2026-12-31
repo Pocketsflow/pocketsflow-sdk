@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.43.1
+
+### Changed
+
+- The docs name today's plans: Free, Pro (`tier2`), Business (`tier3`), Volume
+  (`volume`, 1% platform fee) and Zero (`volume_max`, no platform fee). No plan
+  id and no method changed.
+- Features that are free on every plan are no longer marked as paid.
+- `pocketsflow flowy` and `pocketsflow topup` show Flowy tokens like the
+  dashboard does, 1,000 times bigger. What you have and what things cost is the
+  same, and the API's own fields are unchanged.
+
 ## 3.43.0
 
 ### Added

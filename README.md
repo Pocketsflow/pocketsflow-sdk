@@ -346,7 +346,7 @@ await pocketsflow.products.delete('product_id');
 const copy = await pocketsflow.products.copy('product_id', { testMode: false });
 
 // Abandoned checkout recovery: one email to a buyer who leaves the checkout.
-// Turning it on needs the Growth plan (FeatureLockedError otherwise).
+// Turning it on needs the Pro plan (FeatureLockedError otherwise).
 await pocketsflow.products.setAbandonedCheckout('product_id', true);
 
 // Credit packs (AI apps): set a credits product's packs in one call. Every
@@ -806,8 +806,7 @@ await pocketsflow.users.updateSellingProfile({
 
 // Tracking pixels: they fire on your product page, checkout and order
 // confirmation. A malformed ID is rejected with 400 (error.body.field names
-// it); '' or null clears one. Adding or changing a pixel needs the Starter
-// plan (FeatureLockedError otherwise).
+// it); '' or null clears one. Free on every plan.
 await pocketsflow.users.updateTrackingPixels({
   facebookPixel: '123456789012345',
   googlePixel: 'G-ABC123XYZ9',
@@ -960,8 +959,9 @@ await pocketsflow.partners.registerReferral('REFCODE');
 ```typescript
 // What your active plan unlocks (a lapsed paid plan reads 'free')
 const ent = await pocketsflow.plans.entitlements(); // same as users.entitlements()
-ent.plan; // 'free' | 'tier1' (Starter) | 'tier2' (Growth) | 'tier3' (Pro) | 'tier4' (Scale) | 'volume' | 'volume_max' | 'enterprise'
-ent.feeRate; // 0.02, 0.01 on Volume, 0.005 on Volume Max
+ent.plan; // 'free' | 'tier2' (Pro) | 'tier3' (Business) | 'volume' (Volume) | 'volume_max' (Zero) | 'enterprise'
+// 'tier1' (Starter) and 'tier4' (Scale) are no longer sold; sellers on them keep them
+ent.feeRate; // 0.02, 0.01 on Volume, 0 on Zero
 ent.seats; // team seats, null = unlimited
 ent.can('upsells'); // true when features.upsells.allowed
 ent.features.upsells; // { allowed, requiredPlan, requiredPlanName, reason, grandfatheredUntil }
@@ -971,7 +971,7 @@ const plans = await pocketsflow.plans.list();
 ```
 
 Orders carry `platformFeeRate` next to `platformFee`: the rate the fee was
-charged at (`0.02`, `0.01` or `0.005`; null when no fee applied).
+charged at (`0.02`, `0.01` or `0`; null when no fee applied).
 
 ### Weekly report
 
@@ -1042,8 +1042,7 @@ they are made for every planned post. Otherwise you get a reminder.
 ### Tracked links
 
 short links on your pages (`https://<you>.pocketsflow.com/go/<slug>`) that
-count clicks, visitors and sales. Creating and editing need the Starter plan;
-reads work on every plan but carry no stats (`statsLocked: true`) below it.
+count clicks, visitors and sales. Free on every plan.
 
 ```typescript
 const { available, suggestion } = await pocketsflow.trackedLinks.checkSlug('ig-bio');
@@ -1077,9 +1076,9 @@ earn when businesses sign up through it:
 ```typescript
 const badge = await pocketsflow.storeBadge.get(); // alias: pocketsflow.badge
 badge.visible; // whether buyers see it now
-badge.canHide; // Starter plan or higher
+badge.canHide; // Pro plan or higher
 
-// Hiding it needs the Starter plan (FeatureLockedError otherwise)
+// Hiding it needs the Pro plan (FeatureLockedError otherwise)
 await pocketsflow.storeBadge.update({ showPoweredBy: false });
 
 const { code, link, clicks, signups, freeMonths } = await pocketsflow.storeBadge.referralStats();
@@ -1087,7 +1086,7 @@ const { code, link, clicks, signups, freeMonths } = await pocketsflow.storeBadge
 
 ### Team
 
-Invite people to your business and group them into teams (Growth plan). An API
+Invite people to your business and group them into teams (Pro plan). An API
 key acts as the business owner.
 
 ```typescript
@@ -1123,8 +1122,7 @@ Inviting past your plan's seats throws a `SeatLimitError` (`limit`, `used`,
 
 ### Post-purchase offers and social proof
 
-Growth checkout features, set per product. Turning either on needs the Growth
-plan (`FeatureLockedError` otherwise); turning it off never does.
+Set per product, free on every plan.
 
 ```typescript
 // After purchase, offer another product at a discount (one click)
@@ -1155,8 +1153,7 @@ A bad offer is a 400 whose `code` says why (`same_product`, `other_mode`,
 
 ### Sales funnels
 
-A free lead magnet, an email sequence and a paid offer (Growth plan for
-`create` and `activate`):
+A free lead magnet, an email sequence and a paid offer:
 
 ```typescript
 const templates = await pocketsflow.funnels.templates(); // welcome | minicourse | launch
@@ -1222,7 +1219,7 @@ const { created, exists, errors, results } = await pocketsflow.licenses.import([
 
 ### Paid newsletter, segments, resends and subject tests
 
-Membership offers that unlock paid posts (Growth plan):
+Membership offers that unlock paid posts (Pro plan):
 
 ```typescript
 const nl = await pocketsflow.paidNewsletter.get(); // settings, offers and stats
@@ -1233,12 +1230,12 @@ await pocketsflow.paidNewsletter.sync(); // re-tag the list from live membership
 // Who gets a post: 'everyone' | 'free' | 'paid'
 await pocketsflow.newsletters.posts.setAudience('post_id', { audience: 'paid' });
 
-// Resend to non-openers, and subject line tests (Growth plan)
+// Resend to non-openers, and subject line tests (Pro plan)
 await pocketsflow.newsletters.posts.resendToNonOpeners('post_id', { subject: 'In case you missed it' });
 await pocketsflow.newsletters.posts.startSubjectTest('draft_id', { subjectB: 'Another subject' });
 ```
 
-Audience segments (Growth plan) are saved rules over your list. Send a post
+Audience segments are saved rules over your list. Send a post
 to one with `segmentId`:
 
 ```typescript
@@ -1252,7 +1249,7 @@ const { data, nextCursor } = await pocketsflow.segments.listSubscribers(segment.
 
 ### Usage-based and per-seat pricing
 
-Subscription offers with seats and meters (Pro plan):
+Subscription offers with seats and meters:
 
 ```typescript
 await pocketsflow.subscriptions.updateUsagePricing('offer_id', {
@@ -1268,12 +1265,12 @@ await pocketsflow.subscriptions.updateSeats('mem_…', { quantity: 5 });
 ### Checkout offers and launch pricing
 
 ```typescript
-// Payment plans, exit offers and downsells (Growth plan)
+// Payment plans, exit offers and downsells
 await pocketsflow.products.updatePaymentPlan('product_id', { enabled: true, installments: 3 });
 await pocketsflow.products.updateExitOffer('product_id', { exitOffer: { enabled: true, value: 10 } });
 await pocketsflow.checkoutOffers.get('product_id'); // public: what the checkout shows
 
-// Flash sales, fair pricing and early-bird price steps (Growth plan)
+// Flash sales, fair pricing and early-bird price steps
 await pocketsflow.flashSales.create({
   name: 'Black Friday',
   startsAt: '2026-11-27T00:00:00Z',
@@ -1287,7 +1284,7 @@ await pocketsflow.products.setPriceSteps('product_id', { enabled: true, steps: [
 const quote = await pocketsflow.pricing.quote('product_id', { tz: 'Asia/Kolkata', orderBumpIds: ['bump_id'] });
 ```
 
-Bundles (Growth plan) and "Buy more, save more" (every plan):
+Bundles and "Buy more, save more" (every plan):
 
 ```typescript
 await pocketsflow.bundles.update('product_id', { productIds: ['a', 'b', 'c'] });
@@ -1300,10 +1297,10 @@ Orders priced this way carry `pricing`, `installment`, `bundleItems` and
 ### Delivery: limited drops, PDF stamping, download limits
 
 ```typescript
-await pocketsflow.products.updateLimitedDrop('product_id', { enabled: true, quantity: 100 }); // Starter
+await pocketsflow.products.updateLimitedDrop('product_id', { enabled: true, quantity: 100 });
 await pocketsflow.products.getDropAvailability('product_id'); // public: copies left
-await pocketsflow.products.updatePdfStamping('product_id', { enabled: true }); // Starter
-await pocketsflow.products.updateDownloadLimits('product_id', { enabled: true, maxDownloads: 5 }); // Growth
+await pocketsflow.products.updatePdfStamping('product_id', { enabled: true });
+await pocketsflow.products.updateDownloadLimits('product_id', { enabled: true, maxDownloads: 5 });
 
 const downloads = await pocketsflow.orders.getDownloads('order_id');
 await pocketsflow.orders.resetDownloads('order_id');
@@ -1311,7 +1308,7 @@ await pocketsflow.orders.resetDownloads('order_id');
 
 ### Courses and certificates
 
-Drip rules, quizzes and certificates (Growth plan to change them):
+Drip rules, quizzes and certificates:
 
 ```typescript
 await pocketsflow.courses.update('product_id', {
@@ -1328,12 +1325,12 @@ await pocketsflow.certificates.verify('7K2QX9MD4HTR'); // public
 ```typescript
 const range = { from: '2026-09-01', to: '2026-09-30', timezoneOffsetMinutes: new Date().getTimezoneOffset() };
 await pocketsflow.analytics.preview(range); // every plan
-await pocketsflow.analytics.summary(range); // Growth: KPIs vs the previous period
+await pocketsflow.analytics.summary(range); // KPIs vs the previous period
 await pocketsflow.analytics.funnel(range);
 await pocketsflow.analytics.revenueBySource({ ...range, dimension: 'utm_campaign' });
 await pocketsflow.analytics.cohorts({ months: 6 });
 await pocketsflow.analytics.netRevenue({ ...range, groupBy: 'country' });
-await pocketsflow.analytics.mrr({ subscriptionId: 'offer_id' }); // Pro
+await pocketsflow.analytics.mrr({ subscriptionId: 'offer_id' });
 ```
 
 ### Unique coupons and personal deadlines
@@ -1345,7 +1342,7 @@ const { codes, stats, nextCursor } = await pocketsflow.discounts.listUniqueCodes
 const csv = await pocketsflow.discounts.exportUniqueCodes('discount_id'); // CSV text
 await pocketsflow.discounts.apply('VIP-7KQ2MX9D', 'product_id', { email: 'a@b.com' });
 
-// A countdown offer per contact (Pro plan)
+// A countdown offer per contact
 const deadline = await pocketsflow.personalDeadlines.create({
   name: '72-hour offer',
   productId: 'product_id',
@@ -1356,8 +1353,8 @@ const { url } = await pocketsflow.personalDeadlines.start(deadline._id, { email:
 
 ### Subscription retention
 
-Failed payment recovery, cancellation save offers and intro pricing (Pro
-plan to turn them on):
+Failed payment recovery, cancellation save offers and intro pricing
+(turning recovery on needs the Pro plan):
 
 ```typescript
 await pocketsflow.retention.recoverySummary({ days: 30 });
@@ -1374,8 +1371,7 @@ A bad value is a 400 with `code: "INVALID_RETENTION_CONFIG"` and the field in
 
 ### Revenue splits
 
-Share a product's sales with co-creators (Growth plan to invite; money in
-`…Cents` fields is integer cents):
+Share a product's sales with co-creators (money in `…Cents` fields is integer cents):
 
 ```typescript
 await pocketsflow.revenueSplits.create({ productId: 'product_id', email: 'co@creator.com', sharePercent: 30 });
@@ -1391,24 +1387,22 @@ await pocketsflow.revenueSplits.earnings();
 ### Signup forms, testimonials and the attribution survey
 
 ```typescript
-// Embeddable signup forms (Growth plan): the result carries `embed.script`
+// Embeddable signup forms: the result carries `embed.script`
 const form = await pocketsflow.signupForms.create({ name: 'Footer', type: 'popup' });
 await pocketsflow.signupForms.update(form._id, { status: 'paused' });
 await pocketsflow.signupForms.subscribe(form._id, { email: 'a@b.com' }); // public
 
-// Testimonials (Growth plan)
+// Testimonials
 const { testimonials } = await pocketsflow.testimonials.list({ status: 'pending' });
 await pocketsflow.testimonials.moderate(testimonials[0].id, { featured: true });
 await pocketsflow.testimonials.wall('product_id'); // public
 
-// "How did you hear about us?" (Growth plan)
+// "How did you hear about us?"
 await pocketsflow.attributionSurvey.update({ enabled: true });
 await pocketsflow.attributionSurvey.report({ startDate: '2026-09-01', endDate: '2026-09-30' });
 ```
 
 ### Customer CRM and benchmarks
-
-Pro plan:
 
 ```typescript
 const { data, nextCursor } = await pocketsflow.customers.listProfiles({ sort: 'ltv', tag: 'vip' });
@@ -1422,7 +1416,7 @@ const { metrics, cohort } = await pocketsflow.benchmarks.get();
 ### Memberships
 
 Subscription offers that unlock products, members-only posts and a
-community (Pro plan to create or edit):
+community:
 
 ```typescript
 const membership = await pocketsflow.memberships.create({ name: 'Inner circle', offerIds: ['offer_id'] });
@@ -1438,11 +1432,11 @@ await pocketsflow.memberships.banMember({ email: 'troll@example.com', hideConten
 
 ```typescript
 const services = await pocketsflow.creatorServices.get();
-await pocketsflow.creatorServices.createDisputeHelp({ saleId: 'order_id', message: 'The buyer says…' }); // every plan (priority on Pro)
-await pocketsflow.creatorServices.getAccountManager(); // Volume
+await pocketsflow.creatorServices.createDisputeHelp({ saleId: 'order_id', message: 'The buyer says…' }); // every plan (priority on Business)
+await pocketsflow.creatorServices.getAccountManager(); // Business
 await pocketsflow.creatorServices.listDisputeCovers(); // Volume
 
-// Google Sheets (Pro plan)
+// Google Sheets
 const { url } = await pocketsflow.sheetsSync.connect(); // open the consent page
 await pocketsflow.sheetsSync.setSpreadsheet({ mode: 'create', backfillDays: 30 });
 await pocketsflow.sheetsSync.syncNow();
@@ -1471,7 +1465,7 @@ await pocketsflow.agencyAccess.invite('AGENCY_CODE');
 
 ### A/B tests
 
-Price, headline, cover or checkout layout tests (Pro plan):
+Price, headline, cover or checkout layout tests:
 
 ```typescript
 const abTest = await pocketsflow.abTests.create({
@@ -1489,12 +1483,12 @@ await pocketsflow.abTests.assign({ productId: 'product_id', visitorId: 'visitor_
 ### Loyalty and affiliate tiers
 
 ```typescript
-// Points and store credit (Growth plan)
+// Points and store credit
 await pocketsflow.loyalty.updateSettings({ enabled: true, earnPointsPerUnit: 10, pointsPerCreditUnit: 100 });
 await pocketsflow.loyalty.getSummary(); // outstanding liability
 await pocketsflow.loyalty.adjustPoints({ email: 'a@b.com', points: 500, idempotencyKey: 'gift-1' });
 
-// Tiered commissions and milestone bonuses (Pro plan)
+// Tiered commissions and milestone bonuses
 await pocketsflow.affiliateTiers.update({
   enabled: true,
   period: 'month',
@@ -1682,7 +1676,7 @@ try {
     error.feature; // 'upsells'
     error.currentPlan; // 'free'
     error.requiredPlan; // 'tier2'
-    error.requiredPlanName; // 'Growth'
+    error.requiredPlanName; // 'Pro'
     error.requiredPlanPrice; // 49 (USD / month)
     error.upgradeUrl; // https://app.pocketsflow.com/profile/billing
   }
