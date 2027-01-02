@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.45.0
+
+### Added
+
+- `taxCategory` on products and subscriptions: what it is (a download, a video
+  course, software, coaching and more), which decides the US sales tax your
+  buyers pay. Until you set it, the type is guessed.
+
 ## 3.44.0
 
 ### Added
