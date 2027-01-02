@@ -41,6 +41,7 @@ export type {
   PageFacts,
   PageSectionLine,
   PageSections,
+  TaxCategory,
   ProductFields,
   CreateProductParams,
   UpdateProductParams,

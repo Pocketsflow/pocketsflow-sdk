@@ -102,6 +102,29 @@ export interface PageSectionLine {
   text?: string;
 }
 
+/** What a product or subscription is, for US sales tax. */
+export type TaxCategory =
+  /** E-books, templates and other files buyers keep */
+  | 'downloads'
+  /** Video courses */
+  | 'prerecorded'
+  /** Apps, plugins and bots for personal use */
+  | 'software_personal'
+  /** Apps, plugins and bots for business use */
+  | 'software_business'
+  | 'newsletter'
+  /** Access to a group or chat */
+  | 'community'
+  /** A mix of digital content */
+  | 'bundle'
+  | 'livestream_personal'
+  | 'livestream_business'
+  /** 1:1 calls */
+  | 'coaching_personal'
+  | 'coaching_business'
+  /** A service you deliver */
+  | 'done_for_you';
+
 /**
  * The sections of a product or subscription page under the offer, plain text.
  * A section you leave out isn't shown. Pictures are the item's own, by their
@@ -197,6 +220,11 @@ export interface Product {
    * reminders. Empty = the business's support email.
    */
   supportEmail?: string;
+  /**
+   * What it is, which decides the US sales tax your buyers pay. You can change
+   * it later, not remove it. Until you set it, the type is guessed.
+   */
+  taxCategory?: TaxCategory;
   /**
    * The subdomain of its buyer links (page, checkout, emails): one of the
    * extra subdomains you claimed, e.g. `secondbrand`. Empty = your main one.
@@ -446,6 +474,11 @@ export interface ProductFields {
    * reminders. Empty = the business's support email.
    */
   supportEmail?: string;
+  /**
+   * What it is, which decides the US sales tax your buyers pay. You can change
+   * it later, not remove it. Until you set it, the type is guessed.
+   */
+  taxCategory?: TaxCategory;
   /**
    * The subdomain of its buyer links (page, checkout, emails): one of the
    * extra subdomains you claimed, e.g. `secondbrand`. Empty = your main one.
@@ -1768,6 +1801,11 @@ export interface CreateSubscriptionOfferParams {
    * reminders. Empty = the business's support email.
    */
   supportEmail?: string;
+  /**
+   * What it is, which decides the US sales tax your buyers pay. You can change
+   * it later, not remove it. Until you set it, the type is guessed.
+   */
+  taxCategory?: TaxCategory;
   /**
    * The subdomain of its buyer links (page, checkout, emails): one of the
    * extra subdomains you claimed, e.g. `secondbrand`. Empty = your main one.
